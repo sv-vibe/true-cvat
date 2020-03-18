@@ -8,7 +8,6 @@ import { connect } from 'react-redux';
 import { CombinedState, ContextMenuType } from 'reducers/interfaces';
 
 import CanvasContextMenuComponent from 'components/annotation-page/standard-workspace/canvas-context-menu';
-import CanvasPointContextMenuComponent from 'components/annotation-page/standard-workspace/canvas-point-context-menu';
 
 interface StateToProps {
     activatedStateID: number | null;
@@ -183,12 +182,16 @@ class CanvasContextMenuContainer extends React.PureComponent<Props, State> {
         } = this.props;
 
         return (
-            <CanvasContextMenuComponent
-                left={left}
-                top={top}
-                visible={visible}
-                activatedStateID={activatedStateID}
-            />
+            <>
+                { type === ContextMenuType.CANVAS_SHAPE && (
+                    <CanvasContextMenuComponent
+                        left={left}
+                        top={top}
+                        visible={visible}
+                        activatedStateID={activatedStateID}
+                    />
+                )}
+            </>
         );
     }
 }
