@@ -1,7 +1,9 @@
 # CVAT fork
 
+[Решения по функциям](docs/adr/README.md) и [план их проверки](docs/plans/current.md).
+
 Форк — полный исходный код CVAT: репозиторий `sv-vibe/true-cvat`,
-GitHub-форк `cvat-ai/cvat`, с тремя ветками ([ADR 0009](docs/maintainers/decisions.md#adr-0009)).
+GitHub-форк `cvat-ai/cvat`, с тремя ветками ([ADR 0026](docs/adr/0026-keep-upstream-and-delivery-branches-distinct.md)).
 `main` — релиз upstream, на котором стоит форк, без единого изменения.
 `develop` — изменения форка: линейная цепочка коммитов поверх `main`.
 `release` — то, что форк распространяет: `develop` без каталога `local/`.
@@ -21,7 +23,7 @@ GitHub-форк `cvat-ai/cvat`, с тремя ветками ([ADR 0009](docs/ma
 (`build-ui.sh`) собирается по `Dockerfile.ui` upstream. Образ сервера форка
 собирается с нуля из дерева форка по `Dockerfile.server` — переносу
 `Dockerfile` upstream на Debian 12 с Python 3.12 из официального образа Python
-([ADR 0007](docs/maintainers/decisions.md#adr-0007));
+([ADR 0025](docs/adr/0025-ship-one-server-image-and-two-charts.md));
 сам `Dockerfile` upstream форк не меняет и не использует.
 
 Сборка по умолчанию — без переменных: скрипты берут публичные базовые образы,
@@ -34,7 +36,7 @@ IMAGE=cvat/ui:v2.82.0-fork ./build-ui.sh
 
 Всё, что нужно сети контура, — аргумент Dockerfile с публичным значением по
 умолчанию; те же имена скрипты читают из окружения и передают в сборку только
-заданные переменные ([ADR 0008](docs/maintainers/decisions.md#adr-0008)).
+заданные переменные ([ADR 0025](docs/adr/0025-ship-one-server-image-and-two-charts.md)).
 
 | Параметр | Что задаёт | По умолчанию |
 | --- | --- | --- |
@@ -72,7 +74,7 @@ IMAGE=cvat/ui:v2.82.0-fork ./build-ui.sh
 
 Чарты форка лежат в самом репозитории: `helm-chart/` разворачивает CVAT,
 `helm-chart-nuclio/` — nuclio, отдельным релизом
-([ADR 0008](docs/maintainers/decisions.md#adr-0008)).
+([ADR 0025](docs/adr/0025-ship-one-server-image-and-two-charts.md)).
 Зависимости `helm-chart/` лежат тарболлами в `helm-chart/charts/` и зафиксированы
 в `helm-chart/Chart.lock`, поэтому `helm template` и `helm install` не
 обращаются к helm-репозиториям и работают без сети; у `helm-chart-nuclio/`
@@ -121,20 +123,20 @@ Team Analytics:
 - [Раздел TA-1](docs/maintainers/team-analytics.md):
   поведение, доступ, настройки и карта затронутых файлов upstream.
 - [Тестовый стенд](local/team-analytics-stack/README.md).
-- Решения: [ADR 0009](docs/maintainers/decisions.md#adr-0009)
+- Решения: [ADR 0026](docs/adr/0026-keep-upstream-and-delivery-branches-distinct.md)
   (три ветки в GitHub-форке; заменяет соединение историй из
   [ADR 0005](docs/maintainers/decisions.md#adr-0005)),
-  [ADR 0006](docs/maintainers/decisions.md#adr-0006)
+  [ADR 0022](docs/adr/0022-serve-team-analytics-on-workers.md)
   (Team Analytics внутри бэкенда),
-  [ADR 0007](docs/maintainers/decisions.md#adr-0007)
+  [ADR 0025](docs/adr/0025-ship-one-server-image-and-two-charts.md)
   (образы из базовых образов, публичных по умолчанию, сервер на Debian 12) и
-  [ADR 0008](docs/maintainers/decisions.md#adr-0008)
+  [ADR 0025](docs/adr/0025-ship-one-server-image-and-two-charts.md)
   (форк — оригинал для двух репозиториев: два чарта и параметры сборки).
 
 `README.md` в корне — файл upstream, и форк его не меняет: любой релиз, который
 его трогает, давал бы конфликт при перебазировании. Поэтому текст форка лежит
 здесь, в `README.fork.md`; это оговорённое исключение из правила, что README
-пишется по-русски (ADR 0009).
+пишется по-русски (ADR 0026).
 
 ## Каталог `local/`
 
