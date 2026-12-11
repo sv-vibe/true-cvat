@@ -1,0 +1,460 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'tokens';
+
+$full-rank-width: $grid-unit-size * 4;
+$full-value-width: $grid-unit-size * 11;
+$full-share-width: $grid-unit-size * 6;
+
+// «Полный вид» in a card header, a section header and a trend chart (full-view-button.tsx): a quiet text button
+.cvat-team-analytics-full-view-button {
+    @include ta-quiet-action;
+}
+
+// «Показать все N в полном виде» under a card's rows: a text link
+.cvat-team-analytics-show-all {
+    @include ta-link-action;
+
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+// --- one chart alone on the page (full-view.tsx) -------------------------------------------------------------------
+
+.cvat-team-analytics-full-view {
+    display: flex;
+    flex-direction: column;
+    gap: $ta-gap;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: $ta-card-padding;
+    border-radius: $ta-radius;
+    background: $ta-surface;
+
+    @media (width < #{$ta-narrow-window}) {
+        padding: $ta-card-padding-narrow;
+    }
+}
+
+.cvat-team-analytics-full .cvat-team-analytics-legacy-notice {
+    margin-bottom: $ta-gap;
+}
+
+.cvat-team-analytics-full-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-gap;
+}
+
+.cvat-team-analytics-full-back {
+    @include ta-control;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 $ta-cell-padding-x 0 $grid-unit-size;
+    cursor: pointer;
+
+    &:hover {
+        color: $ta-data;
+    }
+}
+
+.cvat-team-analytics-full-heading {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.cvat-team-analytics-full-title {
+    margin: 0;
+    color: $ta-text;
+    font-size: $ta-font-xl;
+    font-weight: $ta-weight-strong;
+    line-height: $ta-line-xl;
+}
+
+.cvat-team-analytics-full-subtitle {
+    margin-top: 2px;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+    overflow-wrap: anywhere;
+}
+
+// a reload that failed: the rows shown are the previous selection's
+.cvat-team-analytics-full-failed {
+    @include ta-notice($ta-warning-line, $ta-warning-fill);
+}
+
+// --- the toolbar: search, the sort and rows switches, the count ----------------------------------------------------
+
+.cvat-team-analytics-full-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-header-gap;
+}
+
+.cvat-team-analytics-full-search {
+    @include ta-control;
+
+    width: 240px;
+    max-width: 100%;
+    padding: 0 $ta-cell-padding-x;
+
+    &::placeholder {
+        color: $ta-text-faint;
+    }
+}
+
+.cvat-team-analytics-full-segments {
+    @include ta-tray;
+
+    > button {
+        @include ta-tray-button;
+    }
+}
+
+.cvat-team-analytics-full-summary {
+    margin-left: auto;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+    font-variant-numeric: tabular-nums;
+}
+
+// --- the legend over a list: one quiet line ---------------------------------------------------------------------
+
+.cvat-team-analytics-full-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-gap;
+    color: $ta-text;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}
+
+.cvat-team-analytics-full-legend-label,
+.cvat-team-analytics-full-legend-hint {
+    color: $ta-text-muted;
+}
+
+.cvat-team-analytics-full-legend-hint {
+    margin-left: auto;
+}
+
+.cvat-team-analytics-full-legend-item {
+    display: inline-flex;
+    align-items: center;
+}
+
+// --- the list: rank, name, (keys), bar, value, share, (hints) --------------------------------------------------
+
+// only a wide table scrolls sideways, inside this box; the list fits the card down to its columns' least widths and
+// scrolls in this box below them
+.cvat-team-analytics-full-scroll {
+    overflow-x: auto;
+}
+
+.cvat-team-analytics-full-list {
+    // never narrower than its columns, so that its rows' rules and fills reach as far as the box scrolls
+    min-width: min-content;
+    font-variant-numeric: tabular-nums;
+}
+
+.cvat-team-analytics-full-list-header,
+.cvat-team-analytics-full-list-row {
+    display: grid;
+    grid-template-columns:
+        $full-rank-width minmax(140px, 2fr) minmax(120px, 3fr)
+        $full-value-width $full-share-width;
+    column-gap: $ta-cell-padding-x;
+    align-items: center;
+    box-sizing: border-box;
+    padding: $ta-cell-padding-y 0;
+    border-bottom: 1px solid $ta-line;
+}
+
+.cvat-team-analytics-full-list-extra .cvat-team-analytics-full-list-header,
+.cvat-team-analytics-full-list-extra .cvat-team-analytics-full-list-row {
+    grid-template-columns:
+        $full-rank-width minmax(140px, 2fr) minmax(72px, 0.8fr) minmax(120px, 3fr)
+        $full-value-width $full-share-width;
+}
+
+// with the last column of notes (the shortcut hints shown for a hotkey)
+.cvat-team-analytics-full-list-extra.cvat-team-analytics-full-list-note .cvat-team-analytics-full-list-header,
+.cvat-team-analytics-full-list-extra.cvat-team-analytics-full-list-note .cvat-team-analytics-full-list-row {
+    grid-template-columns:
+        $full-rank-width minmax(140px, 2fr) minmax(72px, 0.8fr) minmax(120px, 3fr)
+        $full-value-width $full-share-width $full-value-width;
+}
+
+.cvat-team-analytics-full-list-header {
+    color: $ta-text-muted;
+    font-size: $ta-font-xs;
+    line-height: $ta-line-xs;
+    white-space: nowrap;
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cvat-team-analytics-full-value {
+        font-weight: $ta-weight-regular;
+    }
+}
+
+.cvat-team-analytics-full-list-row {
+    width: 100%;
+    margin: 0;
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    background: transparent;
+    color: $ta-text;
+    font: inherit;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+    text-align: left;
+    cursor: pointer;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    // a row of a list that sets no filter (hotkeys) is not a control
+    &:not([aria-pressed]) {
+        cursor: default;
+    }
+
+    &[aria-pressed]:hover {
+        background: $ta-fill-soft;
+    }
+
+    &.cvat-team-analytics-selected {
+        background: $ta-fill-soft;
+        font-weight: $ta-weight-strong;
+    }
+
+    // inside the scroll box an outer ring would be clipped
+    &:focus-visible {
+        @include ta-focus-ring;
+
+        outline-offset: -2px;
+    }
+}
+
+.cvat-team-analytics-full-rank {
+    color: $ta-text-muted;
+    text-align: right;
+}
+
+// names are shown whole in a full view
+.cvat-team-analytics-full-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cvat-team-analytics-full-extra {
+    min-width: 0;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    overflow-wrap: anywhere;
+}
+
+.cvat-team-analytics-full-value {
+    font-weight: $ta-weight-strong;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.cvat-team-analytics-full-share {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.cvat-team-analytics-full-note {
+    color: $ta-text-muted;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cvat-team-analytics-full-bar {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.cvat-team-analytics-full-bar-fill {
+    display: flex;
+    gap: 2px;
+    height: $ta-swatch-size;
+    overflow: hidden;
+    border-radius: 0 2px 2px 0;
+}
+
+.cvat-team-analytics-full-bar-part {
+    min-width: 0;
+}
+
+// the actions a shortcut hint was shown for and whose hotkey was never pressed
+.cvat-team-analytics-hinted-unused {
+    margin-top: $grid-unit-size;
+
+    h3 {
+        @include ta-card-title;
+
+        margin: 0 0 4px;
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+        gap: 0 $grid-unit-size * 3;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: $ta-font-md;
+        line-height: $ta-line-md;
+        font-variant-numeric: tabular-nums;
+    }
+
+    li {
+        display: flex;
+        align-items: baseline;
+        gap: $ta-cell-padding-x;
+        padding: $ta-cell-padding-y 0;
+        border-bottom: 1px solid $ta-line;
+    }
+
+    .cvat-team-analytics-hinted-name {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .cvat-team-analytics-hinted-keys {
+        color: $ta-text-muted;
+        font-family: inherit;
+        font-size: $ta-font-sm;
+    }
+
+    .cvat-team-analytics-hinted-count {
+        white-space: nowrap;
+    }
+}
+
+// --- the table of operations or creation methods: wide, so it scrolls sideways in its own box -----------------------
+
+.cvat-team-analytics-full-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    thead th {
+        @include ta-table-head;
+    }
+
+    tbody th,
+    td {
+        @include ta-table-cell;
+    }
+
+    th:first-child {
+        position: sticky;
+        left: 0;
+        min-width: 160px;
+        background: $ta-surface;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    tbody th {
+        font-weight: $ta-weight-strong;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+.cvat-team-analytics-full-no-match,
+.cvat-team-analytics-full-message {
+    @include ta-empty;
+}
+
+// --- working time over the period, alone and large ----------------------------------------------------------------
+
+.cvat-team-analytics-time-chart-large {
+    padding: 0;
+
+    .cvat-team-analytics-time-plot {
+        height: 420px;
+    }
+}
+
+// the title sits on the list's first row as a card header does on its content
+.cvat-team-analytics-full-values-title {
+    @include ta-card-title;
+
+    margin-bottom: -$grid-unit-size;
+}
+
+// columns of at least 160px: a week's seven days fit one row at 1440px
+.cvat-team-analytics-full-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0 $grid-unit-size * 3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+    font-variant-numeric: tabular-nums;
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        gap: $ta-cell-padding-x;
+        padding: $ta-cell-padding-y 0;
+        border-bottom: 1px solid $ta-line;
+    }
+}
+
+// --- a trend chart alone and large: its frame (the chart itself is styled in trends.scss) ---------------------------
+
+.cvat-team-analytics-trend-full {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    > .cvat-team-analytics-trend-chart {
+        margin-top: $ta-gap;
+    }
+}
+
+.cvat-team-analytics-trend-chart-large {
+    .cvat-team-analytics-trend-plot {
+        height: 380px;
+    }
+
+    .cvat-team-analytics-trend-legend {
+        margin-bottom: $ta-gap;
+    }
+
+    .cvat-team-analytics-trend-legend-name {
+        overflow: visible;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

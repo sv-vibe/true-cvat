@@ -1,0 +1,170 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'tokens';
+
+$details-name-width: 200px;
+
+// The other twelve columns take about 980px (headings wrapped, six-digit figures, «Аннотаторы» by project), so a
+// 200px name needs about 1230px of overview to fit without scrolling. Below that a long name gives way first, to
+// this width; a short name is as wide as it is either way.
+$details-name-width-short: 144px;
+$details-full-name-content: 1248px;
+
+// Details table (cards/details-table-card.tsx): the «Подробности» section renders the card; the section header
+// carries the title, the description, the rows switch and the search.
+
+.cvat-team-analytics-details-segments {
+    @include ta-tray;
+
+    button {
+        @include ta-tray-button;
+    }
+}
+
+.cvat-team-analytics-details-search {
+    @include ta-control;
+
+    width: 220px;
+    max-width: 100%;
+    padding: 0 $ta-cell-padding-x;
+}
+
+// a failed update over the rows shown
+.cvat-team-analytics-details-stale {
+    @include ta-notice($ta-warning-line, $ta-warning-fill);
+
+    margin: 0 0 $ta-header-gap;
+}
+
+// failed, not processed, nothing found, no work
+.cvat-team-analytics-details .cvat-team-analytics-empty {
+    margin: 0;
+}
+
+// doubled class: wins over the shared .cvat-team-analytics-table rules whatever the stylesheet order.
+// Separate borders: a sticky cell keeps its rule only so.
+.cvat-team-analytics-table.cvat-team-analytics-details-table {
+    border-collapse: separate;
+    border-spacing: 0;
+
+    // long headings wrap to two lines so that the thirteen columns fit; figures stay on one line
+    thead th {
+        white-space: normal;
+        overflow-wrap: normal;
+    }
+
+    // two lines at most where the table scrolls: «Ср. время / создания», «Доля горячих / клавиш»
+    // (a cell's min-width counts its padding)
+    thead th:nth-child(12) {
+        min-width: calc(5em + #{2 * $ta-cell-padding-x});
+    }
+
+    thead th:nth-child(13) {
+        min-width: calc(6.5em + #{$ta-cell-padding-x});
+    }
+
+    // the row heading is a cell of the row, not a column heading
+    tbody th {
+        @include ta-table-cell;
+    }
+
+    tbody tr:last-child > th {
+        border-bottom: 0;
+    }
+
+    // the name column stays in place while the rest scrolls under it (only in a narrow card)
+    .cvat-team-analytics-details-name {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: $ta-surface;
+        text-align: left;
+    }
+
+    .cvat-team-analytics-details-name button {
+        display: block;
+        width: 100%;
+
+        // the cap is on the button: a table cell's max-width is not reliable
+        max-width: $details-name-width;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-weight: $ta-weight-strong;
+        text-align: left;
+        cursor: pointer;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:focus-visible {
+            @include ta-focus-ring;
+
+            outline-offset: -2px;
+        }
+    }
+}
+
+// the section spans the whole overview, so the overview's width is the card's
+@container ta-cards (width < #{$details-full-name-content}) {
+    .cvat-team-analytics-table.cvat-team-analytics-details-table .cvat-team-analytics-details-name button {
+        max-width: $details-name-width-short;
+    }
+}
+
+// the table's classes first: these win over the sticky name cell's own background
+.cvat-team-analytics-details-table .cvat-team-analytics-details-row {
+    cursor: pointer;
+
+    &:hover > td,
+    &:hover > .cvat-team-analytics-details-name {
+        background: $ta-fill-soft;
+    }
+
+    &.cvat-team-analytics-details-selected > td,
+    &.cvat-team-analytics-details-selected > .cvat-team-analytics-details-name {
+        background: $ta-data-soft;
+    }
+}
+
+// «1–10 из 24», «Назад», «Вперёд»; the technical-accounts hint at the right
+.cvat-team-analytics-details-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $grid-unit-size * 1.5;
+    margin-top: $ta-header-gap;
+    padding-top: $ta-header-gap;
+    border-top: 1px solid $ta-line;
+    color: $ta-text;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+    font-variant-numeric: tabular-nums;
+
+    button {
+        @include ta-control;
+
+        padding: 0 $ta-cell-padding-x;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            color: $ta-data;
+        }
+
+        &:disabled {
+            color: $ta-text-faint;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.cvat-team-analytics-details-hint {
+    margin-left: auto;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}

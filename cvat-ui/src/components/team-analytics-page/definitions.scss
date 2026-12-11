@@ -1,0 +1,34 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'tokens';
+
+// A word of the overview with a definition (definitions.tsx): a dotted underline says there is more to read.
+.cvat-team-analytics-term {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: help;
+
+    &:focus-visible {
+        @include ta-focus-ring;
+
+        border-radius: 2px;
+    }
+}
+
+.cvat-team-analytics-term-tooltip {
+    max-width: 320px;
+
+    .ant-tooltip-inner {
+        font-size: $ta-font-sm;
+        line-height: $ta-line-sm;
+    }
+}

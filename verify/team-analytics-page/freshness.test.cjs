@@ -1,0 +1,211 @@
+// How fresh the figures are: the time of the last successful refresh, and a warning once it is
+// more than thirty minutes old (the service decides by its own clock).
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {
+    React, act, loadPage, mount, render, suppliedService, text,
+} = require('./helper.cjs');
+
+const View = loadPage('team-analytics-view.tsx').default;
+const READY = { kind: 'ready', overview: { by_annotator: { rows: [] } } };
+
+function refresh(overrides = {}) {
+    return {
+        last_success_at: '2026-11-13T15:20:00+00:00',
+        now: '2026-11-13T15:30:00+00:00',
+        interval_s: 600,
+        stale_after_s: 1800,
+        stale: false,
+        ...overrides,
+    };
+}
+
+function page(status, timeZone = 'Europe/Berlin', state = READY) {
+    return text(render(View, {
+        organization: 'team-org',
+        state,
+        address: { period: 'week', month: null },
+        onAddressChange() {},
+        status,
+        timeZone,
+    }));
+}
+
+test('shows the time of the last successful refresh in the viewer time zone', () => {
+    assert.match(page({ refresh: refresh() }), /Данные на 16:20 · обновление каждые 10 мин/);
+    // one minute is said without the number
+    assert.match(page({ refresh: refresh({ interval_s: 60 }) }), /Данные на 16:20 · обновление каждую минуту/);
+    assert.match(page({ refresh: refresh() }, 'America/New_York'), /Данные на 10:20/);
+    assert.doesNotMatch(page({ refresh: refresh() }), /более 30 минут назад/);
+});
+
+test('warns once the last refresh is more than thirty minutes old', () => {
+    const shown = page({ refresh: refresh({ now: '2026-11-13T15:51:00+00:00', stale: true }) });
+    assert.match(shown, /Данные на 16:20/);
+    assert.match(shown, /Последнее обновление показателей: 16:20, более 30 минут назад\. Недавняя работа может быть не учтена\./);
+});
+
+test('a refresh on an earlier day names the day', () => {
+    const shown = page({
+        refresh: refresh({ last_success_at: '2026-11-12T09:05:00+00:00', stale: true }),
+    }, 'UTC');
+    assert.match(shown, /Данные на 12 нояб\., 09:05/);
+    assert.match(shown, /Последнее обновление показателей: 12 нояб\., 09:05/);
+});
+
+test('the warning declines the number of minutes: 1, 2, 5, 11 and 21', () => {
+    const cases = [[60, 'более 1 минуты назад'], [120, 'более 2 минут назад'], [300, 'более 5 минут назад'],
+        [660, 'более 11 минут назад'], [1260, 'более 21 минуты назад']];
+    for (const [seconds, phrase] of cases) {
+        const shown = page({ refresh: refresh({ stale: true, stale_after_s: seconds }) });
+        assert.ok(shown.includes(`16:20, ${phrase}.`), `${seconds}: ${shown}`);
+    }
+});
+
+test('before the first refresh the page says so and warns', () => {
+    const shown = page({ refresh: refresh({ last_success_at: null, stale: true }) });
+    assert.match(shown, /Ещё не обновлялось/);
+    assert.match(shown, /Показатели ещё не обновлялись\. Недавняя работа может быть не учтена\./);
+});
+
+test('without a status answer no time is claimed', () => {
+    assert.doesNotMatch(page(null), /Данные на|обновлени|обновлял|Ещё не/);
+});
+
+test('the page reads the status of the selected organization once the figures are shown', async () => {
+    const { request, requests } = suppliedService((url) => (url.includes('/status') ?
+        { body: { refresh: refresh({ stale: true, now: '2026-11-13T16:00:00+00:00' }) } } :
+        { body: { by_annotator: { rows: [] } } }));
+    const Page = loadPage('team-analytics-page.tsx', {
+        'react-redux': { useSelector: (select) => select({ organizations: { current: { slug: 'team-org' } } }) },
+        'react-router': { useHistory: () => ({ push() {} }) },
+        './service': { ...loadPage('service.ts'), requestService: request },
+    }).default;
+    const view = await mount(React.createElement(Page));
+    await view.settle();
+    const status = requests.find((request) => request.url.includes('/status'));
+    assert.ok(status, 'status is requested');
+    const url = new URL(status.url, 'http://localhost');
+    assert.equal(url.pathname, '/api/team-analytics/status');
+    // cvat-core attaches the organization; the page names none of its own
+    assert.deepEqual(status.params, { tz: url.searchParams.get('tz') });
+    assert.ok(view.container.querySelector('.cvat-team-analytics-stale'));
+    await view.unmount();
+});
+
+// Mounts the page with the status read again every minute on a mocked clock; `answers` are the
+// successive status answers (an Error is a failed read), the last one repeating.
+async function openWithClock(t, answers, overview = () => ({ body: { by_annotator: { rows: [] } } })) {
+    t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.parse('2026-11-13T15:30:00Z') });
+    let reads = 0;
+    const { request } = suppliedService((url) => {
+        if (url.includes('/overview')) return overview();
+        if (!url.includes('/status')) return { body: {} };
+        const answer = answers[Math.min(reads, answers.length - 1)];
+        reads += 1;
+        return answer instanceof Error ? answer : { body: { refresh: answer } };
+    });
+    const Page = loadPage('team-analytics-page.tsx', {
+        'react-redux': { useSelector: (select) => select({ organizations: { current: { slug: 'team-org' } } }) },
+        'react-router': { useHistory: () => ({ push() {} }) },
+        './service': { ...loadPage('service.ts'), requestService: request, viewerTimeZone: () => 'UTC' },
+    }).default;
+    const view = await mount(React.createElement(Page));
+    await view.settle();
+    const minutes = async (count) => {
+        for (let i = 0; i < count; i += 1) {
+            // eslint-disable-next-line no-await-in-loop
+            await act(async () => { t.mock.timers.tick(60000); });
+            // eslint-disable-next-line no-await-in-loop
+            await view.settle();
+        }
+    };
+    const shown = () => view.container.textContent;
+    const warned = () => !!view.container.querySelector('.cvat-team-analytics-stale');
+    return {
+        view, minutes, shown, warned, reads: () => reads,
+    };
+}
+
+test('an open page starts warning when the status read every minute says the figures are stale', async (t) => {
+    const page = await openWithClock(t, [
+        refresh(),
+        refresh({ now: '2026-11-13T15:51:00+00:00', stale: true }),
+    ]);
+    try {
+        assert.equal(page.warned(), false);
+        await page.minutes(1);
+        assert.equal(page.reads(), 2);
+        assert.equal(page.warned(), true);
+        assert.match(page.shown(), /Последнее обновление показателей: 15:20, более 30\u00a0минут назад/);
+    } finally {
+        await page.view.unmount();
+    }
+});
+
+test('when the status cannot be read the last time stays and the warning comes once it is too old', async (t) => {
+    // fresh at 15:30 (last refresh 15:20); afterwards every read fails
+    const page = await openWithClock(t, [refresh(), new Error('network down')]);
+    try {
+        await page.minutes(1);
+        assert.match(page.shown(), /Данные на 15:20/);
+        assert.equal(page.warned(), false);
+        await page.minutes(20); // 15:51: the refresh is now 31 minutes old by the page's own clock
+        assert.match(page.shown(), /Данные на 15:20/);
+        assert.equal(page.warned(), true);
+    } finally {
+        await page.view.unmount();
+    }
+});
+
+test('a refused caller is not asked about freshness', async () => {
+    const { request, requests } = suppliedService(() => ({ status: 403, body: { error: 'forbidden' } }));
+    const Page = loadPage('team-analytics-page.tsx', {
+        'react-redux': { useSelector: (select) => select({ organizations: { current: { slug: 'team-org' } } }) },
+        'react-router': { useHistory: () => ({ push() {} }) },
+        './service': { ...loadPage('service.ts'), requestService: request },
+    }).default;
+    const view = await mount(React.createElement(Page));
+    await view.settle();
+    assert.equal(requests.filter((request) => request.url.includes('/status')).length, 0);
+    await view.unmount();
+});
+
+test('a newer refresh advances figures and stamp together after a successful overview retry', async (t) => {
+    const figure = (hours) => ({ body: { by_annotator: { rows: [
+        { user_id: 1, user_name: 'alice', working_time_ms: hours * 3600000 },
+    ] } } });
+    const newer = refresh({ last_success_at: '2026-11-13T15:30:00+00:00' });
+    let requests = 0;
+    let finish;
+    const page = await openWithClock(t, [refresh(), refresh(), newer], () => {
+        requests += 1;
+        if (requests === 1) return figure(1);
+        return new Promise((resolve) => { finish = resolve; });
+    });
+    const check = (hours, stamp) => {
+        const row = page.view.container.querySelector('.cvat-team-analytics-annotator-row');
+        assert.ok(row);
+        assert.match(row.textContent, new RegExp(`${hours},0`));
+        assert.ok(page.shown().includes(`Данные на ${stamp}`));
+    };
+    try {
+        check(1, '15:20');
+        await page.minutes(1);
+        assert.equal(requests, 1);
+        await page.minutes(1);
+        assert.equal(requests, 2);
+        check(1, '15:20');
+        await act(async () => { finish({ status: 503 }); });
+        check(1, '15:20');
+        await page.minutes(1);
+        assert.equal(requests, 3);
+        check(1, '15:20');
+        await act(async () => { finish(figure(2)); });
+        check(2, '15:30');
+        await page.minutes(1);
+        assert.equal(requests, 3);
+    } finally {
+        await page.view.unmount();
+    }
+});

@@ -1,0 +1,306 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+// Working time by project and by annotator (clickable rows, legend, rest line) and the Project and Annotator
+// selectors of the filter row.
+
+@import 'tokens';
+
+$breakdown-row-padding-x: $grid-unit-size; // a row's fill reaches this far past the card's text edges
+$breakdown-bar-height: 10px;
+
+// the operation legend: one quiet 12px row under the header
+.cvat-team-analytics-breakdown-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px $ta-cell-padding-x;
+    margin-bottom: $ta-header-gap;
+    color: $ta-text-muted;
+    font-size: $ta-font-xs;
+    line-height: $ta-line-xs;
+}
+
+.cvat-team-analytics-breakdown-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.cvat-team-analytics-breakdown-legend-swatch {
+    flex: none;
+    width: $ta-swatch-size * 0.75;
+    height: $ta-swatch-size * 0.75;
+    border-radius: 2px;
+}
+
+// a row: the name at the left and the hours at the right on one line, the split bar under them; its hover and
+// selected fill reaches a little past the card's text edges, so the text lines up with the header
+button.cvat-team-analytics-breakdown-row {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: $ta-cell-padding-x;
+    box-sizing: border-box;
+    width: calc(100% + #{2 * $breakdown-row-padding-x});
+    min-width: 0;
+    margin: 0 (-$breakdown-row-padding-x);
+    padding: 4px $breakdown-row-padding-x;
+    border: 0;
+    border-radius: $ta-radius-inner;
+    background: transparent;
+    color: $ta-text;
+    font: inherit;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+    text-align: left;
+    cursor: pointer;
+
+    & + & {
+        margin-top: $grid-unit-size;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: $ta-fill-soft;
+    }
+
+    &:focus-visible {
+        @include ta-focus-ring;
+
+        outline-offset: 0;
+    }
+
+    &.cvat-team-analytics-selected {
+        background: $ta-fill-soft;
+        font-weight: $ta-weight-strong;
+    }
+
+    > .cvat-team-analytics-value {
+        text-align: right;
+    }
+
+    // a bar split by operation, as in the full view: parts side by side with a gap, no track
+    > .cvat-team-analytics-bar {
+        display: block;
+        height: $breakdown-bar-height;
+        margin-top: 4px;
+        border-radius: 0;
+        background: transparent;
+
+        > .cvat-team-analytics-bar-fill {
+            display: flex;
+            gap: 2px;
+            overflow: hidden;
+            border-radius: 0 2px 2px 0;
+            background: transparent;
+        }
+    }
+
+    .cvat-team-analytics-bar-part {
+        min-width: 0;
+    }
+}
+
+// the rows not shown: pinned to the card's bottom under a hairline; «Показать все N в полном виде» follows it
+.cvat-team-analytics-rest {
+    @include ta-footnote;
+
+    display: flex;
+    justify-content: space-between;
+    gap: $ta-cell-padding-x;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-md;
+
+    > .cvat-team-analytics-value {
+        flex: none;
+        color: $ta-text;
+        font-size: $ta-font-md;
+    }
+}
+
+.cvat-team-analytics-working-time-by-project > .cvat-team-analytics-show-all,
+.cvat-team-analytics-working-time-by-annotator > .cvat-team-analytics-show-all {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+// The Project and Annotator selectors of the filter row (filter-select.tsx): a bordered box (border included, as
+// every control of the row) holding the dropdown button and, for an active filter, the clear button. The pair
+// stays on the row's first line while it has the room of two unfiltered selectors; a long selected name is then
+// shortened rather than moving both to a line of their own.
+$filter-chips-basis: 432px;
+$filter-value-max-width: 176px; // a selected name, so that both active selectors fit the 1280px row
+
+.cvat-team-analytics-filter-chips {
+    display: flex;
+    flex: 1 1 $filter-chips-basis;
+    flex-wrap: nowrap;
+    gap: $grid-unit-size;
+    min-width: 0;
+
+    // a narrow window: the two selectors stack rather than shorten their names to nothing
+    @media (width < #{$ta-narrow-window}) {
+        flex-wrap: wrap;
+    }
+}
+
+.cvat-team-analytics-filter {
+    @include ta-control;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 3px 0 0;
+
+    &.cvat-team-analytics-filter-active {
+        border-color: $ta-text;
+    }
+}
+
+.cvat-team-analytics-filter-button {
+    display: inline-flex;
+    align-items: center;
+    gap: $grid-unit-size;
+    min-width: 0;
+    height: 100%;
+    padding: 0 $grid-unit-size 0 $ta-cell-padding-x;
+    border: 0;
+    border-radius: $ta-radius;
+    background: transparent;
+    color: $ta-text;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover .cvat-team-analytics-filter-arrow {
+        color: $ta-data;
+    }
+
+    &:focus-visible {
+        @include ta-focus-ring;
+    }
+}
+
+.cvat-team-analytics-filter-arrow {
+    flex: none;
+    color: $ta-text-faint;
+    font-size: $ta-font-xs;
+}
+
+.cvat-team-analytics-filter-label {
+    flex: none;
+    color: $ta-text-muted;
+}
+
+.cvat-team-analytics-filter-value {
+    min-width: 0;
+    max-width: $filter-value-max-width;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: $ta-weight-strong;
+}
+
+.cvat-team-analytics-filter-clear {
+    flex: none;
+    width: $ta-tray-button-height - 4px;
+    height: $ta-tray-button-height - 4px;
+    padding: 0;
+    border: 0;
+    border-radius: $ta-radius-inner;
+    background: $ta-fill-soft;
+    color: $ta-text-muted;
+    font: inherit;
+    font-size: $ta-font-md;
+    line-height: $ta-tray-button-height - 4px;
+    cursor: pointer;
+
+    &:hover {
+        color: $ta-data;
+    }
+
+    &:focus-visible {
+        @include ta-focus-ring;
+    }
+}
+
+// the dropdown under a selector, over the cards
+.cvat-team-analytics-filter-popup {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: -1px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: max(100%, 260px);
+    max-width: min(360px, 90vw);
+    padding: 6px;
+    border: 1px solid $ta-line;
+    border-radius: $ta-radius;
+    background: $ta-surface;
+    box-shadow: $ta-popup-shadow;
+    color: $ta-text;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+
+    // near the right edge of the page the popup opens from the box's right edge (filter-select.tsx, placePopup)
+    &.cvat-team-analytics-filter-popup-right {
+        right: -1px;
+        left: auto;
+    }
+}
+
+.cvat-team-analytics-filter-search {
+    @include ta-control;
+
+    width: 100%;
+    padding: 0 $grid-unit-size;
+
+    &::placeholder {
+        color: $ta-text-faint;
+    }
+}
+
+.cvat-team-analytics-filter-options {
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.cvat-team-analytics-filter-option {
+    overflow: hidden;
+    padding: 5px $grid-unit-size;
+    border-radius: $ta-radius-inner;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+        font-weight: $ta-weight-strong;
+    }
+}
+
+.cvat-team-analytics-filter-option-active {
+    background: $ta-fill-soft;
+}
+
+.cvat-team-analytics-filter-status {
+    padding: 0 $grid-unit-size;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+
+    &:empty {
+        display: none;
+    }
+}

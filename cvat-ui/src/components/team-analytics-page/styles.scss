@@ -1,0 +1,923 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'tokens';
+
+// The page's shared primitives: page, header, filter row, section strip, sections and their grid, cards and card
+// headers, headline tiles, the day chart, the split of working time, the shared table, footnote, swatch, notices,
+// history, empty and loading states. Area stylesheets build on these and on the tokens.
+
+.cvat-team-analytics-page {
+    height: 100%;
+    overflow: auto;
+    padding: $ta-gap $ta-page-padding-x $ta-section-gap;
+    color: $ta-text;
+
+    // CVAT keeps the app at least 1024 px wide (#root, header); in a narrower window the page
+    // itself fits the window and stays in view, so its cards stack instead of scrolling with it
+    box-sizing: border-box;
+    max-width: 100vw;
+    position: sticky;
+    left: 0;
+
+    // antd's secondary text takes the page's muted grey
+    .ant-typography.ant-typography-secondary {
+        color: $ta-text-muted;
+    }
+}
+
+// A narrow window: the page's frame tightens. The page header, the filter row and the strip are outside the cards'
+// container, so the window decides for them too (the freshness stamp, the range, the selectors, the trays).
+@media (width < #{$ta-narrow-window}) {
+    .cvat-team-analytics-page {
+        padding-right: $ta-page-padding-x-narrow;
+        padding-left: $ta-page-padding-x-narrow;
+    }
+}
+
+// --- page header: the title and scope at the left; the freshness stamp, then Settings, at the right --------------
+
+.cvat-team-analytics-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-gap;
+    margin-bottom: $ta-gap;
+}
+
+.cvat-team-analytics-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin-right: auto;
+
+    .cvat-team-analytics-title.ant-typography {
+        margin: 0;
+        color: $ta-text;
+        font-size: $ta-font-xl;
+        font-weight: $ta-weight-strong;
+        line-height: $ta-line-xl;
+    }
+
+    .cvat-team-analytics-scope {
+        font-size: $ta-font-sm;
+        line-height: $ta-line-sm;
+    }
+}
+
+.cvat-team-analytics-freshness {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+    white-space: nowrap;
+
+    // a narrow window: the stamp wraps rather than pass the page's edge
+    @media (width < #{$ta-narrow-window}) {
+        white-space: normal;
+    }
+}
+
+// --- filter row: period, range, shapes, the Project and Annotator selectors; every control 32px ---------------------
+
+.cvat-team-analytics-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-gap;
+    margin-bottom: $ta-header-gap;
+}
+
+.cvat-team-analytics-period-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size;
+}
+
+.cvat-team-analytics-periods,
+.cvat-team-analytics-shapes {
+    @include ta-tray;
+}
+
+.cvat-team-analytics-period,
+.cvat-team-analytics-shape {
+    @include ta-tray-button;
+}
+
+// the range, set off from the period tray by a hairline
+.cvat-team-analytics-range {
+    display: inline-flex;
+    align-items: center;
+    gap: $grid-unit-size * 0.5;
+    height: $ta-control-height;
+    font-size: $ta-font-md;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    &::before {
+        content: '';
+        align-self: center;
+        width: 1px;
+        height: $ta-line-md;
+        margin-right: $grid-unit-size * 0.5;
+        background: $ta-control-border;
+
+        // a narrow window: the range starts a line of its own, with no divider at its left
+        @media (width < #{$ta-narrow-window}) {
+            display: none;
+        }
+    }
+}
+
+.cvat-team-analytics-range-label {
+    padding: 0 $grid-unit-size * 0.5;
+}
+
+// the month step arrows: 32px square buttons
+.cvat-team-analytics-step {
+    @include ta-control;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $ta-control-height;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        color: $ta-data;
+    }
+
+    &:disabled {
+        background: $ta-fill-soft;
+        color: $ta-text-faint;
+        cursor: not-allowed;
+    }
+}
+
+// --- the section strip under the filter row ----------------------------------------------------------------------
+
+.cvat-team-analytics-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size * 0.5 $ta-gap;
+    margin-bottom: $ta-section-gap * 0.75;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}
+
+.cvat-team-analytics-section-nav-label {
+    color: $ta-text-muted;
+}
+
+.cvat-team-analytics-section-nav-button {
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: $ta-text;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        color: $ta-data;
+    }
+
+    &:focus-visible {
+        @include ta-focus-ring;
+    }
+}
+
+// --- notices: the stale warning, legacy notices, history progress ------------------------------------------------
+
+.cvat-team-analytics-stale {
+    @include ta-notice($ta-warning-line, $ta-warning-fill);
+
+    flex-direction: row;
+    align-items: center;
+    gap: $grid-unit-size;
+    margin-bottom: $ta-gap;
+}
+
+.cvat-team-analytics-legacy-notice {
+    @include ta-notice($ta-info-line, $ta-info-fill);
+}
+
+.cvat-team-analytics-legacy-notice-title,
+.cvat-team-analytics-history-title,
+.cvat-team-analytics-notice-title {
+    color: $ta-text;
+    font-weight: $ta-weight-strong;
+}
+
+// processed history: progress bar
+.cvat-team-analytics-history {
+    @include ta-notice($ta-info-line, $ta-info-fill);
+
+    gap: $grid-unit-size;
+    margin-bottom: $ta-gap;
+}
+
+.cvat-team-analytics-history-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $grid-unit-size * 0.5 $ta-gap;
+}
+
+.cvat-team-analytics-history-percent {
+    margin-left: auto;
+    font-weight: $ta-weight-strong;
+    font-variant-numeric: tabular-nums;
+}
+
+.cvat-team-analytics-history-bar {
+    height: $grid-unit-size;
+    border-radius: $grid-unit-size * 0.5;
+    overflow: hidden;
+    background: $ta-surface;
+}
+
+.cvat-team-analytics-history-fill {
+    height: 100%;
+    background: $ta-data;
+}
+
+.cvat-team-analytics-history-note {
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}
+
+// a period not wholly processed: one quiet card instead of the figures
+.cvat-team-analytics-not-processed {
+    @include ta-empty;
+
+    padding: $ta-section-gap * 1.5 $ta-card-padding;
+    border-radius: $ta-radius;
+    background: $ta-surface;
+}
+
+// trends held back: the «Динамика» section's card
+.cvat-team-analytics-card.cvat-team-analytics-trends-pending {
+    @include ta-empty;
+
+    padding: $ta-section-gap $ta-card-padding;
+}
+
+// --- empty, loading, failed -------------------------------------------------------------------------------------
+
+.cvat-team-analytics-empty {
+    @include ta-empty;
+}
+
+// a card holding only its empty state centres it in the card's height
+.cvat-team-analytics-card > .cvat-team-analytics-empty {
+    flex: 1 0 auto;
+}
+
+.cvat-team-analytics-loading {
+    display: block;
+    margin: $grid-unit-size * 8 auto;
+}
+
+.cvat-team-analytics-back {
+    @include ta-control;
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0 $ta-gap;
+
+    &:hover {
+        color: $ta-data;
+    }
+}
+
+// previous figures while new ones load
+.cvat-team-analytics-pending {
+    opacity: 0.45;
+    transition: opacity 0.2s;
+}
+
+// --- the overview: notices, then sections 32px apart --------------------------------------------------------------
+
+.cvat-team-analytics-cards {
+    container-name: ta-cards;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: $ta-section-gap;
+    min-width: 0;
+}
+
+// a notice above the cards (history progress, stale warning) keeps the sections' own gap to the first section, as a
+// legacy notice inside the cards does
+.cvat-team-analytics-history + .cvat-team-analytics-cards > .cvat-team-analytics-section:first-child,
+.cvat-team-analytics-stale + .cvat-team-analytics-cards > .cvat-team-analytics-section:first-child {
+    margin-top: $ta-section-gap - $ta-gap;
+}
+
+.cvat-team-analytics-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-margin-top: $ta-gap;
+
+    // the strip moves focus to a section only to lead Tab into it: the section itself draws no ring
+    &:focus {
+        outline: none;
+    }
+}
+
+.cvat-team-analytics-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $grid-unit-size $ta-gap;
+    margin-bottom: $ta-header-gap;
+}
+
+.cvat-team-analytics-section-heading {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.cvat-team-analytics-section-title {
+    margin: 0;
+    color: $ta-text;
+    font-size: $ta-font-lg;
+    font-weight: $ta-weight-strong;
+    line-height: $ta-line-lg;
+}
+
+.cvat-team-analytics-section-description {
+    margin: 2px 0 0;
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}
+
+.cvat-team-analytics-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $grid-unit-size $ta-header-gap;
+}
+
+// the 12-column grid of a section's cards; a card spans all twelve unless its section says otherwise
+.cvat-team-analytics-section-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: $ta-gap;
+
+    > * {
+        grid-column: span 12;
+        min-width: 0;
+    }
+}
+
+// narrower than $ta-wide-content (1192px) of content (CVAT's 1024px window leaves 960px): four tiles in a row, the
+// day chart under them; split 4 and operations 8, creation methods under them; projects and annotators side by side
+.cvat-team-analytics-section-summary .cvat-team-analytics-headline {
+    grid-column: span 3;
+}
+
+// The split card is the narrow one of its row and its title takes two lines there; every header of that row keeps
+// the room of two title lines and the subtitle, so that the bar and the tables start on one line. Narrow: split and
+// operations share the row (creation methods has a row of its own); wide: all three do.
+$ta-two-line-header: 2 * $ta-line-md + $ta-line-sm;
+
+.cvat-team-analytics-section-time .cvat-team-analytics-split .cvat-team-analytics-card-header,
+.cvat-team-analytics-section-time .cvat-team-analytics-operations .cvat-team-analytics-card-header {
+    align-content: start;
+    min-height: $ta-two-line-header;
+}
+
+.cvat-team-analytics-section-time .cvat-team-analytics-split {
+    grid-column: span 4;
+}
+
+.cvat-team-analytics-section-time .cvat-team-analytics-operations {
+    grid-column: span 8;
+}
+
+.cvat-team-analytics-section-people .cvat-team-analytics-working-time-by-project,
+.cvat-team-analytics-section-people .cvat-team-analytics-working-time-by-annotator {
+    grid-column: span 6;
+}
+
+// $ta-wide-content (1192px) of content and wider: tiles 2 x 2 at the left, of one height, the day chart beside
+// them over both rows; split 3, operations 5, creation methods 4
+@container ta-cards (width >= #{$ta-wide-content}) {
+    .cvat-team-analytics-section-summary .cvat-team-analytics-section-body {
+        grid-auto-rows: 1fr;
+    }
+
+    .cvat-team-analytics-section-summary .cvat-team-analytics-time-chart {
+        grid-column: 7 / -1;
+    }
+
+    // over both rows only when the tiles fill two
+    .cvat-team-analytics-headline ~ .cvat-team-analytics-headline ~ .cvat-team-analytics-headline
+    ~ .cvat-team-analytics-time-chart {
+        grid-row: 1 / span 2;
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-split {
+        grid-column: span 3;
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-operations {
+        grid-column: span 5;
+
+        &:last-child {
+            grid-column: span 9;
+        }
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-creation-methods {
+        grid-column: span 4;
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-split ~ .cvat-team-analytics-creation-methods
+    .cvat-team-analytics-card-header {
+        align-content: start;
+        min-height: $ta-two-line-header;
+    }
+}
+
+// narrower than $ta-medium-content (900px) of content: the tiles two per row; the day chart, split, operations,
+// creation methods, projects and annotators each on a row of its own, so the split's header needs no room for the
+// two title lines of a narrow card
+@container ta-cards (width < #{$ta-medium-content}) {
+    .cvat-team-analytics-section-summary .cvat-team-analytics-headline {
+        grid-column: span 6;
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-split,
+    .cvat-team-analytics-section-time .cvat-team-analytics-operations,
+    .cvat-team-analytics-section-people .cvat-team-analytics-working-time-by-project,
+    .cvat-team-analytics-section-people .cvat-team-analytics-working-time-by-annotator {
+        grid-column: span 12;
+    }
+
+    .cvat-team-analytics-section-time .cvat-team-analytics-split .cvat-team-analytics-card-header,
+    .cvat-team-analytics-section-time .cvat-team-analytics-operations .cvat-team-analytics-card-header {
+        min-height: 0;
+    }
+}
+
+// narrower than $ta-narrow-content (600px): one column, every card on a row of its own (the cards' own padding
+// tightens under the card anatomy)
+@container ta-cards (width < #{$ta-narrow-content}) {
+    .cvat-team-analytics-section-summary .cvat-team-analytics-headline {
+        grid-column: span 12;
+    }
+
+    // a section's actions go under its heading, from its left edge
+    .cvat-team-analytics-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cvat-team-analytics-section-heading {
+        flex: none;
+        align-self: stretch;
+    }
+}
+
+// an only card in a section spans all twelve columns
+.cvat-team-analytics-section-body > .cvat-team-analytics-card:only-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+}
+
+// --- card anatomy ----------------------------------------------------------------------------------------------
+
+.cvat-team-analytics-card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: $ta-card-padding;
+    border-radius: $ta-radius;
+    background: $ta-surface;
+}
+
+// Title at the left and the action at the right on the first line; the subtitle under both, across the
+// whole card, so that a narrow card does not wrap it beside the action.
+.cvat-team-analytics-card-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: $ta-header-gap;
+    margin-bottom: $ta-header-gap;
+
+    > :not(.cvat-team-analytics-card-heading) {
+        grid-row: 1;
+        grid-column: 2;
+    }
+}
+
+.cvat-team-analytics-card-heading {
+    display: contents;
+
+    .cvat-team-analytics-card-title {
+        @include ta-card-title;
+
+        grid-row: 1;
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    .cvat-team-analytics-card-subtitle {
+        @include ta-card-subtitle;
+
+        grid-row: 2;
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+}
+
+.cvat-team-analytics-footnote {
+    @include ta-footnote;
+}
+
+// a narrow overview: every card of it, the held-back trends card too, keeps 16px of padding
+@container ta-cards (width < #{$ta-narrow-content}) {
+    .cvat-team-analytics-card {
+        padding: $ta-card-padding-narrow;
+    }
+
+    .cvat-team-analytics-card.cvat-team-analytics-trends-pending {
+        padding-right: $ta-card-padding-narrow;
+        padding-left: $ta-card-padding-narrow;
+    }
+}
+
+.cvat-team-analytics-swatch {
+    display: inline-block;
+    flex: none;
+    width: $ta-swatch-size;
+    height: $ta-swatch-size;
+    margin-right: $grid-unit-size;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+.cvat-team-analytics-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.cvat-team-analytics-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// --- headline tiles: label, figure, sub-line ---------------------------------------------------------------------
+
+.cvat-team-analytics-headline {
+    justify-content: flex-start;
+}
+
+.cvat-team-analytics-page .cvat-team-analytics-headline-label,
+.cvat-team-analytics-page .cvat-team-analytics-headline-note {
+    color: $ta-text-muted;
+    font-size: $ta-font-sm;
+    line-height: $ta-line-sm;
+}
+
+// a part of a sub-line that must not break inside («нарисовано 6,2 с»)
+.cvat-team-analytics-headline-note-part {
+    white-space: nowrap;
+}
+
+.cvat-team-analytics-headline-value {
+    margin: $grid-unit-size * 0.5 0;
+    color: $ta-text;
+    font-size: $ta-font-figure;
+    font-weight: $ta-weight-regular;
+    line-height: $ta-line-figure;
+    font-variant-numeric: tabular-nums;
+}
+
+// --- the bar under a row's name and value (working time by annotator and by project; the row: projects-filters.scss)
+
+.cvat-team-analytics-bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    margin-top: $grid-unit-size * 0.5;
+    border-radius: 100px;
+    overflow: hidden;
+    background: $ta-line-soft;
+}
+
+.cvat-team-analytics-bar-fill {
+    height: 100%;
+    min-width: 2px;
+    background: $ta-data;
+}
+
+// --- the day chart: working time per day or week --------------------------------------------------------------
+
+$time-scale-width: 44px;
+
+.cvat-team-analytics-time-plot {
+    // takes the card's leftover height, so a stretched card grows its plot, not a blank band
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: $time-scale-width minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: $grid-unit-size;
+    box-sizing: border-box;
+    min-height: 236px;
+
+    // room for the value above a bar that reaches the top tick
+    padding-top: $ta-line-xs + 2px;
+}
+
+.cvat-team-analytics-time-scale {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+    color: $ta-text-faint;
+    font-size: $ta-font-xs;
+    line-height: $ta-line-xs;
+    font-variant-numeric: tabular-nums;
+
+    span {
+        position: absolute;
+        right: 0;
+        transform: translateY(-50%);
+        white-space: nowrap;
+    }
+}
+
+.cvat-team-analytics-time-field {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+}
+
+// gridlines at the labelled ticks: top, middle, the baseline
+.cvat-team-analytics-time-scale span,
+.cvat-team-analytics-time-grid span {
+    &:nth-child(1) {
+        top: 0;
+    }
+
+    &:nth-child(2) {
+        top: 50%;
+    }
+
+    &:nth-child(3) {
+        top: 100%;
+    }
+}
+
+.cvat-team-analytics-time-grid {
+    position: absolute;
+    inset: 0;
+
+    span {
+        position: absolute;
+        right: 0;
+        left: 0;
+        border-top: 1px solid $ta-line-soft;
+
+        &:nth-child(3) {
+            border-top-color: $ta-line;
+        }
+    }
+}
+
+.cvat-team-analytics-time-bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+
+// a bar's slot; the bar is centred in it, a quarter of its width or more apart from the next
+.cvat-team-analytics-time-bar {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+}
+
+.cvat-team-analytics-time-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.cvat-team-analytics-time-value {
+    flex: none;
+    margin-bottom: 2px;
+    color: $ta-text-muted;
+    font-size: $ta-font-xs;
+    line-height: $ta-line-xs;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cvat-team-analytics-time-fill {
+    flex: none;
+    width: 76%;
+    max-width: $ta-bar-max-width;
+    border-radius: 2px 2px 0 0;
+    background: $ta-data;
+}
+
+// the day or week under its bar
+.cvat-team-analytics-time-axis {
+    display: flex;
+    grid-row: 2;
+    grid-column: 2;
+    padding-top: 6px;
+
+    > div {
+        display: flex;
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+        color: $ta-text-faint;
+        font-size: $ta-font-xs;
+        line-height: $ta-line-xs;
+        white-space: nowrap;
+    }
+}
+
+// many narrow bars: the first and the last label stay inside the plot
+.cvat-team-analytics-time-plot-dense .cvat-team-analytics-time-axis > div {
+    &:first-child {
+        justify-content: flex-start;
+    }
+
+    &:last-child {
+        justify-content: flex-end;
+    }
+}
+
+// A narrow day chart. Its labels («16 нояб.», one word) and the values over its bars need room: where a slot is
+// narrower than a label, the first and the last label keep inside the plot as on a dense chart; where seven labels no
+// longer fit, every other one is hidden, counted back from the last bar (today); where a value no longer fits its slot,
+// only the bar's hover text gives it. The overview's chart by the overview's width, the full view's (no padding of
+// its own, up to 31 values) by the window's.
+$time-narrow-content: 480px;
+$time-narrow-window: $time-narrow-content + 2 * $ta-page-padding-x;
+$time-medium-window: $ta-medium-content + 2 * $ta-page-padding-x;
+
+@mixin ta-day-axis-ends {
+    .cvat-team-analytics-time-axis > div {
+        &:first-child {
+            justify-content: flex-start;
+        }
+
+        &:last-child {
+            justify-content: flex-end;
+        }
+    }
+}
+
+// no values over the bars of a chart with more than `$bars` bars
+@mixin ta-day-values-up-to($bars) {
+    .cvat-team-analytics-time-bars:has(> .cvat-team-analytics-time-bar:nth-child(#{$bars + 1}))
+    .cvat-team-analytics-time-value {
+        display: none;
+    }
+}
+
+@mixin ta-day-chart-sparse {
+    @include ta-day-axis-ends;
+    @include ta-day-values-up-to(7);
+
+    .cvat-team-analytics-time-axis > div:nth-last-child(2n of :has(> .cvat-team-analytics-time-label))
+    > .cvat-team-analytics-time-label {
+        display: none;
+    }
+}
+
+@container ta-cards (width < #{$time-narrow-content}) {
+    @include ta-day-chart-sparse;
+}
+
+@media (width < #{$time-medium-window}) {
+    .cvat-team-analytics-full {
+        @include ta-day-axis-ends;
+        @include ta-day-values-up-to(14);
+    }
+}
+
+@media (width < #{$time-narrow-window}) {
+    .cvat-team-analytics-full {
+        @include ta-day-chart-sparse;
+    }
+}
+
+// --- the split of working time: one stacked bar and its legend --------------------------------------------------------
+
+.cvat-team-analytics-split-bar {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+    margin-bottom: $grid-unit-size;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.cvat-team-analytics-split-part {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-left: 6px;
+    font-size: $ta-font-xs;
+    font-weight: $ta-weight-strong;
+    white-space: nowrap;
+    overflow: hidden;
+
+    // only a part that carries its share has room around it; a part with no time is not drawn
+    &:empty {
+        padding: 0;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.cvat-team-analytics-split-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cvat-team-analytics-split-legend-item {
+    display: flex;
+    align-items: center;
+    gap: $grid-unit-size * 1.25;
+    padding: $ta-cell-padding-y 0;
+    font-size: $ta-font-md;
+    line-height: $ta-line-md;
+
+    & + & {
+        border-top: 1px solid $ta-line;
+    }
+
+    .cvat-team-analytics-swatch {
+        margin-right: 0;
+    }
+}
+
+.cvat-team-analytics-split-legend-name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cvat-team-analytics-split-legend-share {
+    width: 44px;
+    text-align: right;
+    font-weight: $ta-weight-strong;
+}
+
+// --- the shared table ------------------------------------------------------------------------------------------
+
+.cvat-team-analytics-table-scroll {
+    overflow-x: auto;
+}
+
+.cvat-team-analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th {
+        @include ta-table-head;
+    }
+
+    td {
+        @include ta-table-cell;
+    }
+
+    tbody tr:last-child > td {
+        border-bottom: 0;
+    }
+}
+
+.cvat-team-analytics-operation-name {
+    font-weight: $ta-weight-strong;
+}
+
+.cvat-team-analytics-not-recorded {
+    color: $ta-text-muted;
+}
