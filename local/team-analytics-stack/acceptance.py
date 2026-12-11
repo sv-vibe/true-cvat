@@ -54,6 +54,7 @@ from stack_api import (  # noqa: E402
     check,
     expected_rows,
     figures,
+    get_json,
     not_ready,
     raw_get,
     reader,
@@ -356,7 +357,12 @@ def clickhouse_down(ids: dict) -> bool:
         runs = wait_refresh_runs(2, since)
         generation_during = generation()
         still = probe(in_org, "overview", **cached)
-        fresh = probe(in_org, "overview", **never)
+        # A cache miss can initially return 429 while the read worker connects to ClickHouse.
+        # Check its terminal response using the same Retry-After handling as the stand's reader.
+        started = time.monotonic()
+        fresh_status, fresh_body = get_json(in_org.opener, in_org.bind(analytics("overview", **never)),
+                                            retry_s=client_budget_s())
+        fresh = fresh_status, time.monotonic() - started, fresh_body
         kept = {"runs": runs, "generation": generation_during, "cached": still, "never": fresh}
         log(f"with ClickHouse down, after {runs} refresh runs: generation {generation_before} -> {generation_during}; "
             f"the cached overview {still[0]} in {still[1]:.3f} s; one never cached {fresh[0]} in {fresh[1]:.2f} s {fresh[2]}")
