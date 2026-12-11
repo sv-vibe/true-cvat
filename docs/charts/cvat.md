@@ -28,7 +28,7 @@ Set both when a shared backend data volume is written by another uid.
 
 ### Permission fix init container
 
-`cvat.backend.permissionFix` is stock. The fork changes how its command is built (`helm-chart/templates/_helpers.tpl`, `cvat.backend.initContainers`). The init container runs in the server Deployment and in the annotation, export, import, utils and Team Analytics worker Deployments.
+`cvat.backend.permissionFix` is stock. The fork changes how its command is built (`helm-chart/templates/_helpers.tpl`, `cvat.backend.initContainers`). The init container runs in the server Deployment and in the annotation, export, import, utils and Team Analytics worker Deployments. Each init container uses the common backend mounts and the extra mounts of its own component.
 
 | Value | Default | Effect |
 | --- | --- | --- |
