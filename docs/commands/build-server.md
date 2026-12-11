@@ -112,7 +112,7 @@ built <IMAGE> (<image id>) from the fork's tree in <seconds>s; every check passe
 ```
 
   Its fields: the image reference, the image id, the wall-clock time of the whole run, the image size in bytes, and the digest each base resolved to (all repo digests the daemon lists for it, separated by spaces; the image id when it lists none). Keep this line as the record of what was built from.
-- With `SAVE=1`: an archive `<IMAGE with every ":" and "/" replaced by "-">.tar.gz` in `<fork-root>`, and the line `saved <name>.tar.gz` on stdout. The default `IMAGE` gives `cvat-server-v2.82.0-fork.tar.gz`. Load it on the other side with `docker load -i <name>.tar.gz`.
+- With `SAVE=1`: an archive `<IMAGE with every ":" and "/" replaced by "-">.tar.gz` in `<fork-root>`, and the line `saved <name>.tar.gz` on stdout. The default `IMAGE` gives `cvat-server-v2.82.0-fork.tar.gz`. A failed export preserves any existing archive. Load it on the other side with `docker load -i <name>.tar.gz`.
 
 ### Exit codes
 
