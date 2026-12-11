@@ -5,6 +5,9 @@
 #
 #   run.sh up             preflight, then namespace, chart (with the analytics worker), proxy,
 #                         port-forward, seed, checks
+#   TA_SNAPSHOT=NAME run.sh up   start an isolated development stand with the saved volume fixture
+#   run.sh save-snapshot NAME    create or replace a local snapshot from the stand's synthetic ta-org-v events
+#   run.sh remove-snapshot NAME  explicitly remove the developer-owned snapshot
 #   run.sh down           remove everything up created (succeeds when nothing exists)
 #   run.sh cycle          up, then down (also when up fails)
 #   run.sh seed           (re)load the synthetic accounts into a running stack and set the Technical
@@ -1137,8 +1140,17 @@ check_render_off() {
     rm -f "$off"
 }
 
+fixture() {
+    TA_CACHE_DIR="$TA_CACHE_DIR" TA_NAMESPACE="$TA_NAMESPACE" TA_KUBE_CONTEXT="$TA_KUBE_CONTEXT" \
+        TA_RELEASE="$TA_RELEASE" python3 -I -B "$HERE/fixture.py" "$@"
+}
+
 up() {
-    local image
+    local image started=$SECONDS
+    if [ -n "${TA_SNAPSHOT:-}" ]; then
+        [[ "$TA_SNAPSHOT" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]] || die "invalid snapshot name"
+        [ -f "$TA_CACHE_DIR/snapshots/$TA_SNAPSHOT.zip" ] || die "snapshot $TA_SNAPSHOT does not exist"
+    fi
     preflight
     pull_images "$RENDER_IMAGES"
     for image in $TA_LOCAL_IMAGES; do
@@ -1155,6 +1167,14 @@ up() {
     check_worker
     check_policies
     seed
+    if [ -n "${TA_SNAPSHOT:-}" ]; then
+        fixture restore "$TA_SNAPSHOT"
+        log "up:$BASE_URL from $TA_SNAPSHOT in $((SECONDS - started)) s"
+        return
+    fi
+    if [ "$(clickhouse_query "SELECT count() FROM system.tables WHERE database = currentDatabase() AND startsWith(name, 'ta_restored_snapshot_')")" != 0 ]; then
+        die "the stand contains a restored snapshot; choose a fresh TA_RUN_ID for a cold run"
+    fi
     check_event
     check_tracer
     check_task_progress
@@ -1178,7 +1198,10 @@ esac
 case "${1:-}" in
     up) up ;;
     down) teardown ;;
-    cycle) rc=0; bash "$0" up || rc=$?; teardown; exit "$rc" ;;
+    cycle) rc=0; TA_SNAPSHOT= bash "$0" up || rc=$?; teardown; exit "$rc" ;;
+    save-snapshot) require_own_stack; ns_owned || die "snapshot source must be an owned stand"
+        fixture save "${2:?usage: run.sh save-snapshot NAME}" ;;
+    remove-snapshot) fixture remove "${2:?usage: run.sh remove-snapshot NAME}" ;;
     seed) seed ;;
     check-worker) check_worker ;;
     check-event) check_event ;;

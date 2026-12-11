@@ -51,7 +51,19 @@ echo "built $IMAGE on $NODE_IMAGE"
 
 # Only needed when the image has to cross the air gap
 if [ "${SAVE:-0}" = 1 ]; then
-    cd "$ROOT"
-    docker save "$IMAGE" | gzip > "${IMAGE//[:\/]/-}.tar.gz"
-    echo "saved ${IMAGE//[:\/]/-}.tar.gz"
+    (
+        cd "$ROOT"
+        archive="${IMAGE//[:\/]/-}.tar.gz"
+        temporary="$(mktemp -- "${archive}.tmp.XXXXXX")"
+        trap 'rm -f -- "$temporary"' EXIT
+        trap 'exit 130' INT TERM
+        docker save "$IMAGE" | gzip > "$temporary"
+        if [ -f "$archive" ]; then
+            chmod --reference="$archive" -- "$temporary"
+        else
+            chmod =rw -- "$temporary"
+        fi
+        mv -fT -- "$temporary" "$archive"
+        echo "saved $archive"
+    )
 fi

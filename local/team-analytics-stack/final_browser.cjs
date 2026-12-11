@@ -179,7 +179,17 @@ function superviseDetector(browser, page, labelIds) {
     const seen = { supplied: [], passed: [], calls: [] };
     const json = (value) => Buffer.from(JSON.stringify(value)).toString('base64');
     browser.listeners.add((message) => {
-        if (message.sessionId !== page.sessionId || message.method !== 'Fetch.requestPaused') return;
+        if (message.sessionId !== page.sessionId) return;
+        // Observe other lambda traffic without pausing it. Navigation can cancel the tasks
+        // page's status request before Chromium accepts a Fetch.continueRequest for it.
+        if (message.method === 'Network.requestWillBeSent') {
+            const { request } = message.params;
+            const { pathname } = new URL(request.url);
+            if (pathname.startsWith('/api/lambda/') && !pathname.startsWith('/api/lambda/functions')) {
+                seen.passed.push({ method: request.method, path: pathname });
+            }
+        }
+        if (message.method !== 'Fetch.requestPaused') return;
         const { requestId, request } = message.params;
         const { pathname } = new URL(request.url);
         const fulfil = (body) => {
@@ -304,7 +314,7 @@ async function annotate(stateFile) {
         const posts = watchEventPosts(browser, page);
         // before the job opens: the page load there fetches the model list
         const detector = superviseDetector(browser, page, state.ui.label_ids);
-        await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/lambda/*', requestStage: 'Request' }] });
+        await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/lambda/functions*', requestStage: 'Request' }] });
         await openJob(page, state.ui);
         const keys = input(page);
         const bg = await rectOf(page, '#cvat_canvas_background');

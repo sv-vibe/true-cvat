@@ -95,11 +95,12 @@ test('the page reads the status of the selected organization once the figures ar
 
 // Mounts the page with the status read again every minute on a mocked clock; `answers` are the
 // successive status answers (an Error is a failed read), the last one repeating.
-async function openWithClock(t, answers) {
+async function openWithClock(t, answers, overview = () => ({ body: { by_annotator: { rows: [] } } })) {
     t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.parse('2026-11-13T15:30:00Z') });
     let reads = 0;
     const { request } = suppliedService((url) => {
-        if (!url.includes('/status')) return { body: { by_annotator: { rows: [] } } };
+        if (url.includes('/overview')) return overview();
+        if (!url.includes('/status')) return { body: {} };
         const answer = answers[Math.min(reads, answers.length - 1)];
         reads += 1;
         return answer instanceof Error ? answer : { body: { refresh: answer } };
@@ -168,4 +169,43 @@ test('a refused caller is not asked about freshness', async () => {
     await view.settle();
     assert.equal(requests.filter((request) => request.url.includes('/status')).length, 0);
     await view.unmount();
+});
+
+test('a newer refresh advances figures and stamp together after a successful overview retry', async (t) => {
+    const figure = (hours) => ({ body: { by_annotator: { rows: [
+        { user_id: 1, user_name: 'alice', working_time_ms: hours * 3600000 },
+    ] } } });
+    const newer = refresh({ last_success_at: '2026-11-13T15:30:00+00:00' });
+    let requests = 0;
+    let finish;
+    const page = await openWithClock(t, [refresh(), refresh(), newer], () => {
+        requests += 1;
+        if (requests === 1) return figure(1);
+        return new Promise((resolve) => { finish = resolve; });
+    });
+    const check = (hours, stamp) => {
+        const row = page.view.container.querySelector('.cvat-team-analytics-annotator-row');
+        assert.ok(row);
+        assert.match(row.textContent, new RegExp(`${hours},0`));
+        assert.ok(page.shown().includes(`Данные на ${stamp}`));
+    };
+    try {
+        check(1, '15:20');
+        await page.minutes(1);
+        assert.equal(requests, 1);
+        await page.minutes(1);
+        assert.equal(requests, 2);
+        check(1, '15:20');
+        await act(async () => { finish({ status: 503 }); });
+        check(1, '15:20');
+        await page.minutes(1);
+        assert.equal(requests, 3);
+        check(1, '15:20');
+        await act(async () => { finish(figure(2)); });
+        check(2, '15:30');
+        await page.minutes(1);
+        assert.equal(requests, 3);
+    } finally {
+        await page.view.unmount();
+    }
 });

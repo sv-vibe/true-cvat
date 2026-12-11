@@ -55,6 +55,8 @@ analytics:
   enabled: true   # Vector + Grafana subcharts, CVAT_ANALYTICS=1 on backend pods, the Team Analytics worker
 clickhouse:
   enabled: true
+  extraOverrides: |
+    <clickhouse><backups><allowed_path>/tmp/ta-fixtures/</allowed_path></backups></clickhouse>
   persistence:
     size: 2Gi     # subchart default 8Gi
   resources:

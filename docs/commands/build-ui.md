@@ -79,7 +79,7 @@ Tools the build host needs and the files `<fork-root>` must contain are listed i
 built <IMAGE> on <NODE_IMAGE>
 ```
 
-- With `SAVE=1`: an archive `<IMAGE with every ":" and "/" replaced by "-">.tar.gz` in `<fork-root>`, and the line `saved <name>.tar.gz` on stdout. The default `IMAGE` gives `cvat-ui-v2.82.0-fork.tar.gz`. Load it on the other side with `docker load -i <name>.tar.gz`.
+- With `SAVE=1`: an archive `<IMAGE with every ":" and "/" replaced by "-">.tar.gz` in `<fork-root>`, and the line `saved <name>.tar.gz` on stdout. The default `IMAGE` gives `cvat-ui-v2.82.0-fork.tar.gz`. A failed export preserves any existing archive. Load it on the other side with `docker load -i <name>.tar.gz`.
 
 ### Exit codes
 
