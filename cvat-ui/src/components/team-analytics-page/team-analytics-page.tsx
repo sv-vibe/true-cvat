@@ -44,10 +44,13 @@ function AdministratorPage(): JSX.Element {
     const [state, setState] = useState<PageState>({ kind: 'loading' });
     const [pending, setPending] = useState(false);
     const [status, setStatus] = useState<Status | null>(null);
+    const lastStatus = useRef<{ status: Status; at: number } | null>(null);
+    const [freshRevisions, setFreshRevisions] = useState(0);
     const [projectNames, setProjectNames] = useState<ProjectNames>({});
     // bumped to load the figures of the same selection again (every section: the overview, trends, details, a
     // full view's rows and the selectors' options)
     const [reloads, setReloads] = useState(0);
+    const sectionRevision = reloads + freshRevisions;
     const [settingsOpen, setSettingsOpen] = useState(false);
     const shownOrganization = useRef<string | null>(organization);
     // kept here so that a trend's full view and the overview show the same comparison
@@ -65,7 +68,7 @@ function AdministratorPage(): JSX.Element {
     useEffect(() => {
         filterOptions.current.clear();
         unnamed.current.clear();
-    }, [reloads]);
+    }, [sectionRevision]);
 
     // asks the names of `ids` not known and not already answered without a name, and remembers both
     const lookUpNames = (ids: number[]): (() => void) => {
@@ -106,29 +109,39 @@ function AdministratorPage(): JSX.Element {
         return loading;
     };
 
+    const query = useMemo(() => ({
+        organization,
+        timeZone,
+        period: address.period,
+        month: address.month,
+        project: address.project,
+        annotator: address.annotator,
+        shapes: address.shapes,
+    }), [organization, timeZone, address.period, address.month, address.project, address.annotator, address.shapes]);
+
+    const activeQuery = useRef({ query, pending: true });
     useEffect(() => {
         let current = true;
         // a new selection keeps the shown figures (dimmed) until the new ones arrive; another
         // organization never shows the previous one's figures
         const sameOrganization = shownOrganization.current === organization;
         shownOrganization.current = organization;
+        if (!sameOrganization) {
+            lastStatus.current = null;
+            setStatus(null);
+        }
         setState((shown) => (shown.kind === 'ready' && sameOrganization ? shown : { kind: 'loading' }));
+        const selection = { query, pending: true };
+        activeQuery.current = selection;
         setPending(true);
-        loadOverview({
-            organization,
-            timeZone,
-            period: address.period,
-            month: address.month,
-            project: address.project,
-            annotator: address.annotator,
-            shapes: address.shapes,
-        }, requestService).then((next) => {
+        loadOverview(query, requestService).then((next) => {
             if (!current) return;
+            selection.pending = false;
             setState(next);
             setPending(false);
         });
         return () => { current = false; };
-    }, [organization, address.period, address.month, address.project, address.annotator, address.shapes, reloads]);
+    }, [query, reloads]);
 
     // a refusal of any other request (trends, details, a full view's list, the status poll) means the caller
     // may no longer read: the whole page shows that refusal instead of the figures it already has
@@ -152,19 +165,37 @@ function AdministratorPage(): JSX.Element {
     useEffect(() => {
         if (!ready) return undefined;
         let current = true;
-        // the last status read for this organization and when it arrived, by the page's clock
-        let last: { status: Status; at: number } | null = null;
-        const load = (): void => {
-            loadStatus({ organization, timeZone }, requestService).then((next) => {
-                if (!current) return;
+        let loading = false;
+        const load = async (): Promise<void> => {
+            const selection = activeQuery.current;
+            if (loading || selection.pending) return;
+            loading = true;
+            try {
+                const next = await loadStatus(selection.query, requestService);
+                if (!current || selection !== activeQuery.current) return;
+                const last = lastStatus.current;
                 if (next) {
-                    last = { status: next, at: Date.now() };
+                    const stamp = next.refresh?.last_success_at;
+                    const previous = last?.status.refresh?.last_success_at;
+                    if (last && stamp && (!previous || Date.parse(stamp) > Date.parse(previous))) {
+                        const figures = await loadOverview(selection.query, requestService);
+                        if (!current || selection !== activeQuery.current) return;
+                        if (figures.kind !== 'ready') {
+                            if (figures.kind === 'denied' || figures.kind === 'signed-out') setState(figures);
+                            setStatus(agedStatus(last.status, Date.now() - last.at));
+                            return;
+                        }
+                        setState(figures);
+                        setFreshRevisions((count) => count + 1);
+                    }
+                    lastStatus.current = { status: next, at: Date.now() };
                     setStatus(next);
                 } else {
-                    // a failed read keeps the last time shown and lets it age until it is stale
                     setStatus(last ? agedStatus(last.status, Date.now() - last.at) : null);
                 }
-            });
+            } finally {
+                loading = false;
+            }
         };
         load();
         const timer = setInterval(load, STATUS_INTERVAL_MS);
@@ -197,7 +228,7 @@ function AdministratorPage(): JSX.Element {
                 hotkeyLabels={labels}
                 renderTrends={(scopeLabel, options) => (
                     <TrendsSection
-                        key={reloads}
+                        key={sectionRevision}
                         organization={organization}
                         timeZone={timeZone}
                         project={address.project}
@@ -217,10 +248,10 @@ function AdministratorPage(): JSX.Element {
                 )}
                 loadFilterOptions={loadOptions}
                 onOpenSettings={() => setSettingsOpen(true)}
-                reloadKey={reloads}
+                reloadKey={sectionRevision}
                 renderDetails={() => (
                     <DetailsSection
-                        key={reloads}
+                        key={sectionRevision}
                         organization={organization}
                         timeZone={timeZone}
                         period={address.period}
