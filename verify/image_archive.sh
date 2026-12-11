@@ -29,6 +29,7 @@ export SYSTEM_GZIP PATH="$work/bin:$PATH" IMAGE=test/image:archive SAVE=1
 for wrapper in build-ui.sh build-server.sh; do
     archive=test-image-archive.tar.gz
     printf previous > "$archive"
+    chmod 640 "$archive"
     for failure in docker gzip; do
         if FAIL="$failure" "./$wrapper" </dev/null >"$work/run.log" 2>&1; then
             echo "$wrapper succeeded despite a failed $failure" >&2; exit 1
@@ -41,5 +42,6 @@ for wrapper in build-ui.sh build-server.sh; do
     done
     "./$wrapper" </dev/null >"$work/run.log" 2>&1 || { cat "$work/run.log" >&2; exit 1; }
     printf image-bytes | cmp - <("$SYSTEM_GZIP" -dc "$archive")
+    test "$(stat -c %a "$archive")" = 640
     echo "$wrapper preserved its archive on both failures and replaced it on success"
 done

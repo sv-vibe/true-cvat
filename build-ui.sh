@@ -58,6 +58,11 @@ if [ "${SAVE:-0}" = 1 ]; then
         trap 'rm -f -- "$temporary"' EXIT
         trap 'exit 130' INT TERM
         docker save "$IMAGE" | gzip > "$temporary"
+        if [ -f "$archive" ]; then
+            chmod --reference="$archive" -- "$temporary"
+        else
+            chmod =rw -- "$temporary"
+        fi
         mv -fT -- "$temporary" "$archive"
         echo "saved $archive"
     )
