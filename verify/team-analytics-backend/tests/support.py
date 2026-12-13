@@ -35,7 +35,7 @@ from cvat.apps.team_analytics import reads
 from cvat.apps.team_analytics.core.config import Config
 from cvat.apps.team_analytics.core.engine import Engine
 from cvat.apps.team_analytics.core.periods import BadRequest
-from cvat.apps.team_analytics.core.redis_lock import RedisLock
+from cvat.apps.team_analytics.redis_lock import RedisLock
 from cvat.apps.team_analytics.core.scope import Scope
 from cvat.apps.team_analytics.core.sql import Limit
 
