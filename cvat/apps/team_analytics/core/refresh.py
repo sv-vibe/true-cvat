@@ -6,7 +6,7 @@ with this refresh's `version`. The hours are then marked with that version (`hou
 is what makes readers switch to them, and rows of older versions are removed.
 
 Only one refresh or history step runs at a time, across every worker process: each step takes the lock
-the Refresher was given (`RefreshLock`; core/redis_lock.py keeps it in Redis) and gives it back whatever
+the Refresher was given (`RefreshLock`; redis_lock.py keeps it in Redis) and gives it back whatever
 fails. A step that can no longer prove it holds the lock (its extensions failed or came too late) stops
 before its next write (`Refresher.ensure_lease`), so nothing it computed becomes visible.
 """
@@ -14,7 +14,6 @@ before its next write (`Refresher.ensure_lease`), so nothing it computed becomes
 from __future__ import annotations
 
 import logging
-import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -22,18 +21,12 @@ from datetime import datetime, timedelta
 from typing import Protocol, TypeVar
 
 from .config import Config
-from .cutover import find_cutover
+from .cutover_store import find_cutover
 from .sql import Sql
 
 log = logging.getLogger(__name__)
 
 T = TypeVar("T")
-
-# Longest wait for the extension in progress when a step ends (a hanging extension must not delay the release).
-RENEWAL_JOIN_S = 2.0
-# Part of the lock's length kept in hand: a step writes only while more than this is left of what it can prove.
-LEASE_MARGIN = 0.1
-
 
 class LeaseLost(Exception):
     """The step can no longer prove it holds the refresh lock; the step stops."""
@@ -53,50 +46,6 @@ class RefreshLock(Protocol):
     def release(self) -> None:
         """Gives the lock up; never raises."""
         ...
-
-
-class LeaseClock:
-    """The time a refresh lock's holder measures by. This one is the worker's; a test supplies its own."""
-
-    def monotonic(self) -> float:
-        return time.monotonic()
-
-    def wait(self, stop: threading.Event, seconds: float) -> bool:
-        """Waits `seconds`, or until `stop` is set; True when it was set."""
-        return stop.wait(seconds)
-
-
-class _Lease:
-    """What a holder can prove about its lock: it holds it until `deadline` (monotonic seconds).
-
-    The deadline is taken before the lock is taken or extended, so the lock itself lives at least that
-    long. An extension moves the deadline only when it returned before the deadline it extends; otherwise
-    the lock is lost for good."""
-
-    def __init__(self, token: str, length_s: float, sent_at: float, clock: LeaseClock) -> None:
-        self.token = token
-        self.length_s = length_s
-        self._clock = clock
-        self._deadline = sent_at + length_s
-        self._lost = threading.Event()
-
-    def lose(self) -> None:
-        """The lock is known to be gone (another holder took it over)."""
-        self._lost.set()
-
-    def renewed(self, sent_at: float) -> None:
-        if not self._lost.is_set() and self._clock.monotonic() < self._deadline:
-            self._deadline = sent_at + self.length_s
-        else:
-            self._lost.set()
-
-    def held(self) -> bool:
-        if (
-            not self._lost.is_set()
-            and self._clock.monotonic() >= self._deadline - self.length_s * LEASE_MARGIN
-        ):
-            self._lost.set()
-        return not self._lost.is_set()
 
 
 @dataclass(frozen=True)

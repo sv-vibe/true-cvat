@@ -1,4 +1,4 @@
-"""The refresh lock kept in Redis (core/redis_lock.py), against a real Redis, and a Refresher that is given it."""
+"""The refresh lock kept in Redis (redis_lock.py), against a real Redis, and a Refresher that is given it."""
 
 import os
 import threading
@@ -9,8 +9,8 @@ import uuid
 import redis
 
 from cvat.apps.team_analytics.core.config import Config
-from cvat.apps.team_analytics.core.redis_lock import RedisLock
-from cvat.apps.team_analytics.core.refresh import LeaseClock, Refresher
+from cvat.apps.team_analytics.redis_lock import LeaseClock, RedisLock
+from cvat.apps.team_analytics.core.refresh import Refresher
 
 # Short enough to wait out, long enough for a slow host: the lock is extended every third of it.
 LENGTH_S = 1.5

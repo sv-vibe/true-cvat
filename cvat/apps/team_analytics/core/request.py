@@ -11,7 +11,8 @@ from types import ModuleType
 from typing import Any
 
 from .config import Config
-from .cutover import Legacy, load_cutover
+from .cutover import Legacy
+from .cutover_store import load_cutover
 from .history import HistoryState, load_state
 from .periods import BadRequest, Span, decimal, period_span
 from .scope import Scope
@@ -58,7 +59,7 @@ class Request:
         )
 
     def cutover(self) -> datetime | None:
-        """The cutover to the new activity logging (cutover.py), read once per request."""
+        """The cutover to the new activity logging (cutover_store.py), read once per request."""
         if "cutover" not in self.cache:
             self.cache["cutover"] = load_cutover(self.sql)
         return self.cache["cutover"]

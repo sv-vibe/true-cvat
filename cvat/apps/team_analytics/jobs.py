@@ -21,12 +21,12 @@ from . import QUEUE, reads
 from .core.config import Config
 from .core.engine import Engine
 from .core.periods import BadRequest
-from .core.redis_lock import RedisLock
 from .core.run import WatchedLock, refresh_run
 from .core.scope import Scope
 from .core.sql import Limit
 from .models import TechnicalAccount
 from .reads import ANSWER_KEY_PREFIX, GENERATION_KEY, advance_generation
+from .redis_lock import RedisLock
 
 log = logging.getLogger(__name__)
 
