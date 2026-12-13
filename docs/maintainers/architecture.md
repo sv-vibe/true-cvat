@@ -21,3 +21,12 @@ A build input, a chart value and a backend setting each have one home: the page 
 - Charts: values, the Team Analytics worker and what the two charts must agree on are on [CVAT chart](../charts/cvat.md) and [nuclio chart](../charts/nuclio.md). `helm-chart-nuclio/` is upstream nuclio's templates copied by hand: a nuclio bump is a manual re-copy with a review of its values, not `helm dependency update`.
 - Policy bundle: usage, comparisons and refusals are on [verify/policy_bundle.sh](../commands/policy-bundle.md).
 - Client events: three `debug:info` records `team_analytics:class_change`, `team_analytics:model_creation`, `team_analytics:input_summary`, plus payload fields on draw/paste/propagate/drag/resize/delete; names are fixed in `cvat-ui/src/utils/team-analytics-logging/contract.ts` and `cvat/apps/team_analytics/sql/` and change together. The input summary's payload is `hotkeys` (action -> count), `mouse` (zone -> count) and `hints` (action -> shortcut hints shown; absent in records from a UI before UI-3); they become rows of `input_hourly` with `kind` `hotkey`, `mouse`, `hint`, and every read names the kinds it adds up.
+
+## Worker boundaries
+
+The worker in `jobs.py` injects the Redis implementation in `redis_lock.py` through
+`core.refresh.RefreshLock`. The adapter owns expiry, renewal and lease deadlines.
+`core/cutover.py` classifies half-open historical spans and bounds the search for
+earlier evidence. `core/cutover_store.py` performs that search and reads the earliest
+stored hour through the SQL runner. Run the policy tests without either service
+with `python3 -m unittest discover -s verify/team-analytics-backend/tests -p test_cutover_policy.py`.

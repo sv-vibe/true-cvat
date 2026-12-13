@@ -22,7 +22,7 @@ class Config:
     # Length of the refresh lock, extended every third of it (40 s) while a step runs. A worker killed
     # inside a step holds up the others for this long at most. Not a setting.
     refresh_lease_s: int = 120
-    # Limits of the cutover search (cutover.py), enforced by ClickHouse on the statement. The search of the
+    # Limits of the cutover search (cutover_store.py), enforced by ClickHouse on the statement. The search of the
     # first job, before the first answer, gets the shorter one; in the daily check it runs under the lock
     # and gets a tenth of the refresh interval. Fixed with the measurement of
     # e107249f:local/evidence/2026-11-14-cutover-search-cost.md (docs/maintainers/history.md). Not

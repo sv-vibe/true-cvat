@@ -2,7 +2,7 @@
 
 The lock is a key with an expiry, taken without waiting. While a step holds it, a thread extends it every
 third of its length, so a step longer than the lock keeps it; a holder that died stops extending, and the
-lock frees itself when it expires. What the holder can prove is tracked by `refresh._Lease`: a deadline
+lock frees itself when it expires. What the holder can prove is tracked by `_Lease`: a deadline
 taken before each extension is sent, and the lock counts as lost within the last tenth of it. A step asks
 `held()` before each write and stops when it is False.
 """
@@ -11,15 +11,64 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from typing import Any
 
 from redis.exceptions import LockError, RedisError
 
-from .refresh import RENEWAL_JOIN_S, LeaseClock, _Lease
-
 log = logging.getLogger(__name__)
 
 LOCK_NAME = "team_analytics:refresh"
+
+
+# Longest wait for the extension in progress when a step ends (a hanging extension must not delay the release).
+RENEWAL_JOIN_S = 2.0
+# Part of the lock's length kept in hand: a step writes only while more than this is left of what it can prove.
+LEASE_MARGIN = 0.1
+
+
+class LeaseClock:
+    """The time a refresh lock's holder measures by. This one is the worker's; a test supplies its own."""
+
+    def monotonic(self) -> float:
+        return time.monotonic()
+
+    def wait(self, stop: threading.Event, seconds: float) -> bool:
+        """Waits `seconds`, or until `stop` is set; True when it was set."""
+        return stop.wait(seconds)
+
+
+class _Lease:
+    """What a holder can prove about its lock: it holds it until `deadline` (monotonic seconds).
+
+    The deadline is taken before the lock is taken or extended, so the lock itself lives at least that
+    long. An extension moves the deadline only when it returned before the deadline it extends; otherwise
+    the lock is lost for good."""
+
+    def __init__(self, token: str, length_s: float, sent_at: float, clock: LeaseClock) -> None:
+        self.token = token
+        self.length_s = length_s
+        self._clock = clock
+        self._deadline = sent_at + length_s
+        self._lost = threading.Event()
+
+    def lose(self) -> None:
+        """The lock is known to be gone (another holder took it over)."""
+        self._lost.set()
+
+    def renewed(self, sent_at: float) -> None:
+        if not self._lost.is_set() and self._clock.monotonic() < self._deadline:
+            self._deadline = sent_at + self.length_s
+        else:
+            self._lost.set()
+
+    def held(self) -> bool:
+        if (
+            not self._lost.is_set()
+            and self._clock.monotonic() >= self._deadline - self.length_s * LEASE_MARGIN
+        ):
+            self._lost.set()
+        return not self._lost.is_set()
 
 
 class RedisLock:

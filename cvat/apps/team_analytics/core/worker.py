@@ -5,7 +5,7 @@ A step is, in this order of priority:
   2. one day of history (or of days marked for a recount), newest first; with a refresh window shorter
      than a day, today's hours that have left the window come first (history.py);
   3. the daily check, when the last one is a day old: it compares raw counts and marks changed days for a
-     recount, then looks for an earlier cutover in the recorded events (cutover.py), within a time limit.
+     recount, then looks for an earlier cutover in the recorded events (cutover_store.py), within a time limit.
 Each step holds the refresh lock only for itself, so between two days of history a due refresh
 always comes first. A step that finds the lock taken (another worker is working) is retried soon.
 Whether there is history or a check to do is decided under the lock, so a step with nothing to do also
