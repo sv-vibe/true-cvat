@@ -4,6 +4,7 @@
 
 import React from 'react';
 
+import Segmented from '../segmented';
 import {
     CompareKind, ProjectNames, TrendLine, TrendStep, Trends,
 } from '../service';
@@ -93,30 +94,6 @@ interface ShownLine {
     name: string;
     color: string;
     line: TrendLine;
-}
-
-function Segmented<T extends string>({
-    label, options, value, onChange,
-}: {
-    label: string;
-    options: { key: T; label: string }[];
-    value: T;
-    onChange?: (key: T) => void;
-}): JSX.Element {
-    return (
-        <div role='group' aria-label={label} className='cvat-team-analytics-trends-segments'>
-            {options.map((option) => (
-                <button
-                    key={option.key}
-                    type='button'
-                    aria-pressed={option.key === value}
-                    onClick={() => (option.key !== value && onChange ? onChange(option.key) : undefined)}
-                >
-                    {option.label}
-                </button>
-            ))}
-        </div>
-    );
 }
 
 // the values table: folded away on the overview, shown in the full view
@@ -391,12 +368,14 @@ function TrendsCard({
             actions={(
                 <>
                     <Segmented
+                        className='cvat-team-analytics-trends-segments'
                         label='Шаг динамики'
                         options={[{ key: 'week', label: 'Недели' }, { key: 'month', label: 'Месяцы' }]}
                         value={step}
                         onChange={onStep}
                     />
                     <Segmented
+                        className='cvat-team-analytics-trends-segments'
                         label='Сравнение'
                         options={[{ key: 'annotators', label: 'Аннотаторы' }, { key: 'projects', label: 'Проекты' }]}
                         value={kind}

@@ -374,6 +374,46 @@ function detailsBody(query) {
     };
 }
 
+test('switching detail rows discards late project names and reuses the current names', async () => {
+    const pending = [];
+    const { request, requests } = suppliedService((url, { endpoint }) => {
+        if (endpoint === 'project-names') return new Promise((resolve) => pending.push(resolve));
+        const body = detailsBody(new URL(url, 'http://localhost').searchParams);
+        if (body.by === 'projects') {
+            body.project_ids = [12, 0, 7, 3];
+            body.rows = body.project_ids.map((id) => ({ ...body.rows[0], id, user_name: null, annotators: 2 }));
+            body.total = body.rows.length;
+        }
+        return { body };
+    });
+    const Details = loadPage('details-section.tsx', {
+        './service': { ...loadPage('service.ts'), requestService: request },
+    }).default;
+    const view = await mount(React.createElement(Details, {
+        ...WEEK, organization: 'team-org', timeZone: 'UTC', projectNames: { 7: 'Семь' },
+    }));
+    const choose = async (label) => {
+        const button = [...view.container.querySelectorAll('button')].find((item) => item.textContent === label);
+        await act(async () => { button.click(); });
+    };
+    const names = () => [...view.container.querySelectorAll('tbody th')].map((cell) => cell.textContent);
+    try {
+        await choose('Проекты');
+        assert.deepEqual(names(), ['Проект #12', 'Без проекта', 'Семь', 'Проект #3']);
+        await choose('Аннотаторы');
+        await choose('Проекты');
+        await act(async () => { pending[1]({ body: { names: { 3: 'Три', 12: 'Двенадцать' } } }); });
+        await act(async () => { pending[0]({ body: { names: { 3: 'Старое название' } } }); });
+        await choose('Аннотаторы');
+        await choose('Проекты');
+        assert.deepEqual(names(), ['Двенадцать', 'Без проекта', 'Семь', 'Три']);
+        const lookups = requests.filter(({ endpoint }) => endpoint === 'project-names');
+        assert.deepEqual(lookups.map(({ params }) => params.ids), ['3,12', '3,12']);
+    } finally {
+        await view.unmount();
+    }
+});
+
 // trends and details answer with figures; nothing else does
 function readyAnswer(url) {
     const query = new URL(url, 'http://localhost').searchParams;

@@ -11,9 +11,9 @@ import {
     useCallback, useEffect, useMemo, useState,
 } from 'react';
 
-import { Filters, filtersSearch, readFilters } from './filters';
-import { Shapes, readShapes, shapesSearch } from './shapes';
-import { FullViewAddress, fullViewSearch, readFullView } from './full-views';
+import { Filters, readFilters, writeFilters } from './filters';
+import { Shapes, readShapes, writeShapes } from './shapes';
+import { FullViewAddress, readFullView, writeFullView } from './full-views';
 
 export const PERIODS = [
     { key: 'week', label: 'Неделя' },
@@ -53,7 +53,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 export function readAddress(search: string, now: Date = new Date(), organization: string | null = null): Address {
     const query = new URLSearchParams(search);
     const period = PERIODS.find(({ key }) => key === query.get('period'))?.key ?? 'week';
-    const filters = { ...readFilters(search, organization), shapes: readShapes(search), ...readFullView(search) };
+    const filters = { ...readFilters(query, organization), shapes: readShapes(query), ...readFullView(query) };
     if (period !== 'month') return { period, month: null, ...filters };
     const latest = currentMonth(now);
     const month = query.get('month') ?? '';
@@ -63,13 +63,14 @@ export function readAddress(search: string, now: Date = new Date(), organization
 
 // The query string for `address`, keeping every key of `search` this module does not own.
 export function addressSearch(address: Address, search: string, organization: string | null = null): string {
-    const others = shapesSearch(address.shapes, fullViewSearch(address, search));
-    const query = new URLSearchParams(filtersSearch(address, others, organization));
+    const query = new URLSearchParams(search);
+    writeFullView(query, address);
+    writeShapes(query, address.shapes);
+    writeFilters(query, address, organization);
     query.set('period', address.period);
     if (address.period === 'month' && address.month) query.set('month', address.month);
     else query.delete('month');
-    const text = query.toString();
-    return text ? `?${text}` : '';
+    return `?${query.toString()}`;
 }
 
 interface AddressHistory {

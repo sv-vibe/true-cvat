@@ -29,22 +29,16 @@ export interface FullViewAddress {
     rows?: FullViewRows;
 }
 
-export function readFullView(search: string): Required<FullViewAddress> {
-    const query = new URLSearchParams(search);
+export function readFullView(query: URLSearchParams): Required<FullViewAddress> {
     const view = FULL_VIEWS.find((key) => key === query.get('view')) ?? null;
     return { view, rows: query.get('rows') === 'projects' ? 'projects' : 'annotators' };
 }
 
-// The query string for the full view, keeping every other key of `search`; nothing is written for the
-// overview, so its address stays as it was.
-export function fullViewSearch(address: FullViewAddress, search: string): string {
-    const query = new URLSearchParams(search);
+export function writeFullView(query: URLSearchParams, address: FullViewAddress): void {
     if (address.view) query.set('view', address.view);
     else query.delete('view');
     if (address.view && SWITCHABLE.includes(address.view) && address.rows === 'projects') query.set('rows', 'projects');
     else query.delete('rows');
-    const text = query.toString();
-    return text ? `?${text}` : '';
 }
 
 // The trend metric a trend full view shows (see trends.ts `trendMetrics`), or null for another view.

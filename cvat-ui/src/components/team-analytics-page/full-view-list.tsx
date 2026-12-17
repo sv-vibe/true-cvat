@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 
+import Segmented from './segmented';
 import { BarPart } from './operations';
 
 // The toolbar, list and table of a full view: every row, searchable and sortable by value or by name, with
@@ -36,30 +37,6 @@ export interface FullTableRow {
 
 export type Sort = 'value' | 'name';
 
-function Segmented<T extends string>({
-    label, options, value, onChange,
-}: {
-    label: string;
-    options: { key: T; label: string }[];
-    value: T;
-    onChange?: (key: T) => void;
-}): JSX.Element {
-    return (
-        <div role='group' aria-label={label} className='cvat-team-analytics-full-segments'>
-            {options.map((option) => (
-                <button
-                    key={option.key}
-                    type='button'
-                    aria-pressed={option.key === value}
-                    onClick={() => (option.key !== value && onChange ? onChange(option.key) : undefined)}
-                >
-                    {option.label}
-                </button>
-            ))}
-        </div>
-    );
-}
-
 export type RowsKind = 'annotators' | 'projects';
 
 interface ToolbarProps {
@@ -88,6 +65,7 @@ function Toolbar({
                 onChange={(event) => onQuery(event.target.value)}
             />
             <Segmented
+                className='cvat-team-analytics-full-segments'
                 label='Сортировка'
                 options={[{ key: 'value', label: 'По значению' }, { key: 'name', label: 'По имени' }] as { key: Sort; label: string }[]}
                 value={sort}
@@ -95,6 +73,7 @@ function Toolbar({
             />
             {rowsKind && onRows ? (
                 <Segmented
+                    className='cvat-team-analytics-full-segments'
                     label='Строки'
                     options={[{ key: 'annotators', label: 'Аннотаторы' }, { key: 'projects', label: 'Проекты' }] as
                         { key: RowsKind; label: string }[]}

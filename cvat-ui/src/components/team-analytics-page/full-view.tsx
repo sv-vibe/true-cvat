@@ -19,7 +19,7 @@ import {
 } from './operations';
 import { shapeWording } from './shapes';
 import { HotkeyLabels, hotkeyLabel } from './hotkeys';
-import { lookupProjectNames } from './project-names';
+import useProjectNames from './use-project-names';
 import { NotProcessedNotice } from './history';
 import { FullList, FullListRow, FullTable } from './full-view-list';
 import WorkingTimeOverPeriodCard from './cards/working-time-over-period-card';
@@ -272,7 +272,7 @@ function TimeFullView({ overview }: { overview: Overview }): JSX.Element {
     );
 }
 
-// Loads one list for a full view (and the names of its projects), following the address.
+// Loads one list for a full view, following the address.
 function useList(by: ListKind | null, organization: string | null, timeZone: string, address: Address): {
     list: ListResponse | null; failed: boolean; pending: boolean;
 } {
@@ -318,24 +318,8 @@ export default function FullView({
 }: Props): JSX.Element {
     const by = listKind(view, rowsKind);
     const { list, failed, pending } = useList(by, organization, timeZone, address);
-    const [names, setNames] = useState<ProjectNames>({});
-    const known = { ...projectNames, ...names };
-
-    // names of every listed project (the fork's project-names lookup)
-    // a list without figures (a period not wholly processed) has no rows to name
-    const wanted = list && list.by === 'projects' && list.rows ?
-        [...new Set(list.rows.map((row) => row.id))]
-            .filter((id) => id > 0 && !(id in known))
-            .sort((a, b) => a - b) : [];
-    const wantedKey = wanted.join(',');
-    useEffect(() => {
-        if (wanted.length === 0) return undefined;
-        let current = true;
-        lookupProjectNames(wanted, requestService).then((found) => {
-            if (current) setNames((shown) => ({ ...shown, ...found }));
-        }).catch(() => { /* shown by identifier */ });
-        return () => { current = false; };
-    }, [wantedKey]);
+    const projectIds = list?.by === 'projects' && list.rows ? list.rows.map((row) => row.id) : [];
+    const known = useProjectNames(projectIds, projectNames);
 
     const byProjects = by === 'projects';
     const dimension = byProjects ? 'project' : 'annotator';
