@@ -41,6 +41,8 @@ With no overrides, each step reaches the public endpoints below. In a closed net
 
 ## What the fork tree must contain
 
+For a downstream copy of both builds, the charts and the documentation, use the [downstream manifest](maintainers/downstream-files.txt) from a single stage tag. Keep the directory structure and executable bits and track the files in Git.
+
 ### For `build-server.sh`
 
 - `<fork-root>` must be inside a git work tree. Outside one the script stops at its first git call (`fatal: not a git repository`, exit code 128). The build context is built from `git ls-files` of these paths, as they are in the working tree:

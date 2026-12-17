@@ -1,5 +1,7 @@
 # Cut a release
 
+Run `python3 verify/downstream_inputs.py` from the repository root to check the [downstream manifest](downstream-files.txt) against the tracked build inputs. The release sequence repeats this check on the candidate tree before committing. It covers the scripts and their supporting files, the Dockerfiles’ local copy sources and both chart directories. Review any new build steps for additional inputs. The check does not build images or inspect the downstream checkout.
+
 Owner's word only, from published `develop`. `STAGE` is one more than the highest of `git tag -l 'v2.82.0.*'` (first on a new upstream release: `${TARGET}.1`). Run as one command; the `&&` chain stops at the first failure, so nothing is tagged or pushed:
 
 ```bash
@@ -12,6 +14,7 @@ git switch -C release origin/release &&
 git merge --no-ff --no-commit -s ours origin/develop &&              # develop becomes the second parent
 git read-tree -u --reset origin/develop &&                           # take develop's tree exactly
 git rm -r -q -f --ignore-unmatch local &&                            # -f: the files are staged
+python3 verify/downstream_inputs.py &&
 git commit -m "release: ${STAGE}, ${WHAT}" &&
 [ "$(git branch --show-current)" = release ] &&
 [ "$(git rev-parse HEAD^1)" = "$(git rev-parse origin/release)" ] &&
