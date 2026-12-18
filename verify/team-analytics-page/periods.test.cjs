@@ -162,6 +162,22 @@ test('choosing the period already shown adds no history entry, so Back still lea
     }
 });
 
+test('shared links read the first value of each page key and preserve repeated external keys in order', () => {
+    const { readAddress, addressSearch } = loadPage('address.ts');
+    const search = '?tag=a%2Bb&project=0&tag=a+b&project=3&org=team-org&view=split&rows=projects' +
+        '&shapes=all&shapes=bounding_boxes&period=month&month=2026-01&period=year';
+    const now = new Date(2026, 10, 1);
+    const address = readAddress(search, now, 'team-org');
+    assert.deepEqual(address, {
+        project: 0, annotator: null, view: 'split', rows: 'projects', shapes: 'all', period: 'month', month: '2026-01',
+    });
+    assert.equal(addressSearch({ ...address, period: 'week' }, search, 'team-org'),
+        '?tag=a%2Bb&project=0&tag=a+b&org=team-org&view=split&rows=projects&shapes=all&period=week');
+    const switched = readAddress(search, now, 'other-org');
+    assert.equal(addressSearch(switched, search, 'other-org'),
+        '?tag=a%2Bb&tag=a+b&view=split&rows=projects&shapes=all&period=month&month=2026-01');
+});
+
 test('changing the period keeps other parts of the address', async () => {
     const page = await openPage({ address: '/team-analytics?project=4&org=team-org&view=annotators' });
     await page.click('Месяц');

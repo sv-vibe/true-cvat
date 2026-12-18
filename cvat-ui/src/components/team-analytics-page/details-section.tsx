@@ -9,7 +9,7 @@ import {
     Details, DetailsKind, ProjectNames, requestService, loadDetails,
 } from './service';
 import { projectName } from './format';
-import { lookupProjectNames } from './project-names';
+import useProjectNames from './use-project-names';
 import DetailsTableCard from './cards/details-table-card';
 
 interface Props {
@@ -45,7 +45,6 @@ export default function DetailsSection({
     const [details, setDetails] = useState<Details | null>(null);
     const [failed, setFailed] = useState(false);
     const [pending, setPending] = useState(false);
-    const [names, setNames] = useState<ProjectNames>({});
     // every project of the table before the search, from the last answer by project
     const [allProjects, setAllProjects] = useState<number[]>([]);
 
@@ -57,8 +56,13 @@ export default function DetailsSection({
     // a new scope starts again from the first page
     useEffect(() => { setPage(1); }, [scopeKey]);
 
-    const known = { ...projectNames, ...names };
     const searching = search.trim() !== '';
+    // Name the visible projects, and every project while searching by name.
+    const projectIds = by === 'projects' ? [
+        ...(details?.by === 'projects' && details.rows ? details.rows.map((row) => row.id) : []),
+        ...(searching ? allProjects : []),
+    ] : [];
+    const known = useProjectNames(projectIds, projectNames);
     // A project search is paged here: the service lists `project_ids` in the table's order, so the page
     // asks for one page of matching projects at a time and the request stays small for any number of them.
     const matches = by === 'projects' && searching ? matchingProjects(allProjects, known, search) : null;
@@ -96,22 +100,6 @@ export default function DetailsSection({
         });
         return () => { current = false; };
     }, [scopeKey, timeZone, by, matches === null ? page : 0, text, idsKey]);
-
-    // names of the shown projects, and of every project while searching by name
-    const wanted = by === 'projects' ? [...new Set([
-        // a table without figures (a period not wholly processed) has no rows to name
-        ...(details?.by === 'projects' && details.rows ? details.rows.map((row) => row.id) : []),
-        ...(searching ? allProjects : []),
-    ])].filter((id) => id > 0 && !(id in known)).sort((a, b) => a - b) : [];
-    const wantedKey = wanted.join(',');
-    useEffect(() => {
-        if (wanted.length === 0) return undefined;
-        let current = true;
-        lookupProjectNames(wanted, requestService).then((found) => {
-            if (current) setNames((shown) => ({ ...shown, ...found }));
-        }).catch(() => { /* shown by identifier */ });
-        return () => { current = false; };
-    }, [wantedKey]);
 
     // the table of the kind chosen; until its first answer arrives the previous one stays dimmed
     // (while a project search is paged here, its page and total are the page's own)

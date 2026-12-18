@@ -22,15 +22,12 @@ function readId(value: string | null): number | null {
     return value !== null && IDENTIFIER.test(value) ? Number(value) : null;
 }
 
-export function readFilters(search: string, organization: string | null = null): Filters {
-    const query = new URLSearchParams(search);
+export function readFilters(query: URLSearchParams, organization: string | null): Filters {
     if ((query.get(ORGANIZATION) || null) !== (organization || null)) return { project: null, annotator: null };
     return { project: readId(query.get('project')), annotator: readId(query.get('annotator')) };
 }
 
-// The query string for `filters` picked in `organization`, keeping every other key of `search`.
-export function filtersSearch(filters: Filters, search: string, organization: string | null = null): string {
-    const query = new URLSearchParams(search);
+export function writeFilters(query: URLSearchParams, filters: Filters, organization: string | null): void {
     for (const key of ['project', 'annotator'] as const) {
         const value = filters[key];
         if (value === null || value === undefined) query.delete(key);
@@ -39,6 +36,4 @@ export function filtersSearch(filters: Filters, search: string, organization: st
     const filtered = query.has('project') || query.has('annotator');
     if (filtered && organization) query.set(ORGANIZATION, organization);
     else query.delete(ORGANIZATION);
-    const text = query.toString();
-    return text ? `?${text}` : '';
 }

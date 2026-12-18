@@ -9,7 +9,7 @@ import {
     CompareKind, ProjectNames, TrendStep, Trends, requestService, loadTrends,
 } from './service';
 import { Compared, addCompared, removeCompared } from './trends';
-import { lookupProjectNames } from './project-names';
+import useProjectNames from './use-project-names';
 import TrendsCard from './cards/trends-card';
 
 interface Props {
@@ -64,7 +64,6 @@ export default function TrendsSection({
     const [failed, setFailed] = useState(false);
     const [pending, setPending] = useState(false);
     const [annotatorNames, setAnnotatorNames] = useState<Record<number, string>>({});
-    const [names, setNames] = useState<ProjectNames>({});
 
     const ids = compared.map((item) => item.id);
     const idsKey = ids.join(',');
@@ -91,20 +90,8 @@ export default function TrendsSection({
         return () => { current = false; };
     }, [organization, timeZone, project, annotator, shapes, step, kind, idsKey, historyProgress]);
 
-    // names of the projects that can be compared (the fork's project-names lookup)
-    const known = { ...projectNames, ...names };
-    const wanted = trends && trends.compare === 'projects' ?
-        [...new Set([...trends.candidates.map((row) => row.id), ...ids])]
-            .filter((id) => id > 0 && !(id in known)).sort((a, b) => a - b) : [];
-    const wantedKey = wanted.join(',');
-    useEffect(() => {
-        if (wanted.length === 0) return undefined;
-        let current = true;
-        lookupProjectNames(wanted, requestService).then((found) => {
-            if (current) setNames((shown) => ({ ...shown, ...found }));
-        }).catch(() => { /* shown by identifier */ });
-        return () => { current = false; };
-    }, [wantedKey]);
+    const projectIds = trends?.compare === 'projects' ? [...trends.candidates.map((row) => row.id), ...ids] : [];
+    const known = useProjectNames(projectIds, projectNames);
 
     return (
         <TrendsCard

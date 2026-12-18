@@ -18,17 +18,13 @@ export const SHAPE_OPTIONS: { key: Shapes; label: string }[] = [
     { key: 'all', label: 'Все фигуры' },
 ];
 
-export function readShapes(search: string): Shapes {
-    return new URLSearchParams(search).get('shapes') === 'all' ? 'all' : DEFAULT_SHAPES;
+export function readShapes(query: URLSearchParams): Shapes {
+    return query.get('shapes') === 'all' ? 'all' : DEFAULT_SHAPES;
 }
 
-// The query string for `shapes`, keeping every other key of `search`.
-export function shapesSearch(shapes: Shapes | undefined, search: string): string {
-    const query = new URLSearchParams(search);
+export function writeShapes(query: URLSearchParams, shapes: Shapes | undefined): void {
     if (shapes === 'all') query.set('shapes', 'all');
     else query.delete('shapes');
-    const text = query.toString();
-    return text ? `?${text}` : '';
 }
 
 // How the cards word what the figures count. Russian words change with their place in a sentence, so
