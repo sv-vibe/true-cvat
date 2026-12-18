@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
+
 class LeaseLost(Exception):
     """The step can no longer prove it holds the refresh lock; the step stops."""
 
