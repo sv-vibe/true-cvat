@@ -20,5 +20,10 @@ python3 cvat/apps/iam/rules/tests/generate_tests.py >/dev/null
 # The rules directories are named one by one: other directories under cvat/apps hold JSON that
 # OPA would try to load as data. The tests of all apps together need more than 512 MiB.
 rules=(cvat/apps/*/rules)
-docker run --rm --network none --cpus=1 --memory=3g -v "$root:/mnt/src:ro" -w /mnt/src "$image" \
+# Match the caller for owner-only bind mounts. Keep the image default when run as root.
+mount_user=()
+if (( EUID != 0 )); then
+    mount_user=(--user "$EUID:$(id -g)")
+fi
+docker run --rm "${mount_user[@]}" --network none --cpus=1 --memory=3g -v "$root:/mnt/src:ro" -w /mnt/src "$image" \
     test --timeout 600s "${rules[@]}"
