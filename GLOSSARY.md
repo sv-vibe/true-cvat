@@ -248,8 +248,8 @@ _Russian_: Сохранённые боксы
 
 <a id="period"></a>
 **Period**:
-The span of time the figures cover: Week (the last 7 days), Two weeks (14 days), Month (a calendar month, selectable) or Year (12 months), in the viewer's time zone.
-_Russian_: Период (Неделя, Две недели, Месяц, Год)
+The span of time the figures cover: Week (the last 7 days), Two weeks (14 days), Month (a calendar month, selectable) Year (12 months) or a custom range of 1–366 inclusive calendar days, in the viewer's time zone.
+_Russian_: Период
 
 <a id="trends"></a>
 **Trends**:

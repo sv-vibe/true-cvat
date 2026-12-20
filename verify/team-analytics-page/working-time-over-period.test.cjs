@@ -31,6 +31,7 @@ function chart(series) {
 test('a week shows one bar per day with every value and every day readable without hovering', () => {
     const { text: shown, bars, labels } = chart({ unit: 'day', buckets: days('2026-11-07', 7, (i) => [0, 0, 2.5, 8, 7.25, 6, 1][i]) });
     assert.match(shown, /Рабочее время по дням/);
+    assert.match(shown, /24,8\sч/);
     // a day without working time has no caption (and no bar); its hover text still says so
     assert.deepEqual(bars.map((bar) => bar.caption), ['', '', '2,5', '8,0', '7,3', '6,0', '1,0']);
     assert.equal(bars[0].title, '7 нояб.: 0,00 ч');

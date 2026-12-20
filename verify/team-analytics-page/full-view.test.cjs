@@ -435,7 +435,10 @@ test('clicking a row in a list sets the page filter, as on the overview', async 
 test('the period, the shape switch and the filters still work inside a full view', async () => {
     const { history, requests, Page } = openPage({ search: '?view=split&rows=projects' });
     await opened(Page, async (view) => {
-        await click(button(view.container.querySelector('.cvat-team-analytics-filters'), 'Две недели'));
+        const filters = view.container.querySelector('.cvat-team-analytics-filters');
+        await click(filters.querySelector('.cvat-team-analytics-period-trigger'));
+        await click(button(filters, 'Последние 14 дней'));
+        await click(button(filters, 'Применить'));
         await view.settle();
         assert.equal(search(history).get('view'), 'split');
         assert.equal(listRequests(requests).at(-1).get('period'), 'two_weeks');

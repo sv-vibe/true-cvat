@@ -119,3 +119,8 @@ export function shortMonthLabel(month: string): string {
     const [year, number] = month.split('-').map(Number);
     return `${MONTHS_ALONE[number - 1]} ${year}`;
 }
+
+// A calendar day in the editable date fields.
+export function numericDay(day: string): string {
+    return day.split('-').reverse().join('.');
+}

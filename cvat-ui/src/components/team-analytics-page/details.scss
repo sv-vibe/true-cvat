@@ -83,6 +83,10 @@ $details-full-name-content: 1248px;
         text-align: left;
     }
 
+    thead .cvat-team-analytics-details-name {
+        background: $ta-page-fill;
+    }
+
     .cvat-team-analytics-details-name button {
         display: block;
         width: 100%;

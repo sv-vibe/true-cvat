@@ -142,3 +142,39 @@ test('the real boundary passes on no answer at all, which the loaders read as a 
     assert.equal((await real.loadOverview({ organization: null, timeZone: 'UTC' })).kind, 'error');
     assert.equal(await real.loadStatus({ organization: null, timeZone: 'UTC' }), null);
 });
+
+test('custom periods follow the overview, lists, selectors and details, independently of trends', async () => {
+    const { request, requests } = suppliedService(() => ({ status: 503, body: null }));
+    const range = { period: 'custom', start: '2024-02-29', end: '2024-03-31' };
+    const query = { ...range, organization: null, timeZone: 'Europe/Riga', project: 5 };
+    await service.loadOverview(query, request);
+    await service.loadList({ ...query, by: 'annotators' }, request);
+    await service.loadFilterOptions({ ...query, by: 'projects' }, request);
+    await service.loadDetails({ ...query, by: 'projects', page: 1 }, request);
+    await service.loadTrends({ ...query, step: 'week', compare: 'annotators', ids: [] }, request);
+    assert.deepEqual(requests.map((r) => r.endpoint), ['overview', 'list', 'list', 'details', 'trends']);
+    for (const { params } of requests.slice(0, 4)) {
+        assert.deepEqual({ period: params.period, start: params.start, end: params.end }, range);
+        assert.equal(params.tz, query.timeZone);
+    }
+    assert.equal(requests[2].params.project, undefined);
+    for (const key of Object.keys(range)) assert.equal(requests[4].params[key], undefined);
+});
+
+test('custom links preserve both local dates and reject invalid ranges before requesting figures', () => {
+    const { readAddress, addressSearch } = loadPage('address.ts');
+    const now = new Date(2026, 2, 1);
+    const read = (start, end) => readAddress(`?period=custom&start=${start}&end=${end}`, now);
+    const chosen = read('2024-02-29', '2025-02-28');
+    assert.equal(chosen.period, 'custom');
+    const search = addressSearch(chosen, '?month=2022-10&external=1');
+    assert.deepEqual(readAddress(search, now), chosen);
+    assert.equal(new URLSearchParams(search).has('month'), false);
+    const next = new URLSearchParams(addressSearch({ ...chosen, period: 'week' }, search));
+    assert.equal(next.get('external'), '1');
+    assert.equal(next.has('start') || next.has('end'), false);
+    for (const [start, end] of [
+        ['2023-02-29', '2023-03-01'], ['2026-03-01', '2026-03-02'], ['2025-01-02', '2025-01-01'],
+        ['2024-01-01', '2025-01-01'], ['2026-02-01', ''], ['1969-12-31', '1970-01-01'],
+    ]) assert.equal(read(start, end).period, 'week');
+});

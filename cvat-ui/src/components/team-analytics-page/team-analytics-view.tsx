@@ -88,8 +88,14 @@ const WEEK: Address = {
 // The selection the shown figures cover: the period the service echoed, which differs from the
 // address while figures for a new selection load.
 function shownAddress(period: Period | undefined, address: Address | undefined): Address {
-    if (period) return { ...(address ?? WEEK), period: period.name as Address['period'], month: period.month };
-    return address ?? WEEK;
+    if (!period) return address ?? WEEK;
+    return {
+        ...(address ?? WEEK),
+        period: period.name as Address['period'],
+        month: period.month,
+        start: period.first_day,
+        end: period.last_day,
+    };
 }
 
 function annotatorLabel(id: number | null, overview: Overview | null): string {
@@ -367,7 +373,8 @@ export default function TeamAnalyticsView({
                         onChange={onAddressChange as (change: Partial<Filters>) => void}
                         loadOptions={loadFilterOptions}
                         optionsKey={[
-                            organization ?? '', (address as Address).period, (address as Address).month ?? '', reloadKey,
+                            organization ?? '', (address as Address).period, (address as Address).month,
+                            address?.start, address?.end, reloadKey,
                         ].join('|')}
                         projectNameOf={(id) => projectName(id, projectNames)}
                     />

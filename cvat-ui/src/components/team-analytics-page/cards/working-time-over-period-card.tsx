@@ -6,7 +6,7 @@ import React from 'react';
 
 import { TimeSeries } from '../service';
 import {
-    NBSP, dayLabel, exactHours, formatNumber,
+    NBSP, dayLabel, exactHours, formatHours, formatNumber,
 } from '../format';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
@@ -28,7 +28,7 @@ const HOUR_MS = 3600000;
 const MAX_CAPTIONED_BARS = 14;
 // the same in the full view
 const MAX_CAPTIONED_BARS_LARGE = 31;
-// About this many axis labels at most, counted back from the last bar (today).
+// About this many axis labels at most, counted back from the last bar.
 const MAX_AXIS_LABELS = 7;
 
 // The smallest of 1, 2, 2.5, 5 times a power of ten that is at least `max`.
@@ -38,7 +38,7 @@ function scaleTop(max: number): number {
     return [1, 2, 2.5, 5, 10].map((step) => step * power).find((top) => top >= max) as number;
 }
 
-// Working time per day of the period, or per week for Year. Bars are plain divs: gridlines at the three labelled
+// Working time per day of the period, or per week for long periods. Gridlines at the three labelled
 // ticks, each bar centred in its slot with its value directly above it, its day under it. A value that shows as
 // zero is not captioned (its hover text still gives it); a period without any working time and without job work
 // shows the empty state in place of the plot.
@@ -47,6 +47,7 @@ function WorkingTimeOverPeriodCard({
 }: Props): JSX.Element {
     const weekly = series.unit === 'week';
     const { buckets } = series;
+    const total = buckets.reduce((sum, bucket) => sum + bucket.working_time_ms, 0);
     const hours = buckets.map((bucket) => bucket.working_time_ms / HOUR_MS);
     const top = scaleTop(Math.max(0, ...hours));
     const captioned = buckets.length <= (large ? MAX_CAPTIONED_BARS_LARGE : MAX_CAPTIONED_BARS);
@@ -68,6 +69,7 @@ function WorkingTimeOverPeriodCard({
                         <>
                             <Term name='working_time'>Рабочее время</Term>
                             {weekly ? ' по неделям' : ' по дням'}
+                            <span className='cvat-team-analytics-time-total'>{formatHours(total)}</span>
                         </>
                     )}
                     subtitle='Часы рабочего времени, как их считает сервер'

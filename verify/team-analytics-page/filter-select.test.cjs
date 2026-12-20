@@ -225,9 +225,10 @@ test('another period asks its own options', async () => {
         await click(button(view.container, 'annotator'));
         await view.settle();
         await click(button(view.container, 'annotator'));
-        const twoWeeks = [...view.container.querySelectorAll('.cvat-team-analytics-period')]
-            .find((element) => element.textContent === 'Две недели');
-        await click(twoWeeks);
+        await click(view.container.querySelector('.cvat-team-analytics-period-trigger'));
+        for (const label of ['Последние 14 дней', 'Применить']) {
+            await click([...view.container.querySelectorAll('button')].find((element) => element.textContent === label));
+        }
         await view.settle();
         await click(button(view.container, 'annotator'));
         await view.settle();

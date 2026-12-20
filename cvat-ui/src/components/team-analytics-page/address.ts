@@ -15,14 +15,9 @@ import { Filters, readFilters, writeFilters } from './filters';
 import { Shapes, readShapes, writeShapes } from './shapes';
 import { FullViewAddress, readFullView, writeFullView } from './full-views';
 
-export const PERIODS = [
-    { key: 'week', label: 'Неделя' },
-    { key: 'two_weeks', label: 'Две недели' },
-    { key: 'month', label: 'Месяц' },
-    { key: 'year', label: 'Год' },
-] as const;
+const PRESETS = ['week', 'two_weeks', 'month', 'year'] as const;
 
-export type PeriodKey = typeof PERIODS[number]['key'];
+export type PeriodKey = typeof PRESETS[number] | 'custom';
 
 // project and annotator filters: see filters.ts
 // the open full view (full-views.ts) is optional: an address without it is the overview
@@ -30,6 +25,8 @@ export interface Address extends Filters, FullViewAddress {
     period: PeriodKey;
     // YYYY-MM when the period is a month, otherwise null
     month: string | null;
+    start?: string | null;
+    end?: string | null;
     // the Bounding boxes / All shapes switch (shapes.ts)
     shapes: Shapes;
 }
@@ -39,6 +36,17 @@ const pad = (value: number): string => String(value).padStart(2, '0');
 // The viewer's current month (the browser's own zone, which the page also sends to the service).
 export function currentMonth(now: Date = new Date()): string {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+}
+
+// Compare whole calendar days, including across daylight saving transitions.
+export function validRange(start: string, end: string, now: Date = new Date()): boolean {
+    const validDay = (day: string): boolean => (
+        /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
+        new Date(day).toISOString().slice(0, 10) === day
+    );
+    const today = `${currentMonth(now)}-${pad(now.getDate())}`;
+    return validDay(start) && validDay(end) && start >= '1970-01-01' && start <= end && end <= today &&
+        Date.parse(end) - Date.parse(start) <= 365 * 86400000;
 }
 
 export function shiftMonth(month: string, delta: number): string {
@@ -52,8 +60,17 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 // `organization` is the one CVAT has selected (null = none): filters of another one are not read.
 export function readAddress(search: string, now: Date = new Date(), organization: string | null = null): Address {
     const query = new URLSearchParams(search);
-    const period = PERIODS.find(({ key }) => key === query.get('period'))?.key ?? 'week';
+    const period = PRESETS.find((key) => key === query.get('period')) ?? 'week';
     const filters = { ...readFilters(query, organization), shapes: readShapes(query), ...readFullView(query) };
+    if (query.get('period') === 'custom') {
+        const start = query.get('start') ?? '';
+        const end = query.get('end') ?? '';
+        if (validRange(start, end, now)) {
+            return {
+                period: 'custom', start, end, month: null, ...filters,
+            };
+        }
+    }
     if (period !== 'month') return { period, month: null, ...filters };
     const latest = currentMonth(now);
     const month = query.get('month') ?? '';
@@ -70,6 +87,13 @@ export function addressSearch(address: Address, search: string, organization: st
     query.set('period', address.period);
     if (address.period === 'month' && address.month) query.set('month', address.month);
     else query.delete('month');
+    if (address.period === 'custom' && address.start && address.end) {
+        query.set('start', address.start);
+        query.set('end', address.end);
+    } else {
+        query.delete('start');
+        query.delete('end');
+    }
     return `?${query.toString()}`;
 }
 

@@ -269,6 +269,8 @@ export interface OverviewQuery {
     // the page address's period and month (see address.ts); Week when not given
     period?: string;
     month?: string | null;
+    start?: string | null;
+    end?: string | null;
     // the page's filters (see filters.ts); project 0 = No project
     project?: number | null;
     annotator?: number | null;
@@ -292,6 +294,10 @@ function serviceParams(query: OverviewQuery): Record<string, string> {
         tz: query.timeZone,
     };
     if (query.month) params.month = query.month;
+    if (query.period === 'custom' && query.start && query.end) {
+        params.start = query.start;
+        params.end = query.end;
+    }
     if (query.project !== null && query.project !== undefined) params.project = String(query.project);
     if (query.annotator !== null && query.annotator !== undefined) params.annotator = String(query.annotator);
     if (query.shapes) params.shapes = query.shapes;
@@ -553,6 +559,8 @@ export async function loadFilterOptions(
         timeZone: query.timeZone,
         period: query.period,
         month: query.month,
+        start: query.start,
+        end: query.end,
         by: query.by,
     }, request) as RowsList | null;
     if (!list) return { kind: 'failed' };

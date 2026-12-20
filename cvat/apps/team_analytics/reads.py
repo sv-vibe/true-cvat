@@ -34,7 +34,7 @@ JOB_ID_PREFIX = "team-analytics-read-"
 # before the key is built: a parameter an endpoint does not read can neither reach the worker nor make
 # a second cache entry, and a second job, for the same answer. A test of the calculation suite holds
 # this list to what the endpoints really read.
-_PERIOD = ("period", "tz", "month")
+_PERIOD = ("period", "tz", "month", "start", "end")
 _FILTERS = ("project", "annotator", "shapes")
 ENDPOINT_PARAMETERS = {
     "status": ("tz",),
@@ -50,6 +50,8 @@ MAX_LENGTH = {
     "period": 16,
     "tz": 64,
     "month": 7,
+    "start": 10,
+    "end": 10,
     "project": 19,
     "annotator": 19,
     "shapes": 16,
@@ -96,6 +98,10 @@ def clean_query(endpoint: str, query: Mapping[str, str]) -> dict[str, str]:
     longer than any valid one is refused here."""
     cleaned = {}
     for name in ENDPOINT_PARAMETERS[endpoint]:
+        if name in ("start", "end") and query.get("period") != "custom":
+            continue
+        if name == "month" and query.get("period") == "custom":
+            continue
         if name not in query:
             continue
         value = query[name]

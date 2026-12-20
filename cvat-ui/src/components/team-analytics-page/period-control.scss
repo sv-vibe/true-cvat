@@ -1,0 +1,156 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'tokens';
+
+.cvat-team-analytics-period-trigger {
+    @include ta-control;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $grid-unit-size;
+    height: auto;
+    min-height: $ta-control-height;
+    padding: 4px $grid-unit-size;
+    border-color: $ta-data;
+    color: #176ac3;
+    font-weight: $ta-weight-strong;
+    line-height: $ta-line-sm;
+    cursor: pointer;
+}
+
+.cvat-team-analytics-picker {
+    display: grid;
+    order: 1;
+    flex: 0 0 100%;
+    grid-template-columns: 180px minmax(0, 1fr);
+    box-sizing: border-box;
+    max-width: 680px;
+    border: 1px solid $ta-line;
+    border-radius: $ta-radius;
+    background: $ta-surface;
+    box-shadow: $ta-popup-shadow;
+    font-size: $ta-font-sm;
+
+    button,
+    input {
+        @include ta-control;
+
+        padding: 0 $grid-unit-size;
+        font-size: $ta-font-sm;
+    }
+
+    button {
+        cursor: pointer;
+
+        &:disabled {
+            color: $ta-text-faint;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        &:hover:not(:disabled),
+        &[aria-pressed='true'] {
+            background: $ta-data-soft;
+            color: #176ac3;
+        }
+    }
+
+    @media (width < #{$ta-narrow-window}) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.cvat-team-analytics-presets {
+    padding: $ta-gap;
+    border-right: 1px solid $ta-line;
+
+    button {
+        width: 100%;
+        border: 0;
+        text-align: left;
+    }
+
+    @media (width < #{$ta-narrow-window}) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        border-right: none;
+    }
+}
+
+.cvat-team-analytics-calendar {
+    padding: $ta-gap;
+}
+
+.cvat-team-analytics-date-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $grid-unit-size;
+
+    label {
+        color: $ta-text-muted;
+        font-size: $ta-font-xs;
+    }
+
+    input {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+    }
+}
+
+.cvat-team-analytics-calendar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: $grid-unit-size 0;
+}
+
+.cvat-team-analytics-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 2px;
+    text-align: center;
+
+    span {
+        color: $ta-text-muted;
+        font-size: $ta-font-xs;
+    }
+
+    button {
+        border: none;
+
+        &.in-range {
+            border-radius: 0;
+            background: $ta-data-soft;
+        }
+
+        &[aria-pressed='true'] {
+            background: #216ec9;
+            color: $ta-surface;
+        }
+    }
+}
+
+.cvat-team-analytics-picker-actions {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $grid-unit-size;
+    padding: $ta-gap;
+    border-top: 1px solid $ta-line;
+
+    span {
+        margin-right: auto;
+        color: $ta-text-muted;
+    }
+
+    button:last-child {
+        background: #216ec9;
+        color: $ta-surface;
+    }
+}

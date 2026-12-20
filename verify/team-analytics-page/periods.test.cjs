@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
-    React, act, dependency, loadPage, mount, render, suppliedService, text,
+    React, act, dependency, loadPage, mount, suppliedService,
 } = require('./helper.cjs');
 
 const { createMemoryHistory } = dependency('history');
@@ -21,7 +21,7 @@ const label = (month) => `${MONTH_NAMES[Number(month.slice(5)) - 1]} ${month.sli
 function overviewFor(url) {
     const query = new URL(url, 'http://localhost').searchParams;
     const period = query.get('period');
-    const ms = { week: 1, two_weeks: 2, month: 3, year: 4 }[period] * HOUR;
+    const ms = { custom: 5, week: 1, two_weeks: 2, month: 3, year: 4 }[period] * HOUR;
     return {
         period: {
             name: period, first_day: '2026-11-07', last_day: '2026-11-13', month: query.get('month'), to_date: false, unit: 'day',
@@ -60,21 +60,35 @@ async function openPage({ address = '/team-analytics', respond } = {}) {
     };
 }
 
-test('the period control offers Week, Two weeks, Month and Year, and no custom range', () => {
-    const View = loadPage('team-analytics-view.tsx').default;
-    const html = render(View, {
-        organization: 'team-org',
-        state: { kind: 'ready', overview: { by_annotator: { rows: [] } } },
-        address: { period: 'week', month: null },
-        currentMonth: '2026-11',
-        onAddressChange() {},
-    });
-    const periods = html.match(/<div class="cvat-team-analytics-periods"[^>]*>(.*?)<\/div>/s);
-    assert.ok(periods);
-    const labels = [...periods[1].matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((m) => text(m[1]));
-    assert.deepEqual(labels, ['Неделя', 'Две недели', 'Месяц', 'Год']);
-    assert.match(periods[1], /aria-pressed="true"[^>]*>Неделя</);
-    assert.doesNotMatch(html, /type="date"|Custom|Произвольн/);
+async function pick(page, label) {
+    await page.click('Выбрать период');
+    await page.click(label);
+    await page.click('Применить');
+}
+
+test('the period control offers presets and custom dates, and changes only on Apply', async () => {
+    const page = await openPage();
+    try {
+        await page.click('Выбрать период');
+        const presets = page.view.container.querySelectorAll('.cvat-team-analytics-presets button');
+        assert.deepEqual([...presets].map((btn) => btn.textContent), [
+            'Сегодня', 'Вчера', 'Последние 7 дней', 'Последние 14 дней', 'Последние 30 дней',
+            'Этот месяц', 'Прошлый месяц', 'За 12 месяцев', 'Свой период',
+        ]);
+        await page.click('Последние 30 дней');
+        assert.equal(page.overviews().length, 1);
+        await page.click('Отмена');
+        assert.equal(page.overviews().length, 1);
+        await pick(page, 'Последние 30 дней');
+        const { period, start, end } = page.overviews().at(-1);
+        assert.equal(period, 'custom');
+        assert.equal(Date.parse(end) - Date.parse(start), 29 * 86400000);
+        assert.equal(new URLSearchParams(page.history.location.search).get('start'), start);
+        await page.go((history) => history.goBack());
+        assert.equal(page.overviews().at(-1).period, 'week');
+    } finally {
+        await page.view.unmount();
+    }
 });
 
 test('the page opens on Week and asks the service for it', async () => {
@@ -86,12 +100,12 @@ test('the page opens on Week and asks the service for it', async () => {
 
 test('a chosen period goes into the address and Back returns to the previous selection', async () => {
     const page = await openPage();
-    await page.click('Две недели');
+    await pick(page, 'Последние 14 дней');
     assert.equal(new URLSearchParams(page.history.location.search).get('period'), 'two_weeks');
     assert.match(page.text(), /alice-two_weeks/);
     assert.match(page.text(), /За 14 дней/);
 
-    await page.click('Год');
+    await pick(page, 'За 12 месяцев');
     assert.equal(new URLSearchParams(page.history.location.search).get('period'), 'year');
     assert.match(page.text(), /За 12 месяцев/);
 
@@ -106,7 +120,7 @@ test('a chosen period goes into the address and Back returns to the previous sel
 
 test('Month opens on the current month, to date, and later months cannot be chosen', async () => {
     const page = await openPage();
-    await page.click('Месяц');
+    await pick(page, 'Этот месяц');
     const address = new URLSearchParams(page.history.location.search);
     assert.deepEqual([address.get('period'), address.get('month')], ['month', CURRENT]);
     assert.match(page.text(), new RegExp(`${label(CURRENT)} · по сегодня`));
@@ -153,7 +167,7 @@ test('choosing the period already shown adds no history entry, so Back still lea
     const page = await openPage();
     try {
         const entries = page.history.length;
-        await page.click('Неделя');
+        await pick(page, 'Последние 7 дней');
         assert.equal(page.history.length, entries);
         assert.equal(page.history.location.search, '');
         assert.equal(page.overviews().length, 1);
@@ -180,8 +194,8 @@ test('shared links read the first value of each page key and preserve repeated e
 
 test('changing the period keeps other parts of the address', async () => {
     const page = await openPage({ address: '/team-analytics?project=4&org=team-org&view=annotators' });
-    await page.click('Месяц');
-    await page.click('Неделя');
+    await pick(page, 'Этот месяц');
+    await pick(page, 'Последние 7 дней');
     const address = new URLSearchParams(page.history.location.search);
     assert.equal(address.get('project'), '4');
     assert.equal(address.get('view'), 'annotators');
@@ -197,7 +211,7 @@ test('while figures for a new period load, the previous ones stay on screen dimm
             { body: overviewFor(url) }),
     });
     try {
-        await page.click('Год');
+        await pick(page, 'За 12 месяцев');
         assert.match(page.text(), /alice-week/, 'the previous figures stay');
         const header = () => page.view.container
             .querySelector('.cvat-team-analytics-working-time-by-annotator .cvat-team-analytics-card-header')

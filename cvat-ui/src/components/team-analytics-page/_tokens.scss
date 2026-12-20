@@ -10,14 +10,15 @@
 
 // --- colour -------------------------------------------------------------------------------------------------------
 
-$ta-text: $text-color;
-$ta-text-muted: #6b6b6b; // subtitles, table heads, notes, antd's secondary text inside the page
-$ta-text-faint: #8c8c8c; // axis ticks
-$ta-line: #e4e4e4; // card and table rules
-$ta-line-soft: $border-color-1; // tracks, gridlines
-$ta-control-border: #c4c4c4; // the one border of every control
+$ta-text: #1c2d42;
+$ta-page-fill: #f5f7fa;
+$ta-text-muted: #52637a; // subtitles, table heads, notes, antd's secondary text inside the page
+$ta-text-faint: #64768c; // axis ticks
+$ta-line: #dfe5ec; // card and table rules
+$ta-line-soft: #e8edf4; // tracks, gridlines
+$ta-control-border: #b9c6d6; // the one border of every control
 $ta-surface: $background-color-1;
-$ta-fill-soft: $background-color-2; // trays, hover, selected
+$ta-fill-soft: #edf2f8; // trays, hover, selected
 $ta-data: #2a78d6; // the one data blue: day bars, hotkey bars, links, focus
 $ta-data-soft: #e8f1fc;
 $ta-neutral-mark: #c9c8c2; // mouse, model, other
@@ -55,9 +56,9 @@ $ta-tray-padding: 2px;
 $ta-tray-button-height: $ta-control-height - 2 * $ta-tray-padding;
 $ta-radius: $border-radius-base;
 $ta-radius-inner: 6px; // buttons inside a tray
-$ta-card-padding: 20px;
-$ta-gap: 16px; // between cards
-$ta-section-gap: 32px; // between sections
+$ta-card-padding: 16px;
+$ta-gap: 12px; // between cards
+$ta-section-gap: 24px; // between sections
 $ta-header-gap: 12px; // under a card header and a section header
 $ta-cell-padding-y: 8px; // table rows
 $ta-cell-padding-x: 12px;
@@ -70,10 +71,9 @@ $ta-swatch-size: 12px;
 $ta-wide-content: 1192px;
 
 // Narrower windows. CVAT keeps the app at least 1024px wide, but the page fits the window (styles.scss), so a phone
-// or a split screen shows it at its own width. Below $ta-medium-content of .cvat-team-analytics-cards the tiles go two
-// per row and every other card of the summary, time and people sections takes a row of its own; below
-// $ta-narrow-content every card does. The page's and the full view's own frame tighten below $ta-narrow-window of
-// window (a media query: they are outside the cards' container).
+// or a split screen shows it at its own width. Below $ta-medium-content of .cvat-team-analytics-cards the time and people
+// sections stack their cards. The headline strip wraps at its own breakpoints (styles.scss). The page and full view tighten their
+// outer padding below $ta-narrow-window.
 $ta-medium-content: 900px;
 $ta-narrow-content: 600px;
 $ta-narrow-window: 600px;
@@ -242,6 +242,7 @@ $ta-card-padding-narrow: $ta-gap;
 @mixin ta-table-head {
     padding: $ta-cell-padding-y $ta-cell-padding-x;
     border-bottom: 1px solid $ta-line;
+    background: $ta-page-fill;
     color: $ta-text-muted;
     font-size: $ta-font-xs;
     font-weight: $ta-weight-regular;
