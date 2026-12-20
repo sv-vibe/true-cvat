@@ -550,13 +550,23 @@ async function pageChecks(contextFile) {
         log(`page loads: 100 active annotators, 8 + "Ещё 92 аннотатора не показаны", 8 + "Ещё 32 проекта не показаны"; height ${result.volume_height} px (ta-org-c: ${result.small_height} px); no overflow`);
 
         // period
-        await clickText(page, keys, '.cvat-team-analytics-period', 'Год');
+        async function selectPeriod(label) {
+            await clickSelector(page, keys, '.cvat-team-analytics-period-trigger');
+            await clickText(page, keys, '.cvat-team-analytics-presets button', label);
+            await clickText(page, keys, '.cvat-team-analytics-picker-actions button', 'Применить');
+        }
+        await selectPeriod('Последние 30 дней');
+        await page.waitFor('location.search.includes("period=custom") && location.search.includes("start=") && location.search.includes("end=")', 'custom dates');
+        await overviewReady(page, '30 days');
+        check(await count(page, '.cvat-team-analytics-time-bar') === 30, 'expected 30 bars');
+        log('custom dates and 30 bars confirmed');
+        await selectPeriod('За 12 месяцев');
         await page.waitFor('location.search.includes("period=year")', 'period=year in the address');
         await overviewReady(page, 'the year');
-        const yearRange = await textOf(page, '.cvat-team-analytics-range-label');
+        const yearRange = await textOf(page, '.cvat-team-analytics-period-trigger');
         const yearBars = await count(page, '.cvat-team-analytics-time-bar');
         check(yearBars >= 50, `year chart has ${yearBars} bars`);
-        await clickText(page, keys, '.cvat-team-analytics-period', 'Неделя');
+        await selectPeriod('Последние 7 дней');
         await page.waitFor('!location.search.includes("period=year")', 'back to the week');
         await overviewReady(page, 'the week again');
         log(`period: Год (${yearRange}, ${yearBars} weekly bars) and back to Неделя`);
