@@ -188,6 +188,11 @@ class Stack:
         )
         # the engine that refreshes and steps (the worker's refresh job: no read limit)
         self.engine = self.new_engine()
+        # ClickHouse evaluates TTL against its wall clock, independently of the simulated
+        # worker clock. Keep refresh and history markers until this test drops its database.
+        client = clickhouse_client(self.totals_db)
+        for table in ("refresh_runs", "history_checks", "history_today"):
+            client.command(f"ALTER TABLE {table} REMOVE TTL", settings={"materialize_ttl_after_modify": 0})
 
     def lock(self, length_s: float | None = None, clock=None) -> RedisLock:
         """A worker process's handle on the stack's refresh lock (jobs._engine: Config.refresh_lease_s long by default)."""
