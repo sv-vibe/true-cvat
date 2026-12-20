@@ -288,6 +288,8 @@ function useList(by: ListKind | null, organization: string | null, timeZone: str
             timeZone,
             period: address.period,
             month: address.month,
+            start: address.start,
+            end: address.end,
             project: address.project,
             annotator: address.annotator,
             shapes: address.shapes,
@@ -300,7 +302,8 @@ function useList(by: ListKind | null, organization: string | null, timeZone: str
             setList((shown) => next ?? (shown?.by === by ? shown : null));
         });
         return () => { current = false; };
-    }, [by, organization, timeZone, address.period, address.month, address.project, address.annotator, address.shapes]);
+    }, [by, organization, timeZone, address.period, address.month, address.start, address.end,
+        address.project, address.annotator, address.shapes]);
     return { list: list && list.by === by ? list : null, failed, pending };
 }
 

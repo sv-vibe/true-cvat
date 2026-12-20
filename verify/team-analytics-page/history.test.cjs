@@ -114,15 +114,29 @@ test('with the day counts the line shows them and the bar the percentage from th
     assert.match(shown, /7%/);
 });
 
-test('without the day counts the periods are still offered only when processed', () => {
-    const periods = buttons(view({ status: { history: percentOnlyHistory() } }))
-        .filter((b) => ['Неделя', 'Две недели', 'Месяц', 'Год'].includes(b.name));
+async function offered(status) {
+    const page = await mount(React.createElement(View, {
+        organization: 'team-org', state: { kind: 'ready', overview: FIGURES },
+        address: { period: 'week', month: null }, status, onAddressChange() {},
+    }));
+    try {
+        await act(async () => { page.container.querySelector('.cvat-team-analytics-period-trigger').click(); });
+        return [...page.container.querySelectorAll('.cvat-team-analytics-presets button')]
+            .map((b) => ({ name: b.textContent, disabled: b.disabled, title: b.getAttribute('title') }));
+    } finally {
+        await page.unmount();
+    }
+}
+
+test('without the day counts the periods are still offered only when processed', async () => {
+    const periods = (await offered({ history: percentOnlyHistory() }))
+        .filter((b) => ['Последние 7 дней', 'Последние 14 дней', 'Этот месяц', 'За 12 месяцев'].includes(b.name));
     assert.deepEqual(periods.map((b) => [b.name, b.disabled]), [
-        ['Неделя', false], ['Две недели', true], ['Месяц', true], ['Год', true],
+        ['Последние 7 дней', false], ['Последние 14 дней', true], ['Этот месяц', true], ['За 12 месяцев', true],
     ]);
 });
 
-test('no progress bar once history is complete, or when the status is not known', () => {
+test('no progress bar once history is complete, or when the status is not known', async () => {
     for (const status of [{ history: history({ complete: true, ready_from: null, ready_from_day: null }) }, null, {}]) {
         const html = view({ status });
         assert.doesNotMatch(text(html), /Обработка истории/);
@@ -147,19 +161,19 @@ test('the day count of the progress bar takes the Russian plural form of the tot
     }
 });
 
-test('periods not wholly processed are disabled with an explanation', () => {
-    const periods = buttons(view()).filter((b) => ['Неделя', 'Две недели', 'Месяц', 'Год'].includes(b.name));
+test('periods not wholly processed are disabled with an explanation', async () => {
+    const periods = (await offered({ history: history() })).filter((b) => ['Последние 7 дней', 'Последние 14 дней', 'Этот месяц', 'За 12 месяцев'].includes(b.name));
     assert.deepEqual(periods.map((b) => [b.name, b.disabled, b.title]), [
-        ['Неделя', false, null],
-        ['Две недели', true, 'Ещё не обработано'],
-        ['Месяц', true, 'Ещё не обработано'],
-        ['Год', true, 'Ещё не обработано'],
+        ['Последние 7 дней', false, null],
+        ['Последние 14 дней', true, 'Ещё не обработано'],
+        ['Этот месяц', true, 'Ещё не обработано'],
+        ['За 12 месяцев', true, 'Ещё не обработано'],
     ]);
 });
 
-test('every period is offered once history is complete, or when the status is not known', () => {
+test('every period is offered once history is complete, or when the status is not known', async () => {
     for (const status of [{ history: history({ complete: true, periods: { week: true, two_weeks: true, month: true, year: true } }) }, null]) {
-        assert.ok(buttons(view({ status })).every((b) => !b.disabled || b.name === 'Следующий месяц'));
+        assert.ok((await offered(status)).every((b) => !b.disabled));
     }
 });
 

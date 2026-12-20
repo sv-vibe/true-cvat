@@ -17,6 +17,7 @@ import {
 } from './service';
 import { currentMonth, useAddress } from './address';
 import { agedStatus } from './freshness';
+import { rangeAvailable } from './period-selection';
 import { monthAvailable, periodAvailable } from './history';
 import { lookupProjectNames } from './project-names';
 import { hotkeyLabels } from './hotkeys';
@@ -92,11 +93,17 @@ function AdministratorPage(): JSX.Element {
     };
 
     const loadOptions = (kind: FilterKind): Promise<FilterOptions> => {
-        const key = [organization ?? '', address.period, address.month ?? '', kind].join('|');
+        const key = [organization ?? '', address.period, address.month, address.start, address.end, kind].join('|');
         const kept = filterOptions.current.get(key);
         if (kept) return kept;
         const loading = loadFilterOptions({
-            organization, timeZone, period: address.period, month: address.month, by: kind,
+            organization,
+            timeZone,
+            period: address.period,
+            month: address.month,
+            start: address.start,
+            end: address.end,
+            by: kind,
         }, requestService).then((options) => {
             if (options.kind !== 'ready') {
                 filterOptions.current.delete(key);
@@ -114,10 +121,13 @@ function AdministratorPage(): JSX.Element {
         timeZone,
         period: address.period,
         month: address.month,
+        start: address.start,
+        end: address.end,
         project: address.project,
         annotator: address.annotator,
         shapes: address.shapes,
-    }), [organization, timeZone, address.period, address.month, address.project, address.annotator, address.shapes]);
+    }), [organization, timeZone, address.period, address.month, address.start, address.end,
+        address.project, address.annotator, address.shapes]);
 
     const activeQuery = useRef({ query, pending: true });
     useEffect(() => {
@@ -156,8 +166,9 @@ function AdministratorPage(): JSX.Element {
     const waitingForHistory = state.kind === 'ready' && state.overview.processed === false;
     useEffect(() => {
         if (!waitingForHistory || !status?.history) return;
-        const available = address.period === 'month' && address.month ?
-            monthAvailable(status.history, address.month) : periodAvailable(status.history, address.period);
+        let available = periodAvailable(status.history, address.period);
+        if (address.period === 'month' && address.month) available = monthAvailable(status.history, address.month);
+        if (address.period === 'custom' && address.start) available = rangeAvailable(status.history, address.start);
         if (available) setReloads((count) => count + 1);
     }, [status]);
 
@@ -256,6 +267,8 @@ function AdministratorPage(): JSX.Element {
                         timeZone={timeZone}
                         period={address.period}
                         month={address.month}
+                        start={address.start}
+                        end={address.end}
                         project={address.project}
                         annotator={address.annotator}
                         shapes={address.shapes}

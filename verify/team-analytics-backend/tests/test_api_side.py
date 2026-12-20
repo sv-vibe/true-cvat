@@ -16,7 +16,8 @@ API_SIDE = ("__init__.py", "apps.py", "default_settings.py", "urls.py", "views.p
 WITHOUT_DJANGO = ("technical_accounts.py", "client_settings.py")
 CORE_DIR = APP_DIR / "core"
 FORBIDDEN_PACKAGES = ("clickhouse_connect",)
-FORBIDDEN_APP_MODULES = ("core", "jobs")
+WORKER_MODULES = {"jobs", "redis_lock"}
+FORBIDDEN_APP_MODULES = {"core", *WORKER_MODULES}
 
 
 def imported(path: Path) -> list[tuple[int, str, list[str]]]:
@@ -35,7 +36,11 @@ class ApiSideTest(unittest.TestCase):
         for name in API_SIDE:
             self.assertTrue((APP_DIR / name).is_file(), name)
         modules = {path.name for path in APP_DIR.glob("*.py")}
-        self.assertEqual(modules - set(API_SIDE), {"jobs.py"}, "a new module must be put on one side or the other")
+        self.assertEqual(
+            modules - set(API_SIDE),
+            {f"{name}.py" for name in WORKER_MODULES},
+            "a new module must be put on one side or the other",
+        )
 
     def test_the_api_side_imports_neither_the_calculation_code_nor_clickhouse(self):
         for name in API_SIDE:
@@ -45,11 +50,11 @@ class ApiSideTest(unittest.TestCase):
                     self.assertNotIn(top, FORBIDDEN_PACKAGES)
                     if level == 1:  # from . import x / from .x import y
                         reached = {top} if module else set(names)
-                        self.assertFalse(reached & set(FORBIDDEN_APP_MODULES), reached)
+                        self.assertFalse(reached & FORBIDDEN_APP_MODULES, reached)
                     if module.startswith("cvat.apps.team_analytics"):
                         rest = module.removeprefix("cvat.apps.team_analytics").lstrip(".").split(".")[0]
                         reached = {rest} if rest else set(names)
-                        self.assertFalse(reached & set(FORBIDDEN_APP_MODULES), reached)
+                        self.assertFalse(reached & FORBIDDEN_APP_MODULES, reached)
 
     def test_the_calculation_code_and_the_settings_rules_import_nothing_of_django(self):
         sources = [*sorted(CORE_DIR.rglob("*.py")), *(APP_DIR / name for name in WITHOUT_DJANGO)]

@@ -31,6 +31,16 @@ class RefreshTest(StackTestCase):
         self.stack.refresh()
         self.assertEqual(self.alice_ms(), 100_000)
 
+    def test_refresh_with_a_historical_worker_clock_keeps_its_figures(self):
+        # The worker may run far behind the ClickHouse wall clock in this suite.
+        moment = at("2020-03-04 15:20:00")
+        self.stack.add_events([working_time(moment - timedelta(minutes=5), 100_000, user=ALICE, org=ORG)])
+        self.stack.refresh(moment)
+        status, body = self.stack.overview("lead", org="org7")
+        self.assertEqual(status, 200, body)
+        self.assertTrue(body["processed"])
+        self.assertEqual(self.alice_ms(), 100_000)
+
     def test_a_late_event_in_a_refreshed_hour_is_counted_once_by_the_next_refresh(self):
         self.stack.add_events([working_time(at("2026-11-13 14:00:00"), 100_000, user=ALICE, org=ORG)])
         self.stack.refresh()

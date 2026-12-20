@@ -298,6 +298,7 @@ test('a strip button brings its section into view, moves focus to it and leaves 
         const asked = page.requests.length;
 
         await page.click('Кто и где работал');
+        assert.equal(page.view.container.querySelector('nav [aria-current=location]').textContent, 'Кто и где работал');
         // focus follows, so that the next Tab goes on inside the section
         assert.equal(document.activeElement === page.view.container.querySelector('#cvat-team-analytics-section-people'),
             true, 'the people section has focus');
@@ -326,6 +327,7 @@ test('without scrollIntoView (an old browser, jsdom) a strip button still moves 
         assert.equal(typeof window.HTMLElement.prototype.scrollIntoView, 'undefined');
         const location = `${page.history.location.pathname}${page.history.location.search}`;
         await page.click('Кто и где работал');
+        assert.equal(page.view.container.querySelector('nav [aria-current=location]').textContent, 'Кто и где работал');
         assert.equal(`${page.history.location.pathname}${page.history.location.search}`, location);
         const people = page.view.container.querySelector('#cvat-team-analytics-section-people');
         assert.equal(!!people, true);

@@ -56,6 +56,8 @@ class Request:
             self.query.get("period", "week"),
             self.query.get("tz", "UTC"),
             self.query.get("month"),
+            start=self.query.get("start"),
+            end=self.query.get("end"),
         )
 
     def cutover(self) -> datetime | None:

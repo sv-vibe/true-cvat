@@ -17,6 +17,8 @@ interface Props {
     timeZone: string;
     period: string;
     month: string | null;
+    start?: string | null;
+    end?: string | null;
     // the page's filters: the one on the table's own dimension marks a row, the other narrows the table
     project: number | null;
     annotator: number | null;
@@ -37,7 +39,7 @@ export function matchingProjects(ids: number[], names: ProjectNames, search: str
 
 // The details table with its own choice (annotators or projects, search, page) and its own request.
 export default function DetailsSection({
-    organization, timeZone, period, month, project, annotator, shapes, projectNames = {}, onPick,
+    organization, timeZone, period, month, start, end, project, annotator, shapes, projectNames = {}, onPick,
 }: Props): JSX.Element {
     const [by, setBy] = useState<DetailsKind>('annotators');
     const [search, setSearch] = useState('');
@@ -52,7 +54,7 @@ export default function DetailsSection({
     // picking a row keeps the page shown
     const narrowing = by === 'annotators' ?
         { project, annotator: null } : { project: null, annotator };
-    const scopeKey = [organization, period, month, narrowing.project, narrowing.annotator, shapes].join('|');
+    const scopeKey = [organization, period, month, start, end, narrowing.project, narrowing.annotator, shapes].join('|');
     // a new scope starts again from the first page
     useEffect(() => { setPage(1); }, [scopeKey]);
 
@@ -80,6 +82,8 @@ export default function DetailsSection({
             timeZone,
             period,
             month,
+            start,
+            end,
             ...narrowing,
             shapes,
             by,

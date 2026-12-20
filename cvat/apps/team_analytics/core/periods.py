@@ -1,7 +1,7 @@
 """Periods as half-open spans of whole stored hours (UTC), following the viewer's time zone.
 
-A period is chosen by the query: `period` (a key of `PERIODS`, default `week`), `month` (`YYYY-MM`, only
-for `month`; default the viewer's current month) and `tz` (IANA name, default UTC). Days are the viewer's
+The query chooses a preset (default `week`, optional YYYY-MM for `month`) or `custom` with inclusive
+`start` and `end` dates. `tz` is an IANA name (default UTC). Days are the viewer's
 calendar days; a span starts and ends at the stored hour that holds the viewer's midnight, so a zone
 offset by part of an hour gets days assembled from whole hours (accepted in the spec).
 """
@@ -40,7 +40,7 @@ class Span:
     first_day: date | None = None  # the viewer's first calendar day of the period
     last_day: date | None = None  # the viewer's last calendar day (today for a period ending today)
     month: str | None = None  # YYYY-MM for a month
-    to_date: bool = False  # the period is still running (the current month)
+    to_date: bool = False  # current month or custom range ending today
     unit: str = "day"  # the step of the time chart: day, or week for long periods
 
     def params(self) -> dict[str, str]:
@@ -166,8 +166,53 @@ PERIODS = {
 }
 
 
-def period_span(now: datetime, period: str, tz_name: str, month: str | None = None) -> Span:
+def _date(value: str | None) -> date:
+    try:
+        day = date.fromisoformat(value or "")
+    except ValueError as error:
+        raise BadRequest("expected a date (YYYY-MM-DD)") from error
+    if day.isoformat() != value or day.year < 1970:
+        raise BadRequest("expected a date (YYYY-MM-DD) from 1970 onwards")
+    return day
+
+
+def _custom(now: datetime, tz: ZoneInfo, tz_name: str, first: date, last: date) -> Span:
+    current = today(now, tz)
+    days = (last - first).days + 1
+    if not 1 <= days <= 366 or last > current:
+        raise BadRequest("expected 1 to 366 days ending no later than today")
+    start = midnight(first, tz)
+    end = (
+        hour_floor(now) + timedelta(hours=1)
+        if last == current
+        else midnight(last + timedelta(days=1), tz)
+    )
+    if start >= end:
+        raise BadRequest("empty date range in this time zone")
+    return Span(
+        start=start,
+        end=end,
+        name="custom",
+        tz=tz_name,
+        first_day=first,
+        last_day=last,
+        to_date=last == current,
+        unit="week" if days > 90 else "day",
+    )
+
+
+def period_span(
+    now: datetime,
+    period: str,
+    tz_name: str,
+    month: str | None = None,
+    *,
+    start: str | None = None,
+    end: str | None = None,
+) -> Span:
     tz = zone(tz_name)
+    if period == "custom":
+        return _custom(now, tz, tz_name or "UTC", _date(start), _date(end))
     if period not in PERIODS:
         raise BadRequest(f"unknown period: {period}")
     return PERIODS[period](now, tz, tz_name or "UTC", month)

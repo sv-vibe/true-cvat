@@ -58,7 +58,7 @@ export function HistoryProgress({ history }: { history?: HistoryStatus | null })
                 <div className='cvat-team-analytics-history-fill' style={{ width: `${percent}%` }} />
             </div>
             <div className='cvat-team-analytics-history-note'>
-                Сначала обрабатываются последние дни. Периоды «Две недели» и «Год» и более ранние месяцы
+                Сначала обрабатываются последние дни. Более ранние даты
                 становятся доступны по мере обработки; страница никогда не показывает период, обработанный
                 лишь частично.
             </div>

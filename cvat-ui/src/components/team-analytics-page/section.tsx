@@ -119,7 +119,9 @@ function scrollToSection(owner: Document, id: SectionId): void {
 // The strip under the filter row: one quiet button per section on the page, in the page's order.
 export function SectionNav({ sections }: { sections: readonly SectionId[] }): JSX.Element | null {
     const shown = SECTIONS.filter((section) => sections.includes(section.id));
+    const [selected, setSelected] = React.useState<SectionId | null>(null);
     if (!shown.length) return null;
+    const active = selected && sections.includes(selected) ? selected : shown[0].id;
     return (
         <nav className='cvat-team-analytics-section-nav' aria-label='Разделы'>
             <span className='cvat-team-analytics-section-nav-label' aria-hidden>Разделы</span>
@@ -128,7 +130,11 @@ export function SectionNav({ sections }: { sections: readonly SectionId[] }): JS
                     key={section.id}
                     type='button'
                     className='cvat-team-analytics-section-nav-button'
-                    onClick={(event) => scrollToSection(event.currentTarget.ownerDocument, section.id)}
+                    aria-current={active === section.id ? 'location' : undefined}
+                    onClick={(event) => {
+                        setSelected(section.id);
+                        scrollToSection(event.currentTarget.ownerDocument, section.id);
+                    }}
                 >
                     {section.title}
                 </button>

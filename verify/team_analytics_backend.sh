@@ -47,7 +47,12 @@ docker run -d --pull never --name "$redis" --network "$network" --network-alias 
     --cpus 1 --memory 256m \
     "$redis_image" redis-server --save '' --appendonly no >/dev/null
 
-docker run --rm --pull never --name "$tests" --network "$network" --cpus 2 \
+# Match the caller for owner-only bind mounts. Keep the image default when run as root.
+mount_user=()
+if (( EUID != 0 )); then
+    mount_user=(--user "$EUID:$(id -g)")
+fi
+docker run --rm "${mount_user[@]}" --pull never --name "$tests" --network "$network" --cpus 2 \
     -v "$repo/verify/team-analytics-backend:/srv/team-analytics-backend:ro" \
     -v "$repo/cvat/apps/team_analytics:/opt/cvat/cvat/apps/team_analytics:ro" \
     -v "$repo/components/analytics/clickhouse:/srv/cvat-clickhouse:ro" \

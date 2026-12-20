@@ -115,7 +115,22 @@ class PeriodSpanTest(PeriodCase):
         period = self.overview(period="year")["period"]
         self.assertEqual((period["first_day"], period["last_day"]), ("2025-11-14", "2026-11-13"))
 
-    def test_there_is_no_custom_range(self):
+    def test_custom_range_includes_both_local_days_across_a_month_boundary(self):
+        self.stack.add_events([
+            working_time(at("2026-10-30 14:59:00"), 1_000, user=ALICE, org=ORG),
+            working_time(at("2026-10-30 15:00:00"), 20_000, user=ALICE, org=ORG),
+            working_time(at("2026-11-01 14:59:00"), 300_000, user=ALICE, org=ORG),
+            working_time(at("2026-11-01 15:00:00"), 4_000_000, user=ALICE, org=ORG),
+        ])
+        self.stack.refresh()
+        query = dict(period="custom", start="2026-10-31", end="2026-11-01", tz="Asia/Tokyo")
+        self.assertEqual(self.total_ms(**query), 320_000)
+        self.assertEqual(self.overview(**query)["time_series"]["buckets"], [
+            {"start": "2026-10-31", "working_time_ms": 20_000},
+            {"start": "2026-11-01", "working_time_ms": 300_000},
+        ])
+
+    def test_unknown_periods_and_missing_dates_are_refused(self):
         for query in ({"period": "custom"}, {"period": "day"}, {"period": ""}):
             with self.subTest(**query):
                 self.refused(**query)
