@@ -109,7 +109,8 @@ class IsolationTest(StackTestCase):
 
 # The history block every caller gets (only administrators read): it dates the instance, whatever the scope.
 HISTORY = {"complete", "percent", "periods", "earliest_month", "complete_weeks", "trends_ready",
-           "first_day", "days_ready", "days_total", "ready_from", "ready_from_day"}
+           "first_day", "days_ready", "days_total", "ready_from", "ready_from_day",
+           "recalculation"}
 
 
 class HistoryStatusTest(StackTestCase):
@@ -152,6 +153,7 @@ class HistoryStatusTest(StackTestCase):
                 self.assertEqual(history["periods"],
                                  {"week": False, "two_weeks": False, "month": False, "year": False})
                 self.assertIsNone(history["earliest_month"])
+                self.assertIsNone(history["recalculation"])
                 self.assertFalse(history["trends_ready"])
                 self.assertIn("last_success_at", body["refresh"])
                 self.assertIn("at", body["cutover"])

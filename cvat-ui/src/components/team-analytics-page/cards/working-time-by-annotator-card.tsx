@@ -5,14 +5,16 @@
 import React from 'react';
 
 import { AnnotatorWorkingTime, Rest } from '../service';
+import { SplitScope } from '../operations';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
 
 interface Props {
     rows: AnnotatorWorkingTime[];
     rest?: Rest;
-    // the rows' legacy flag: class change is no part of the split
+    // the rows' legacy flag and the shapes they cover: what decides the parts of the split
     legacy?: boolean;
+    shapes?: SplitScope['shapes'];
     selected?: number | null;
     onPick?: (userId: number) => void;
     // the selected period as the page names it
@@ -22,7 +24,7 @@ interface Props {
 
 // Working time per annotator: the largest rows (within the project filter) and the rest as one line.
 function WorkingTimeByAnnotatorCard({
-    rows, rest, legacy = false, selected, onPick, periodLabel = 'За 7 дней', onFullView,
+    rows, rest, legacy = false, shapes, selected, onPick, periodLabel = 'За 7 дней', onFullView,
 }: Props): JSX.Element {
     return (
         <WorkingTimeBreakdown
@@ -36,7 +38,7 @@ function WorkingTimeByAnnotatorCard({
                 operations: row.operations,
             }))}
             rest={rest}
-            legacy={legacy}
+            scope={{ legacy, shapes }}
             selected={selected}
             onPick={onPick}
             onFullView={onFullView}

@@ -36,6 +36,9 @@ REFRESH_JOB_ID = "team_analytics_refresh"
 # Set once the first job has looked for the cutover in the recorded events. It has no expiry: when
 # the cache is emptied the search runs once more.
 READY_KEY = "team_analytics:ready"
+# What the mark holds. Raise it with every change of an existing table: the cache outlives an upgrade, and a
+# read that comes before the first refresh must not trust the mark of an older schema.
+READY_SCHEMA = 2
 
 
 def config() -> Config:
@@ -76,12 +79,12 @@ def _engine(read_limit: Limit | None = None) -> tuple[Engine, WatchedLock]:
 def _make_ready(engine: Engine, cache) -> bool:
     """Before the first answer: the schema exists and the cutover has been looked for. False when
     another job is doing it right now."""
-    if cache.get(READY_KEY):
+    if cache.get(READY_KEY) == READY_SCHEMA:
         return True
     engine.create_schema()
     ran, _ = engine.refresher.leased(engine.look_for_cutover)
     if ran:
-        cache.set(READY_KEY, 1, None)
+        cache.set(READY_KEY, READY_SCHEMA, None)
         advance_generation(cache)
     return ran
 

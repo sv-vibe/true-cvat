@@ -68,11 +68,12 @@ class ShapeSwitchTest(OperationsCase):
         self.assertEqual(figures["alignment"], (2, 2, 20_000))
         self.assertEqual(figures["deletion"], (2, 2, 10_000))
 
-    def test_other_is_the_working_time_not_spent_on_bounding_box_operations(self):
+    def test_work_on_other_shapes_is_shown_apart_from_other(self):
         operations = self.operations(shapes="bounding_boxes")
-        other = self.by_name(operations)["other"]
+        rows = self.by_name(operations)
 
-        self.assertEqual(other["time_ms"], 200_000 - 35_000)
+        # 80 s of operations, 35 s of them on bounding boxes: the rest is work on other shapes, not Other
+        self.assertEqual((rows["other_shapes"]["time_ms"], rows["other"]["time_ms"]), (45_000, 120_000))
         self.assertEqual(operations["active_time_ms"], 200_000)
 
     def test_the_figures_say_which_shapes_they_cover(self):
@@ -338,9 +339,9 @@ class GroupMoveTest(OperationsCase):
             drag(seconds(t, 15), 1),
         ])
 
-        # three alignments of box 1 and one of box 2; only the 1 ms after the group event is no alignment's
+        # three alignments of box 1 and one of box 2: the 1 ms of CVAT's own drag goes on to the next
         row = self.alignment()
-        self.assertEqual((row["objects"], row["timed_objects"], row["time_ms"]), (4, 4, 14_999))
+        self.assertEqual((row["objects"], row["timed_objects"], row["time_ms"]), (4, 4, 15_000))
 
 
 class AlignmentWindowTest(OperationsCase):

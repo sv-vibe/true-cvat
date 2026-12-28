@@ -1,4 +1,4 @@
-"""Operations and Other for the period: count, average and total time, share of working time.
+"""The activities of working time for the period: count, average and total time, share of working time.
 
 The `shapes` query (bounding_boxes | all) narrows every operation figure; see read/overview_operations.sql.
 `legacy` / `partly_legacy` / `cutover`: what the cutover to the new logging makes of the period (cutover.py).
@@ -33,6 +33,7 @@ def build(request: Request) -> dict:
                 "objects": int(row["objects"]),
                 "timed_objects": int(row["timed_objects"]),
                 "time_ms": int(row["time_ms"]),
+                "timed_ms": int(row["timed_ms"]),
                 "average_ms": None if row["average_ms"] is None else float(row["average_ms"]),
                 "share": None if row["share"] is None else float(row["share"]),
                 "hotkey_objects": int(row["hotkey_objects"]),

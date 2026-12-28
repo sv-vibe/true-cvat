@@ -81,7 +81,8 @@ class CountsAndTimesTest(MethodsCase):
         body = self.overview()
 
         self.assertEqual(body["creation_methods"]["total"],
-                         {"objects": 9, "timed_objects": 8, "time_ms": 30_000, "average_ms": 3_750})
+                         {"objects": 9, "timed_objects": 8, "time_ms": 30_000, "timed_ms": 30_000,
+                          "average_ms": 3_750})
         self.assertMethodsAddUpToCreation(body)
 
 
@@ -94,15 +95,15 @@ class EmptyTest(MethodsCase):
 
 
 class RedoTest(MethodsCase):
-    """A redo is no creation: it adds no object to any creation method, and its time is Other."""
+    """A redo is no creation: it adds no object to any creation method, and its time is an other edit's."""
 
-    def test_draw_undo_redo_is_one_drawn_creation_and_the_redos_time_is_other(self):
+    def test_draw_undo_redo_is_one_drawn_creation_and_two_other_edits(self):
         t = "2026-11-13 10:00:00"
         self.stack.add_events([
             client("load:job", seconds(t, 0)),
             draw(seconds(t, 10)),  # 10 s
             undo(seconds(t, 15)),
-            redo(seconds(t, 20)),  # 5 s since the undo: no operation's time
+            redo(seconds(t, 20)),  # 5 s since the undo: no operation's time, but an edit's like the undo's
             working_time(at(t), 100_000, user=ALICE, org=ORG),
         ])
 
@@ -115,8 +116,8 @@ class RedoTest(MethodsCase):
         })
         ops = self.by_name(body["operations"])
         self.assertEqual((ops["creation"]["objects"], ops["creation"]["time_ms"]), (1, 10_000))
-        self.assertEqual(ops["other"]["time_ms"], 90_000)
-        self.assertEqual((ops["creation"]["share"], ops["other"]["share"]), (0.1, 0.9))
+        self.assertEqual((ops["other_edits"]["time_ms"], ops["other"]["time_ms"]), (10_000, 80_000))
+        self.assertEqual((ops["creation"]["share"], ops["other"]["share"]), (0.1, 0.8))
         self.assertMethodsAddUpToCreation(body)
 
     def test_a_redo_after_a_paste_or_a_propagation_adds_no_object_to_any_method(self):
@@ -140,8 +141,9 @@ class RedoTest(MethodsCase):
             "pasted": (2, 2, 5_000, 2_500),
             "propagated": (3, 3, 12_000, 4_000),
         })
-        # the two redos' 5 s and 4 s are in Other with the rest of the working time
-        self.assertEqual(self.by_name(body["operations"])["other"]["time_ms"], 78_000)
+        # the two undos and redos took 10 s and 8 s
+        ops = self.by_name(body["operations"])
+        self.assertEqual((ops["other_edits"]["time_ms"], ops["other"]["time_ms"]), (18_000, 60_000))
         self.assertMethodsAddUpToCreation(body)
 
     def test_a_redo_without_an_earlier_creation_is_no_creation(self):

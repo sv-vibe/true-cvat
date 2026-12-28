@@ -686,6 +686,14 @@ test('history still being processed, with the trends pending, shows no English',
     assert.match(shown.text, /6%/);
 });
 
+test('past days being computed again show no English', async () => {
+    const recalculation = { percent: 25, days_ready: 50, days_total: 198 };
+    const shown = await check('history being recalculated', {
+        status: { refresh: refresh(), history: { ...HISTORY_DONE, recalculation } },
+    });
+    assert.match(shown.text, /История пересчитывается по новым правилам/);
+});
+
 test('a period that is not processed yet shows no English', async () => {
     await check('not processed', {
         status: { refresh: refresh(), history: HISTORY_RUNNING },

@@ -133,7 +133,8 @@ class OperationsPerRowTest(FullViewCase):
 
         alice, bob = rows[ALICE[0]], rows[BOB[0]]
         self.assertEqual(alice["operations"]["creation"],
-                         {"objects": 2, "timed_objects": 2, "time_ms": 20_000, "average_ms": 10_000})
+                         {"objects": 2, "timed_objects": 2, "time_ms": 20_000, "timed_ms": 20_000,
+                                  "average_ms": 10_000})
         self.assertEqual(alice["operations"]["other"], {"time_ms": 2 * MINUTE - 20_000})
         self.assertEqual(alice["operations"]["alignment"]["average_ms"], None)
         self.assertEqual(bob["operations"]["creation"]["objects"], 2)
@@ -158,7 +159,8 @@ class OperationsPerRowTest(FullViewCase):
         self.assertFalse(listed["legacy"])
         rows = self.rows_by_id(listed)
         self.assertEqual(rows[1]["operations"]["creation"]["objects"], 1)
-        self.assertEqual(rows[1]["operations"]["other"], {"time_ms": 2 * MINUTE - 10_000})
+        self.assertEqual(rows[1]["operations"]["other_shapes"], {"time_ms": 10_000})
+        self.assertEqual(rows[1]["operations"]["other"], {"time_ms": 2 * MINUTE - 20_000})
         self.assertEqual(rows[2]["operations"]["creation"]["objects"], 2)
 
 
@@ -333,7 +335,8 @@ class OverviewSplitTest(FullViewCase):
         self.assertEqual(alice["user_id"], ALICE[0])
         self.assertEqual(alice["operations"]["creation"]["objects"], 1)
         self.assertEqual(alice["operations"]["creation"]["time_ms"], 10_000)
-        self.assertEqual(alice["operations"]["other"], {"time_ms": 2 * MINUTE - 10_000})
+        self.assertEqual(alice["operations"]["other_shapes"], {"time_ms": 10_000})
+        self.assertEqual(alice["operations"]["other"], {"time_ms": 2 * MINUTE - 20_000})
 
     def test_the_rest_carries_the_parts_of_the_rows_it_stands_for(self):
         # nine annotators with an hour or more and no operation, each in a project of their own; bob, last, drew
@@ -354,9 +357,10 @@ class OverviewSplitTest(FullViewCase):
                 rest = overview[section]["rest"]
                 self.assertEqual((rest["count"], rest["working_time_ms"]), (2, HOUR + 5_000))
                 self.assertEqual(rest["operations"]["creation"],
-                                 {"objects": 2, "timed_objects": 2, "time_ms": 20_000, "average_ms": 10_000})
+                                 {"objects": 2, "timed_objects": 2, "time_ms": 20_000, "timed_ms": 20_000,
+                                  "average_ms": 10_000})
                 self.assertEqual(rest["operations"]["alignment"],
-                                 {"objects": 0, "timed_objects": 0, "time_ms": 0, "average_ms": None})
+                                 {"objects": 0, "timed_objects": 0, "time_ms": 0, "timed_ms": 0, "average_ms": None})
                 self.assertEqual(rest["operations"]["other"], {"time_ms": HOUR})
                 hidden = self.listed(by, shapes="all")["rows"][len(overview[section]["rows"]):]
                 self.assertEqual(sum(row["operations"]["other"]["time_ms"] for row in hidden), HOUR)
@@ -366,7 +370,7 @@ class OverviewSplitTest(FullViewCase):
         self.assertEqual(rest["count"], 0)
         self.assertEqual(rest["operations"]["other"], {"time_ms": 0})
         self.assertEqual(rest["operations"]["deletion"],
-                         {"objects": 0, "timed_objects": 0, "time_ms": 0, "average_ms": None})
+                         {"objects": 0, "timed_objects": 0, "time_ms": 0, "timed_ms": 0, "average_ms": None})
 
     def test_in_a_legacy_period_the_split_follows_the_full_view(self):
         self.stack.add_events(legacy_work())

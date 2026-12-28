@@ -149,7 +149,7 @@ _Russian_: Сессия (the sign-in session is «сеанс»)
 
 <a id="idle-pause"></a>
 **Idle pause**:
-A pause of more than 100 seconds before an action. It belongs to no operation.
+A pause of 100 seconds or more between two recorded events. It is no working time and belongs to no [activity](#activity).
 _Russian_: пауза бездействия
 
 <a id="working-time"></a>
@@ -157,9 +157,29 @@ _Russian_: пауза бездействия
 The time the server counts as worked, the same figure Grafana shows. It is the only total.
 _Russian_: Рабочее время
 
+<a id="activity"></a>
+**Activity**:
+One part of the split of [working time](#working-time). Each stretch between two recorded events belongs to one activity, the one whose action ends it: one of the four [operations](#operation), [other shapes](#other-shapes), [other edits](#other-edits) or [viewing](#viewing). What is left is [Other](#other).
+_Russian_: Вид работы
+
+<a id="other-shapes"></a>
+**Other shapes**:
+The time of operations on shapes that the page leaves out while it shows [bounding boxes](#bounding-box).
+_Russian_: Другие фигуры
+
+<a id="other-edits"></a>
+**Other edits**:
+The time of changes to the annotations that are no [operation](#operation): merging, splitting, grouping, joining, slicing, undo, redo and annotation actions.
+_Russian_: Другие правки
+
+<a id="viewing"></a>
+**Viewing**:
+The time of changing and playing frames, zooming, fitting and rotating the image, with the looking before it.
+_Russian_: Просмотр кадров
+
 <a id="other"></a>
 **Other**:
-Working time outside the four operations for the scope shown, never below zero.
+Working time that no other [activity](#activity) took for the scope shown, never below zero.
 _Russian_: Прочее
 
 <a id="operation"></a>
@@ -189,7 +209,7 @@ _Russian_: Удаление
 
 <a id="time-per-operation"></a>
 **Time per operation**:
-The time from the previous action to the end of the operation.
+The time from the previous action to the end of the operation. A button click, a save or a record CVAT writes on its own is no action. An operation with an [idle pause](#idle-pause) in it is left out of the average.
 _Russian_: Время на операцию
 
 <a id="creation-method"></a>

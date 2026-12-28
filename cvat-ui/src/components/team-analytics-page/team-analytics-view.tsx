@@ -20,7 +20,7 @@ import TeamAnalyticsErrorPanel from './error-panel';
 import PeriodControl, { periodLabel } from './period-control';
 import { FreshnessStamp, StaleWarning } from './freshness';
 import {
-    HistoryProgress, NotProcessedNotice, TrendsGate, trendsHeldBack,
+    HistoryProgress, NotProcessedNotice, RecalculationNotice, TrendsGate, trendsHeldBack,
 } from './history';
 import {
     PICK_ROW_HINT, Section, SectionId, SectionNav, sectionInfo,
@@ -281,6 +281,7 @@ export default function TeamAnalyticsView({
                             rows={overview.by_project.rows}
                             rest={overview.by_project.rest}
                             legacy={!!overview.by_project.legacy}
+                            shapes={overview.operations?.shapes}
                             names={projectNames}
                             selected={filters.project}
                             onPick={pick('project')}
@@ -292,6 +293,7 @@ export default function TeamAnalyticsView({
                         rows={overview.by_annotator.rows}
                         rest={overview.by_annotator.rest}
                         legacy={!!overview.by_annotator.legacy}
+                        shapes={overview.operations?.shapes}
                         selected={filters.annotator}
                         onPick={pick('annotator')}
                         periodLabel={shownPeriod}
@@ -383,6 +385,7 @@ export default function TeamAnalyticsView({
             <SectionNav sections={sections} />
             {refresh ? <StaleWarning refresh={refresh} timeZone={timeZone} /> : null}
             <HistoryProgress history={history} />
+            <RecalculationNotice history={history} />
             {content}
         </div>
     );

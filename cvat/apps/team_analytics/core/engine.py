@@ -54,7 +54,7 @@ class Engine:
         return self._clock().astimezone(UTC)
 
     def create_schema(self) -> None:
-        """Creates the totals database and its tables; changes nothing that exists."""
+        """Creates the totals database and its tables, and adds the columns that tables of an earlier version lack."""
         for name in self.sql.files("schema"):
             self.sql.statements(name)
 

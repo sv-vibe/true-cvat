@@ -133,16 +133,16 @@ class TimePerOperationTest(OperationsCase):
             draw(seconds(t, 10)),
             # 100.5 s of nothing: an idle pause
             draw(seconds(t, 110.5)),
-            # exactly 100 s is still a measured gap
-            draw(seconds(t, 210.5)),
+            # the longest gap the server counts as work
+            draw(seconds(t, 210.499)),
         ])
 
         creation = self.by_name(self.operations())["creation"]
 
         self.assertEqual(creation["objects"], 3)
         self.assertEqual(creation["timed_objects"], 2)
-        self.assertEqual(creation["time_ms"], 110_000)
-        self.assertEqual(creation["average_ms"], 55_000)
+        self.assertEqual(creation["time_ms"], 109_999)
+        self.assertEqual(creation["average_ms"], 54_999.5)
 
     def test_navigation_while_drawing_gives_its_time_to_the_drawing(self):
         t = "2026-11-13 10:00:00"
@@ -221,8 +221,9 @@ class OtherTest(OperationsCase):
         self.assertEqual(ops["other"]["time_ms"], 20_000)
         self.assertEqual(operations["working_time_ms"], 100_000)
         self.assertEqual(operations["active_time_ms"], 100_000)
-        self.assertEqual([ops[name]["share"] for name in ("creation", "alignment", "class_change", "deletion", "other")],
-                         [0.5, 0, 0, 0.3, 0.2])
+        self.assertEqual({name: row["share"] for name, row in ops.items()},
+                         {"creation": 0.5, "alignment": 0, "class_change": 0, "deletion": 0.3,
+                          "other_shapes": 0, "other_edits": 0, "viewing": 0, "other": 0.2})
 
     def test_other_never_goes_below_zero(self):
         # the batch's working time is stamped before the period, so the period holds operations only
@@ -243,7 +244,7 @@ class OtherTest(OperationsCase):
             client("load:job", seconds(t, 0)),
             draw(seconds(t, 10)),  # 10 s
             client("action:undo", seconds(t, 15), count=1, name="Created objects", frame=0),
-            client("action:redo", seconds(t, 20), count=1, name="Created objects", frame=0),
+            client("action:redo", seconds(t, 20), count=1, name="Created objects", frame=0),  # with the undo 10 s
             client("delete:object", seconds(t, 24), count=1),  # 4 s since the redo
         ])
 
@@ -252,7 +253,8 @@ class OtherTest(OperationsCase):
 
         self.assertEqual(ops["other"]["time_ms"], 0)
         self.assertEqual(operations["working_time_ms"], 0)
-        self.assertEqual(operations["active_time_ms"], 14_000)
+        self.assertEqual(ops["other_edits"]["time_ms"], 10_000)
+        self.assertEqual(operations["active_time_ms"], 24_000)
         self.assertAlmostEqual(sum(row["share"] for row in operations["rows"]), 1.0)
 
     def test_other_is_computed_for_the_filtered_project_and_never_below_zero(self):

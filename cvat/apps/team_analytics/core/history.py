@@ -29,6 +29,11 @@ from .sql import Limit, Sql
 
 log = logging.getLogger(__name__)
 
+# The counting rules of `sql/refresh`. Raise the number when a change there gives stored days other figures:
+# every day computed with older rules is then computed again, newest first, and keeps its figures until its
+# turn. 1 = every part of working time belongs to one activity.
+COUNTING_RULES = 1
+
 # How often the raw counts of processed days are compared with the stored ones.
 CHECK_EVERY = timedelta(days=1)
 
@@ -64,6 +69,9 @@ class HistoryState:
     # with a refresh window shorter than a day: where today's hours that left the window and wait for the
     # history step begin (they end at `trailing_from`); None when no hour waits
     waiting_from: datetime | None = None
+    # processed days, and how many of them wait to be computed again with the current counting rules
+    stored_days: int = 0
+    outdated_days: int = 0
 
     @property
     def started(self) -> bool:
@@ -121,13 +129,17 @@ class HistoryState:
 
 def load_state(sql: Sql, now: datetime) -> HistoryState:
     today = now.astimezone(UTC).date()
-    row = sql.rows("read/history_state.sql", {"today": today.isoformat()})[0]
+    row = sql.rows("read/history_state.sql", {"today": today.isoformat(), "rules": COUNTING_RULES})[
+        0
+    ]
     return HistoryState(
         today=today,
         first_day=row["first_event_day"],
         trailing_from=aware(row["trailing_from"]),
         missing=row["missing"],
         waiting_from=aware(row["waiting_from"]),
+        stored_days=int(row["stored_days"]),
+        outdated_days=int(row["outdated_days"]),
     )
 
 
@@ -148,7 +160,9 @@ class History:
         return last is None or self._clock() - last >= CHECK_EVERY
 
     def _next(self, today: date) -> dict | None:
-        rows = self._sql.rows("control/history_next_day.sql", {"today": today.isoformat()})
+        rows = self._sql.rows(
+            "control/history_next_day.sql", {"today": today.isoformat(), "rules": COUNTING_RULES}
+        )
         return rows[0] if rows else None
 
     def _version(self, at_least: int = 0) -> int:
@@ -247,5 +261,6 @@ class History:
                 "raw_rows": raw_rows,
                 "version": version,
                 "at": _instant(now),
+                "rules": COUNTING_RULES,
             },
         )

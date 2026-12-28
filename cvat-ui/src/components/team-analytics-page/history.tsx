@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Processed history: the progress bar while history is processed, which periods may be offered, the
+// Processed history: the progress bars while history is processed or computed again, which periods may be offered, the
 // notice shown instead of a period's figures until all of it is processed, and the notice that stands
 // in for trends until three complete weeks are ready. A status that is not known disables nothing.
 
@@ -61,6 +61,38 @@ export function HistoryProgress({ history }: { history?: HistoryStatus | null })
                 Сначала обрабатываются последние дни. Более ранние даты
                 становятся доступны по мере обработки; страница никогда не показывает период, обработанный
                 лишь частично.
+            </div>
+        </div>
+    );
+}
+
+// Shown while processed days are computed again after an upgrade changed the counting rules. Their figures stay on
+// the page meanwhile, so the notice says that they are of two kinds.
+export function RecalculationNotice({ history }: { history?: HistoryStatus | null }): JSX.Element | null {
+    const recalculation = history?.recalculation;
+    if (!recalculation) return null;
+    const { percent, days_ready: daysReady, days_total: daysTotal } = recalculation;
+    const of = `${formatNumber(daysReady)} из ${formatNumber(daysTotal)}${NBSP}`;
+    return (
+        <div className='cvat-team-analytics-history cvat-team-analytics-recalculation'>
+            <div className='cvat-team-analytics-history-head'>
+                <span className='cvat-team-analytics-history-title'>История пересчитывается по новым правилам</span>
+                <span>{plural(daysTotal, [`${of}дня`, `${of}дней`, `${of}дней`])}</span>
+                <span className='cvat-team-analytics-history-percent'>{`${percent}%`}</span>
+            </div>
+            <div
+                className='cvat-team-analytics-history-bar'
+                role='progressbar'
+                aria-label='Пересчитанная история'
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+            >
+                <div className='cvat-team-analytics-history-fill' style={{ width: `${percent}%` }} />
+            </div>
+            <div className='cvat-team-analytics-history-note'>
+                Сначала пересчитываются последние дни. Остальные дни пока показаны по прежним правилам, поэтому
+                доли и среднее время могут измениться, пока пересчёт не закончится.
             </div>
         </div>
     );

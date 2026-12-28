@@ -52,6 +52,15 @@ def build(request: Request) -> dict:
     done, total = state.days()
     # rounded down, so it reads 100 only once history is complete
     percent = 100 if state.complete else min(99, done * 100 // total)
+    # days still shown with the figures of older counting rules (null once none is left)
+    recalculation = None
+    if state.outdated_days:
+        renewed = state.stored_days - state.outdated_days
+        recalculation = {
+            "percent": renewed * 100 // state.stored_days,
+            "days_ready": renewed,
+            "days_total": state.stored_days,
+        }
     return {
         "complete": state.complete,
         "percent": percent,
@@ -64,5 +73,6 @@ def build(request: Request) -> dict:
         # with history complete every month is available (null); otherwise the earliest one, or null for none
         "earliest_month": earliest_month,
         "complete_weeks": weeks,
+        "recalculation": recalculation,
         "trends_ready": weeks >= TREND_MIN_WEEKS,
     }

@@ -52,7 +52,7 @@ The bundled ClickHouse is the Bitnami subchart (StatefulSet `<release>-clickhous
 
 - **Created by:** the Team Analytics worker. Every run of the periodic refresh (scheduled every minute) runs `CREATE DATABASE IF NOT EXISTS` and `CREATE TABLE IF NOT EXISTS` for each file of the schema, so a removed database comes back on the next run.
 - **Name:** the backend setting `TEAM_ANALYTICS_DB`, default `team_analytics` ([configuration](configuration.md)).
-- **Holds:** stored totals per hour (working time, sessions, operations, keyboard and mouse use, saved and detector-made objects), the hour versions of each refresh, the refresh runs, the [processed history](../GLOSSARY.md#processed-history) by day, and the [cutover](../GLOSSARY.md#cutover) hour. `refresh_runs`, `history_checks` and `history_today` rows expire after 30 days (ClickHouse TTL).
+- **Holds:** stored totals per hour (working time, sessions, operations, the time of the other activities, keyboard and mouse use, saved and detector-made objects), the hour versions of each refresh, the refresh runs, the [processed history](../GLOSSARY.md#processed-history) by day, and the [cutover](../GLOSSARY.md#cutover) hour. `refresh_runs`, `history_checks` and `history_today` rows expire after 30 days (ClickHouse TTL).
 - **Losing it:** the worker recreates the empty schema, the refresh fills the recent hours again, and the history step recomputes past days from the events database. Until a day is recomputed, the page shows it as not processed. The recomputation needs the events to still exist.
 - **Back up:** optional. It is derived data; backing it up only shortens the recomputation.
 
@@ -94,6 +94,7 @@ The procedure itself: [upgrade and rollback](scenarios/upgrade-and-rollback.md).
 - Database migrations that the newer release applied with `django-admin migrate` stay applied. A rollback also brings back the initializer Job of the revision it returns to, which runs the older image's `init`; it applies what that image knows and reverts nothing. An older server image may then run against a newer schema. To return to the old schema, restore the Postgres dump taken before the upgrade.
 - Redis migrations applied by `django-admin migrateredis` (same `init` step) are not reverted either.
 - Columns the `events` migrations added to the ClickHouse events table stay, and so do the tables the Team Analytics worker created in ClickHouse.
+- Totals computed by a newer version of the counting rules stay in the [totals database](#totals-database), and an older version reads them wrongly: its average times are too high and its shares do not add up to 100 %. After a rollback across a change of the rules, drop the totals database; the worker creates it again and computes every day from the events. Do the same after upgrading again.
 - PVCs and their contents stay as they are.
 
 ## See also

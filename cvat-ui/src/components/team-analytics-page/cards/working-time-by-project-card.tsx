@@ -5,6 +5,7 @@
 import React from 'react';
 
 import { ProjectNames, ProjectWorkingTime, Rest } from '../service';
+import { SplitScope } from '../operations';
 import { projectName } from '../format';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
@@ -12,8 +13,9 @@ import { Term } from '../definitions';
 interface Props {
     rows: ProjectWorkingTime[];
     rest?: Rest;
-    // the rows' legacy flag: class change is no part of the split
+    // the rows' legacy flag and the shapes they cover: what decides the parts of the split
     legacy?: boolean;
+    shapes?: SplitScope['shapes'];
     names: ProjectNames;
     selected?: number | null;
     onPick?: (projectId: number) => void;
@@ -24,7 +26,7 @@ interface Props {
 
 // Working time per project: the largest rows (within the annotator filter) and the rest as one line.
 function WorkingTimeByProjectCard({
-    rows, rest, legacy = false, names, selected, onPick, periodLabel = 'За 7 дней', onFullView,
+    rows, rest, legacy = false, shapes, names, selected, onPick, periodLabel = 'За 7 дней', onFullView,
 }: Props): JSX.Element {
     return (
         <WorkingTimeBreakdown
@@ -38,7 +40,7 @@ function WorkingTimeByProjectCard({
                 operations: row.operations,
             }))}
             rest={rest}
-            legacy={legacy}
+            scope={{ legacy, shapes }}
             selected={selected}
             onPick={onPick}
             onFullView={onFullView}

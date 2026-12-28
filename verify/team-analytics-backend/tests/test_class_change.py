@@ -45,7 +45,8 @@ class ClassChangeCountingTest(OperationsCase):
         rows = self.by_name(operations)
 
         self.assertEqual([row["operation"] for row in operations["rows"]],
-                         ["creation", "alignment", "class_change", "deletion", "other"])
+                         ["creation", "alignment", "class_change", "deletion",
+                          "other_shapes", "other_edits", "viewing", "other"])
         self.assertEqual(operations["active_time_ms"], 100_000)
         self.assertAlmostEqual(rows["class_change"]["share"], 0.30)
         self.assertEqual(rows["other"]["time_ms"], 100_000 - 40_000)
