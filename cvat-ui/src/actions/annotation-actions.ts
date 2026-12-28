@@ -21,7 +21,9 @@ import logger, { EventScope } from 'cvat-logger';
 import { getCVATStore } from 'cvat-store';
 import changeObjectOrientation from 'utils/change-object-orientation';
 import { sanitizeSelectedObjectIDs } from 'utils/multi-selection';
-import { frameRequested, frameShown, operationFields } from 'utils/team-analytics-logging';
+import {
+    frameRequested, frameShown, operationFields, recordObjectUpdate,
+} from 'utils/team-analytics-logging';
 
 import {
     ActiveControl,
@@ -1661,6 +1663,8 @@ export function updateAnnotationsAsync(statesToUpdate: ObjectState[], batch = fa
             if (!statesToSave.length) {
                 return;
             }
+
+            recordObjectUpdate(jobInstance, statesToSave); // Team Analytics: before saving clears the update flags
 
             if (batch) {
                 await jobInstance.annotations.saveStates(statesToSave);

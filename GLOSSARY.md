@@ -169,7 +169,7 @@ _Russian_: Другие фигуры
 
 <a id="other-edits"></a>
 **Other edits**:
-The time of changes to the annotations that are no [operation](#operation): merging, splitting, grouping, joining, slicing, undo, redo and annotation actions.
+The time of changes to the annotations that are no [operation](#operation): merging, splitting, grouping, joining, slicing, undo, redo, annotation actions and, in 2D jobs, edits of attributes, object flags and shape points.
 _Russian_: Другие правки
 
 <a id="viewing"></a>

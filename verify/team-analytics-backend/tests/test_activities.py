@@ -113,6 +113,14 @@ class WhereTimeGoesTest(ActivitiesCase):
         self.assertEqual((row["objects"], row["average_ms"]), (0, None))
         self.assertAddsUp()
 
+    def test_an_object_edit_record_is_an_other_edit_and_no_operation(self):
+        times = self.activities([client("load:job", seconds(T, 0)), draw(seconds(T, 5), **BOX),
+                                 client("debug:info", seconds(T, 17), count=3, obj_name="team_analytics:object_edit"),
+                                 draw(seconds(T, 20), **BOX)])
+        self.assertEqual(times, {"creation": 8, "other_edits": 12})
+        self.assertEqual(self.by_name(self.figures)["other_edits"]["objects"], 0)
+        self.assertAddsUp()
+
     def test_work_on_other_shapes_is_named_under_bounding_boxes_only(self):
         events = [client("load:job", seconds(T, 0)), draw(seconds(T, 5), **BOX), draw(seconds(T, 25), **POLYGON),
                   client("zoom:image", seconds(T, 32), count=1)]

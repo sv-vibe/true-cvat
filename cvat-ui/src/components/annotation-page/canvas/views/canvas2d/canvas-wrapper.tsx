@@ -69,7 +69,7 @@ import { reviewActions } from 'actions/review-actions';
 
 import { filterAnnotations } from 'utils/filter-annotations';
 import {
-    alignmentFields, drawingEnded, drawingStarted, groupMoved, operationFields,
+    alignmentFields, drawingEnded, drawingStarted, groupMoved, operationFields, recordPointsEdit,
 } from 'utils/team-analytics-logging';
 import { ImageFilter } from 'utils/image-processing';
 import { ShortcutScope } from 'utils/enums';
@@ -1050,8 +1050,10 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
     private onCanvasEditDone = (event: any): void => {
         const {
             activeControl, onUpdateAnnotations, onUpdateAnnotationsBatch, updateActiveControl, onUpdateEditedObject,
+            jobInstance,
         } = this.props;
         const { state, points, rotation } = event.detail;
+        recordPointsEdit(jobInstance, state, points, activeControl === ActiveControl.EDIT); // Team Analytics
         state.points = points;
         const rotationChanged = state.rotation !== rotation;
         if (rotationChanged) {

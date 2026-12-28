@@ -6,7 +6,8 @@
 -- Activities besides the operations below (stored with time only: no objects, shape 'untagged'):
 --   viewing:     change:frame, zoom:image, fit:image, rotate:image.
 --   other_edits: merge:objects, split:objects, group:objects, join:objects, slice:object, action:undo,
---                action:redo, run:annotations_action.
+--                action:redo, run:annotations_action, and the UI's debug:info record named
+--                'team_analytics:object_edit' (attributes, object flags, redrawn points).
 -- Every other event is a marker (a button click, user:activity, save:job, copy:object, load:job, a debug
 -- record): no action of its own, so the time before it goes on to the next action in the same job. A marker
 -- that begins a visit to a job (the person's previous event is outside it) or follows an idle pause starts
@@ -201,7 +202,8 @@ FROM
                                                     op != '' OR job_id IS NULL, op,
                                                     scope IN ('change:frame', 'zoom:image', 'fit:image', 'rotate:image'), 'viewing',
                                                     scope IN ('merge:objects', 'split:objects', 'group:objects', 'join:objects',
-                                                        'slice:object', 'action:undo', 'action:redo', 'run:annotations_action'),
+                                                        'slice:object', 'action:undo', 'action:redo', 'run:annotations_action')
+                                                    OR (scope = 'debug:info' AND obj_name = 'team_analytics:object_edit'),
                                                         'other_edits',
                                                     '') AS activity,
                                                 -- how long a run of frames lasted; every other event is a moment
