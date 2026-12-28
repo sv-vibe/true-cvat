@@ -94,6 +94,7 @@ The procedure itself: [upgrade and rollback](scenarios/upgrade-and-rollback.md).
 - Database migrations that the newer release applied with `django-admin migrate` stay applied. A rollback also brings back the initializer Job of the revision it returns to, which runs the older image's `init`; it applies what that image knows and reverts nothing. An older server image may then run against a newer schema. To return to the old schema, restore the Postgres dump taken before the upgrade.
 - Redis migrations applied by `django-admin migrateredis` (same `init` step) are not reverted either.
 - Columns the `events` migrations added to the ClickHouse events table stay, and so do the tables the Team Analytics worker created in ClickHouse.
+- Totals computed by a newer version of the counting rules stay in the [totals database](#totals-database), and an older version reads them wrongly: its average times are too high and its shares do not add up to 100 %. After a rollback across a change of the rules, drop the totals database; the worker creates it again and computes every day from the events. Do the same after upgrading again.
 - PVCs and their contents stay as they are.
 
 ## See also

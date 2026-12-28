@@ -131,9 +131,40 @@ class WhereTimeGoesTest(ActivitiesCase):
         self.assertEqual(times, {"creation": 5, "viewing": 4, "other": 20})
         self.assertAddsUp()
 
+    def test_a_run_of_frames_at_the_moment_of_a_click_keeps_its_length(self):
+        for obj_val in ("a", "b", "c", "d"):  # whatever order their contents would give the two events
+            with self.subTest(obj_val=obj_val):
+                self.setUp()
+                times = self.activities([client("load:job", seconds(T, 0)),
+                                         client("click:element", seconds(T, 10), location=obj_val),
+                                         frames(seconds(T, 10), 150), draw(seconds(T, 165), **BOX)])
+                self.assertEqual(times, {"viewing": 160, "creation": 5})
+                self.assertAddsUp()
+
     def test_viewing_alone_does_not_begin_the_new_activity_logging(self):
         self.activities([client("load:job", seconds(T, 0)), client("zoom:image", seconds(T, 9), count=1)])
         self.assertTrue(self.figures["legacy"])
+
+
+class WindowEdgeTest(ActivitiesCase):
+    """An hour holds the same time whether a refresh window began before it or with it."""
+
+    stack_options = {"refresh_window_hours": 2}
+
+    def test_time_passed_on_by_markers_across_an_hour_does_not_depend_on_the_window(self):
+        start = at("2026-11-13 10:20:00")
+        looking = [client("user:activity", start + datetime.timedelta(minutes=n)) for n in range(1, 46)]
+        self.stack.add_events([client("load:job", start), *looking,
+                               client("zoom:image", at("2026-11-13 11:05:30"), count=1)])
+
+        def viewing(now: str) -> int:
+            self.stack.refresh(at(now))
+            return clickhouse_client(self.stack.totals_db).query(
+                "SELECT sum(time_ms) FROM operations_hourly WHERE operation = 'viewing' AND version ="
+                " (SELECT max(version) FROM hour_versions WHERE hour = '2026-11-13 11:00:00')").result_rows[0][0]
+
+        self.assertEqual(viewing("2026-11-13 11:20:00"), 45 * 60_000 + 30_000)  # window 10:00 .. 12:00
+        self.assertEqual(viewing("2026-11-13 12:20:00"), 45 * 60_000 + 30_000)  # window 11:00 .. 13:00
 
 
 class RowsTest(ActivitiesCase):

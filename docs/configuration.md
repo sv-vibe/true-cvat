@@ -11,7 +11,7 @@ All of these exist only where [analytics](../GLOSSARY.md#analytics) is enabled (
 | `TEAM_ANALYTICS_DB` | `team_analytics` | text | ClickHouse database that holds the stored totals. It lives on the same ClickHouse server as CVAT's events (`CLICKHOUSE_HOST`, `CLICKHOUSE_PORT`). The worker creates it if it is missing. The value is not checked: a variable that is set but empty gives an empty name, not the default. |
 | `TEAM_ANALYTICS_REFRESH_INTERVAL_S` | `600` | integer, at least 1 | How often the recent hours are recomputed, in seconds. The page shows it next to the freshness stamp. |
 | `TEAM_ANALYTICS_REFRESH_WINDOW_HOURS` | `48` | integer, at least 1 | How many recent hours each refresh recomputes. |
-| `TEAM_ANALYTICS_LOOKBACK_S` | `300` | integer, at least 0 | How far before the refresh window a refresh reads events, in seconds. |
+| `TEAM_ANALYTICS_LOOKBACK_S` | `300` | integer, at least 0 | How far before the refresh window a refresh reads events, in seconds. The split of working time reads one hour more. |
 | `TEAM_ANALYTICS_REFRESH_BUDGET_S` | `45` | integer, at least 0 | Seconds after which one run of the refresh job starts no new step. The job is scheduled every minute. |
 | `TEAM_ANALYTICS_REFRESH_STATEMENT_S` | `300.0` | decimal, at least 1 | Time limit ClickHouse enforces on one statement of a refresh or of a day of history, in seconds. |
 | `TEAM_ANALYTICS_READ_WAIT_S` | `5.0` | decimal, at least 0 | How long an API request waits for an answer that is not in the cache before it replies 429. `0` replies at once. |

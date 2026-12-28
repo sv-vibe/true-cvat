@@ -10,7 +10,9 @@
 -- Every other event is a marker (a button click, user:activity, save:job, copy:object, load:job, a debug
 -- record): no action of its own, so the time before it goes on to the next action in the same job. A marker
 -- that begins a visit to a job (the person's previous event is outside it) or follows an idle pause starts
--- the count afresh: the time before it is no activity's. An event outside a job does the same.
+-- the count afresh: the time before it is no activity's. An event outside a job does the same. Time goes on
+-- for an hour at most, and events are read from that much before `read_from`, so that an hour is stored alike
+-- wherever the refresh window begins.
 --
 -- Gaps follow the server's rule for working time (cvat/apps/events/utils.py): a gap counts when it is
 -- shorter than the idle pause (100 s), and a change:frame, which stands for a whole run of frames, also
@@ -48,7 +50,7 @@
 -- before its first drag or resize to the end of its last: every gap in between is its time.
 -- Input method: hotkey_objects / mouse_objects count the objects of operations whose payload
 -- `input_method` is 'hotkey' / 'mouse'; operations without it (legacy) are in neither.
--- Events are read from `read_from` (look-back before the window) to 300 s after the window (look-ahead),
+-- Events are read from an hour before `read_from` (look-back before the window) to 300 s after the window (look-ahead),
 -- so gaps at the window's start are exact and an alignment going on at the window's end is left to the
 -- window holding its end. Only activities ending inside [window_from, window_to) are stored, in the hour,
 -- organization, project and task of the event that ends them. Rows without a user are dropped.
@@ -92,14 +94,16 @@ FROM
         SELECT
             *,
             -- a marker passes its time on to the next action, when that is in the same job
-            if(settled, settled_credit, if(next_job = job, next_credit, 0)) AS credited
+            if(settled, settled_credit,
+               if(next_job = job AND next_ts - ts <= 3600000, next_credit, 0)) AS credited
         FROM
         (
             SELECT
                 *,
                 -- walking newest first: the nearest event at or after this one that is no passing marker
                 anyLastIf(settled_credit, settled) OVER newest_first AS next_credit,
-                anyLastIf(job, settled) OVER newest_first AS next_job
+                anyLastIf(job, settled) OVER newest_first AS next_job,
+                anyLastIf(ts, settled) OVER newest_first AS next_ts
             FROM
             (
                 SELECT
@@ -233,15 +237,16 @@ FROM
                                                         AND JSONExtractString(body, 'name') = 'Created objects'))) AS ends_alignment,
                                                 if(scope IN ('draw:object', 'paste:object', 'drag:object', 'resize:object'),
                                                    ts - toInt64(duration), ts) AS start,
-                                                -- a fixed order for events with the same timestamp: an operation after the rest
+                                                -- a fixed order for events with the same timestamp: an operation after the rest,
+                                        -- a run of frames after the moments (it lasts until the next event)
                                                 cityHash64(scope, body, ifNull(obj_id, 0), duration, ifNull(count, 0)) AS tiebreak
                                             FROM $events_db.events
-                                            WHERE timestamp >= {read_from:DateTime64(3, 'Etc/UTC')}
+                                            WHERE timestamp >= {read_from:DateTime64(3, 'Etc/UTC')} - toIntervalHour(1)
                                                 AND timestamp < {window_to:DateTime64(3, 'Etc/UTC')} + toIntervalMillisecond(300000)
                                                 AND source = 'client'
                                                 AND user_id IS NOT NULL
                                         )
-                                        WINDOW oldest_first AS (PARTITION BY user_id ORDER BY ts ASC, op != '' ASC, tiebreak ASC)
+                                        WINDOW oldest_first AS (PARTITION BY user_id ORDER BY ts ASC, op != '' ASC, run ASC, tiebreak ASC)
                                     )
                                 )
                             )
