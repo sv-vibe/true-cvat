@@ -87,7 +87,7 @@ LEASE_S = 110  # how long the probe holds the refresh lock; a worker's step take
 PROBE = "ta-stack:unprocessed-probe"
 PROBE_DAYS_BEFORE = 3
 ADMIN_ONLY_HISTORY = {"ready_from", "ready_from_day", "first_day", "days_ready", "days_total"}
-SHARED_HISTORY = {"complete", "percent", "periods", "earliest_month", "complete_weeks", "trends_ready"}
+SHARED_HISTORY = {"complete", "percent", "periods", "earliest_month", "complete_weeks", "recalculation", "trends_ready"}
 LEGACY_FLAGS = {"legacy", "partly_legacy", "cutover", "shapes"}
 # what an answer for a period not fully processed keeps
 # (docs/maintainers/team-analytics.md, "Known limit of unprocessed periods")

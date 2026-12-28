@@ -487,7 +487,7 @@ const termOf = (label) => {
     return null;
 };
 
-const CONTROLS = ['.cvat-team-analytics-periods', '.cvat-team-analytics-shapes', '.cvat-team-analytics-step',
+const CONTROLS = ['.cvat-team-analytics-period-trigger', '.cvat-team-analytics-shapes', '.cvat-team-analytics-step',
     '.cvat-team-analytics-filter-project', '.cvat-team-analytics-filter-annotator'];
 // The freshness stamp is looked for anywhere on the page (a stamp left in the filter row is reported, not taken for
 // "not shown"); its place is judged against the header and the Settings button.
@@ -914,12 +914,13 @@ async function popupFit(page, keys, org) {
 }
 
 // 4. every term's tooltip: shown on hover and on keyboard focus, inside the window, with the glossary's text.
-// Where the 13 terms of the overview sit, in document order: the section (class) around each, and its term
+// Where the 14 terms of the overview sit, in document order: the section (class) around each, and its term
 const PLACES = [
     ['cvat-team-analytics-sessions', 'Session'],
     ['cvat-team-analytics-average-creation', 'Time per operation'],
     ['cvat-team-analytics-time-chart', 'Working time'],
     ['cvat-team-analytics-split', 'Working time'],
+    ['cvat-team-analytics-split', 'Other'],
     ['cvat-team-analytics-operations', 'Time per operation'],
     ['cvat-team-analytics-creation-methods', 'Time per operation'],
     ['cvat-team-analytics-model-row', 'Model'],
