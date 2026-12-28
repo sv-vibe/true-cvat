@@ -22,7 +22,7 @@ import { getCVATStore } from 'cvat-store';
 import changeObjectOrientation from 'utils/change-object-orientation';
 import { sanitizeSelectedObjectIDs } from 'utils/multi-selection';
 import {
-    frameRequested, frameShown, operationFields, recordObjectUpdate,
+    frameRequested, frameShown, operationFields, recordLayersEdit, recordObjectUpdate,
 } from 'utils/team-analytics-logging';
 
 import {
@@ -1634,6 +1634,8 @@ async function updateObjectsLayers(
         if (!updatedStates.length) {
             return;
         }
+
+        recordLayersEdit(jobInstance, updatedStates.length); // Team Analytics
 
         if (workspace === Workspace.REVIEW) {
             updatedStates = lockStatesForReviewWorkspace(updatedStates);

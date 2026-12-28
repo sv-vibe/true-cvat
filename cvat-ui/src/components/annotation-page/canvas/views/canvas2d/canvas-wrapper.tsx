@@ -1053,7 +1053,9 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             jobInstance,
         } = this.props;
         const { state, points, rotation } = event.detail;
-        recordPointsEdit(jobInstance, state, points, activeControl === ActiveControl.EDIT); // Team Analytics
+        // Team Analytics: drags and resizes end here too, with the cursor or the selection control active
+        const redrawn = ![ActiveControl.CURSOR, ActiveControl.SELECT].includes(activeControl);
+        recordPointsEdit(jobInstance, state, points, redrawn);
         state.points = points;
         const rotationChanged = state.rotation !== rotation;
         if (rotationChanged) {

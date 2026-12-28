@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-    ALLOWED_SCOPES, annotationActions, canvasWrapper, coreLogger, objectState, openJob,
+    ALLOWED_SCOPES, annotationActions, canvasWrapper, coreLogger, objectState, openJob, withStubs,
 } = require('./helper.cjs');
 
 const RECORD = 'team_analytics:object_edit';
@@ -95,20 +95,46 @@ test('nothing is recorded in a 3D job, and a failing logger does not stop the ch
     assert.ok(dispatched.length > 0);
 });
 
+test('flags a skeleton keeps on its elements are recorded as one edited object', async () => {
+    const { save, records } = editor();
+    const elements = [changed({ occluded: true }, { clientID: 8 }), changed({ occluded: true }, { clientID: 9 })];
+    await save([changed({}, { shapeType: 'skeleton', elements })]);
+    assert.deepEqual((await records()).map((event) => event.count), [1]);
+});
+
+test('moving objects between layers in the layers panel is recorded', async () => {
+    const core = coreLogger();
+    const job = openJob(core);
+    const moved = [changed({}), changed({}, { clientID: 2 })];
+    job.annotations = { updateLayer: async (frame, placement, states) => states };
+    job.actions = { get: async () => ({ undo: [], redo: [] }) };
+    const { actions, dispatch } = annotationActions(core, job);
+    await dispatch(actions.updateLayerAsync(4, { exact: 2 }, moved));
+    await dispatch(actions.updateLayerAsync(4, { exact: 2 }, []));
+    const sent = (await core.sent()).filter((event) => event.obj_name === RECORD);
+    assert.deepEqual(sent.map((event) => event.count), [2]);
+});
+
+const CONTROLS = { CURSOR: 'cursor', SELECT: 'select', EDIT: 'edit', DRAW_RECTANGLE: 'draw_rectangle' };
+
 function points(activeControl, before, after) {
     const core = coreLogger();
     const saved = [];
     const { component } = canvasWrapper(core, openJob(core), {
         activeControl, onUpdateAnnotations: (states) => saved.push(...states), onUpdateAnnotationsBatch() {},
-    });
+    }, { reducers: withStubs({ ActiveControl: CONTROLS }, 'reducers') });
     const state = objectState({ shapeType: 'polygon', points: before, rotation: 0 });
     component.onCanvasEditDone({ detail: { state, points: after, rotation: 0 } });
     assert.deepEqual(saved.map((object) => object.points), [after], 'the points are saved');
     return core.sent().then((events) => events.filter((event) => event.obj_name === RECORD).length);
 }
 
-test('a deleted point is recorded; moving the points is not, as a drag or resize has its own event', async () => {
-    assert.equal(await points('cursor', [0, 0, 1, 1, 2, 2, 3, 3], [0, 0, 1, 1, 2, 2]), 1);
-    assert.equal(await points('cursor', [0, 0, 1, 1, 2, 2], [5, 5, 6, 6, 7, 7]), 0);
-    assert.equal(await points('cursor', null, [5, 5]), 0, 'an object without points breaks nothing');
+test('redrawn and deleted points are recorded; a drag or resize is not, as it has its own event', async () => {
+    const square = [0, 0, 1, 1, 2, 2];
+    assert.equal(await points(CONTROLS.EDIT, square, [5, 5, 6, 6, 7, 7]), 1, 'a part of the shape redrawn');
+    assert.equal(await points(CONTROLS.DRAW_RECTANGLE, square, [5, 5, 6, 6, 7, 7]), 1, 'the shape drawn again');
+    assert.equal(await points(CONTROLS.CURSOR, [...square, 3, 3], square), 1, 'a point deleted');
+    assert.equal(await points(CONTROLS.CURSOR, square, [5, 5, 6, 6, 7, 7]), 0, 'a drag');
+    assert.equal(await points(CONTROLS.SELECT, square, [5, 5, 6, 6, 7, 7]), 0, 'a drag while selecting');
+    assert.equal(await points(CONTROLS.CURSOR, null, [5, 5]), 0, 'an object without points breaks nothing');
 });

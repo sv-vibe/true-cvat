@@ -20,7 +20,7 @@
 //   drawingStarted / drawingEnded / currentInputMethod -> the input method of actions (input-method.ts)
 //   recordClassChange(job, objects, label, inputMethod) -> class change record (class-change.ts)
 //   recordModelCreation(job, objects) -> model creation record of a detector run (model-creation.ts)
-//   recordObjectUpdate(job, objects) / recordPointsEdit(...) -> object edit record (object-edit.ts)
+//   recordObjectUpdate / recordLayersEdit / recordPointsEdit -> object edit record (object-edit.ts)
 
 import { PAYLOAD } from './contract';
 import { guarded } from './guard';
@@ -73,4 +73,4 @@ export { recordClassChange } from './class-change';
 // Model creation record (model-creation.ts): call once the detector's objects are known to be created.
 export { recordModelCreation } from './model-creation';
 // Object edit record (object-edit.ts): call just before the objects are saved, or when the canvas ends an edit.
-export { recordObjectUpdate, recordPointsEdit } from './object-edit';
+export { recordLayersEdit, recordObjectUpdate, recordPointsEdit } from './object-edit';

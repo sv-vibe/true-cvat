@@ -7,6 +7,7 @@
 //
 //   recordObjectUpdate(job, objects)  called just BEFORE the objects are saved (saving clears their update
 //                                     flags): records a change of attributes or of the flags in EDIT_FLAGS.
+//   recordLayersEdit(job, count)      `count` objects were moved between layers by the layers panel.
 //   recordPointsEdit(job, object, points, redrawn)  the canvas ended a change of a shape's points, called BEFORE
 //                                     the object takes them: records redrawn, added and deleted points.
 //
@@ -23,6 +24,7 @@ export const REPEAT_MS = 1000;
 
 export interface UpdatedObject extends LoggedObject {
     lock?: boolean;
+    elements?: readonly UpdatedObject[] | null;
     updateFlags?: Partial<Record<typeof EDIT_FLAGS[number] | 'label' | 'lock', boolean>>;
 }
 
@@ -35,9 +37,11 @@ export function recordObjectUpdate(
 ): void {
     guarded(undefined, () => {
         const edited = objects.filter((object) => {
-            const flags = object?.updateFlags;
             // a locked object keeps its values unless the same change unlocks it (cvat-core)
-            return !!flags && !flags.label && !(object?.lock && !flags.lock) && EDIT_FLAGS.some((flag) => flags[flag]);
+            if (!object || object.updateFlags?.label || (object.lock && !object.updateFlags?.lock)) return false;
+            // cvat-core sets some flags of a skeleton on its elements
+            return [object, ...(object.elements ?? [])]
+                .some((part) => EDIT_FLAGS.some((flag) => part.updateFlags?.[flag]));
         });
         if (!edited.length) return;
         const ids = edited.map((object) => object?.clientID).join();
@@ -47,6 +51,10 @@ export function recordObjectUpdate(
         lastRecorded = now;
         logRecord(job, RECORD.objectEdit, {}, edited.length);
     });
+}
+
+export function recordLayersEdit(job: LoggingJob | null | undefined, count: number): void {
+    guarded(undefined, () => { logRecord(job, RECORD.objectEdit, {}, count); });
 }
 
 // Every change of points ends in the same canvas event, a drag and a resize too, which have events of their own:
