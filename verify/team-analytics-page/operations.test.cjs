@@ -101,7 +101,8 @@ test('each part of the bar is as wide as its time and names itself on hover', ()
     const parts = [...html.matchAll(/<div class="cvat-team-analytics-split-part"[^>]*>/g)].map((m) => m[0]);
     assert.equal(parts.length, 5);
     assert.match(parts[0], /title="Создание: 4,0\u00a0ч \(40%\)"/);
-    assert.match(parts[0], /flex:4 1 0/);
+    // sized in milliseconds: sizes adding up to less than 1 would leave a part of the bar empty
+    assert.match(parts[0], /flex:14400000 1 0/);
     assert.match(parts[4], /title="Прочее: 5,2\u00a0ч \(52%\)"/);
     // a large part carries its share inside; small ones rely on the legend
     assert.match(html, /cvat-team-analytics-split-part"[^>]*>40%<\/div>/);

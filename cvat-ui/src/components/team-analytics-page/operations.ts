@@ -51,7 +51,8 @@ export function splitParts({ legacy, shapes }: SplitScope): ActivityName[] {
     ];
 }
 
-// The parts of the bar of row `name`: each part's time out of the row's operations.
+// The parts of the bar of row `name`: each part's time out of the row's operations. A part with no time is left
+// out: drawn, it would still take the gap between parts.
 export function operationParts(operations: RowOperations, name: string, scope: SplitScope): BarPart[] {
     return splitParts(scope).map((key) => {
         const look = OPERATION_LOOKS[key];
@@ -59,7 +60,7 @@ export function operationParts(operations: RowOperations, name: string, scope: S
         return {
             key, color: look.color, grow: time, title: `${name} · ${look.name}: ${formatHours(time)}`,
         };
-    });
+    }).filter((part) => part.grow > 0);
 }
 
 export function operationRow(figures: OperationsFigures, operation: OperationName): OperationRow | null {

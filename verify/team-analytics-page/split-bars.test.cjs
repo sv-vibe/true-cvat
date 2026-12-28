@@ -79,6 +79,7 @@ const OTHER_EDITS = 'rgb(232, 123, 164)';
 const VIEWING = 'rgb(0, 131, 0)';
 const OTHER = 'rgb(201, 200, 194)';
 
+// a part with no time is not drawn: it would still take the gap between parts
 test('each annotator bar is drawn as its operations and Other, with a legend and the working time', () => {
     const section = card(render(View, { organization: 'team-org', state: { kind: 'ready', overview: overview() } }),
         'annotator');
@@ -90,12 +91,10 @@ test('each annotator bar is drawn as its operations and Other, with a legend and
         [ALIGNMENT, 30 * MINUTE, 'alice · Подгонка: 0,5\u00a0ч'],
         [CLASS_CHANGE, 10 * MINUTE, 'alice · Смена класса: 0,2\u00a0ч'],
         [DELETION, 5 * MINUTE, 'alice · Удаление: 0,1\u00a0ч'],
-        [OTHER_EDITS, 0, 'alice · Другие правки: 0,0\u00a0ч'],
-        [VIEWING, 0, 'alice · Просмотр кадров: 0,0\u00a0ч'],
         [OTHER, 15 * MINUTE, 'alice · Прочее: 0,3\u00a0ч'],
     ]);
     assert.deepEqual(bob.map(([colour, size]) => [colour, size]),
-        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER_EDITS, 0], [VIEWING, 0], [OTHER, 0]]);
+        [[CREATION, HOUR]]);
     // the row still reads as its working time, and the longest bar is the full width
     const rows = [...section.querySelectorAll('.cvat-team-analytics-annotator-row')].map((row) => plain(row.outerHTML));
     assert.deepEqual(rows, ['alice 2,0 ч', 'bob 1,0 ч']);
@@ -109,16 +108,16 @@ test('each project bar is split the same way', () => {
 
     assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
     assert.deepEqual(bars(section, 'project')[0].map(([colour, size]) => [colour, size]),
-        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER_EDITS, 0], [VIEWING, 0], [OTHER, HOUR]]);
+        [[CREATION, HOUR], [OTHER, HOUR]]);
     assert.match(plain(section.outerHTML), /Проект #1 2,0 ч/);
 });
 
 test('in a legacy period class change is neither a part nor in the legend, as in the full view', () => {
     const html = render(View, { organization: 'team-org', state: { kind: 'ready', overview: overview(true) } });
-    for (const kind of ['annotator', 'project']) {
+    for (const [kind, parts] of [['annotator', [CREATION, ALIGNMENT, DELETION, OTHER]], ['project', [CREATION, OTHER]]]) {
         const section = card(html, kind);
         assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
-        assert.deepEqual(bars(section, kind)[0].map(([colour]) => colour), [CREATION, ALIGNMENT, DELETION, OTHER_EDITS, VIEWING, OTHER]);
+        assert.deepEqual(bars(section, kind)[0].map(([colour]) => colour), parts);
     }
 });
 
@@ -160,7 +159,7 @@ test('beside rows with parts, a row without them is still drawn in no colour of 
         'annotator');
     assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
     const [alice, bob] = bars(section, 'annotator');
-    assert.deepEqual(alice.map(([colour]) => colour), LEGEND_COLOURS);
+    assert.deepEqual(alice.map(([colour]) => colour), [CREATION, ALIGNMENT, CLASS_CHANGE, DELETION, OTHER]);
     assertUnsplit(bob, 'bob: 1,0\u00a0ч, без разбивки по операциям');
 });
 

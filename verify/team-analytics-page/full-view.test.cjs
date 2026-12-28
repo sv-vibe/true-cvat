@@ -361,8 +361,8 @@ test('by annotator: every row with its rank, whole name, bar, value and share; s
         assert.deepEqual(rows[0], ['1', 'alice', '9,0\u00a0ч', '24%']);
         assert.deepEqual(rows[11], ['12', LONG_NAME, '2,0\u00a0ч', '5%'], 'the whole name, never shortened');
         const firstRow = view.container.querySelector('.cvat-team-analytics-full-list-row');
-        assert.equal(firstRow.querySelectorAll('.cvat-team-analytics-full-bar-part').length, 8,
-            'the bar is split by activity');
+        assert.equal(firstRow.querySelectorAll('.cvat-team-analytics-full-bar-part').length, 3,
+            'the bar is split by activity, without those that have no time');
         assert.match(text(fullView(view.container).querySelector('.cvat-team-analytics-full-summary').textContent),
             /12 аннотаторов · 37,0 ч всего/);
 
