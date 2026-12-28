@@ -12,7 +12,7 @@ import {
     MISSING, exactHours, formatCount, formatHours, formatSeconds, formatShare,
 } from '../format';
 import {
-    InputSplit, OPERATION_LOOKS, inputSplit, isRecorded,
+    InputSplit, OPERATIONS, OPERATION_LOOKS, inputSplit, isRecorded,
 } from '../operations';
 import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
@@ -88,7 +88,7 @@ function InputSplitRow({
 // The four operations: objects, average time per object, total time and share of working time, each with how
 // its objects were started (hotkey or mouse) on a row of its own below, so that the table fits a narrow card.
 function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
-    const rows = figures.rows.filter((row) => row.operation !== 'other');
+    const rows = figures.rows.filter((row) => (OPERATIONS as string[]).includes(row.operation));
     const wording = shapeWording(figures);
     const idPrefix = useId();
     return (
@@ -152,7 +152,7 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                 Создание охватывает нарисованные, вставленные и распространённые объекты. Полоса под каждой
                 операцией показывает, как были начаты её объекты: горячей клавишей или мышью; подгонка
                 выполняется на холсте, поэтому для неё горячей клавиши нет. Среднее время считается от
-                предыдущего действия до конца операции; паузы дольше 100 секунд не учитываются.
+                предыдущего действия до конца операции; операции с паузой 100 секунд и дольше в него не входят.
             </Text>
         </section>
     );

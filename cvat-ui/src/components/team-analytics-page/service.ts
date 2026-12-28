@@ -45,17 +45,23 @@ export interface AnnotatorSessions extends SessionFigures {
     user_name: string;
 }
 
-export type OperationName = 'creation' | 'alignment' | 'class_change' | 'deletion' | 'other';
+export type OperationName = 'creation' | 'alignment' | 'class_change' | 'deletion';
+
+// What working time is split into: the operations, then the activities that have time only. `other_shapes` is
+// the operations the shape switch leaves out; `other` is the working time no activity took.
+export type ActivityName = OperationName | 'other_shapes' | 'other_edits' | 'viewing' | 'other';
 
 export interface OperationRow {
-    operation: OperationName;
-    // objects the operation touched (alignment: alignments); 0 for Other
+    operation: ActivityName;
+    // objects the operation touched (alignment: alignments); 0 for an activity with time only
     objects: number;
     timed_objects: number;
     time_ms: number;
-    // time per object with a measured time; null when none was measured
+    // the part of time_ms spent on the timed objects, the time of the average. Absent in an older service's answer.
+    timed_ms?: number;
+    // timed_ms / timed_objects; null when none was measured
     average_ms: number | null;
-    // of operations + Other; null when there is no time at all
+    // of all activities; null when there is no time at all
     share: number | null;
     // objects of operations started by hotkey / by mouse (neither when the method was not recorded)
     hotkey_objects?: number;
@@ -90,9 +96,9 @@ export interface OperationsFigures {
     shapes?: 'bounding_boxes' | 'all';
     // the figures below are null in a period not wholly processed (the flags above stay)
     working_time_ms: number | null;
-    // operations + Other, the denominator of every share
+    // all activities, the denominator of every share
     active_time_ms: number | null;
-    // creation, alignment, class change, deletion and other, in that order
+    // the activities in the order of ActivityName
     rows: OperationRow[] | null;
 }
 
@@ -199,6 +205,8 @@ export interface HistoryStatus {
     earliest_month: string | null; // YYYY-MM: the earliest wholly processed month (null: none, or all when complete)
     complete_weeks: number;
     trends_ready: boolean;
+    // whole instance. Processed days being computed again with new counting rules; null when none waits
+    recalculation?: { percent: number; days_ready: number; days_total: number } | null;
 }
 
 // GET status; each key is one status section of the service.
@@ -454,11 +462,10 @@ export interface ListFigures {
     average_ms: number | null;
 }
 
-// A row's working time split by operation: each operation's figures and Other (working time less them, never
-// below zero)
-export type RowOperations = Record<'creation' | 'alignment' | 'class_change' | 'deletion', ListFigures> & {
-    other: { time_ms: number };
-};
+// A row's working time split by activity: each operation's figures, and the time of the other activities (Other:
+// working time less all of them, never below zero). An answer of an older service has only Other of these.
+export type RowOperations = Record<OperationName, ListFigures> & { other: { time_ms: number } } &
+Partial<Record<'other_shapes' | 'other_edits' | 'viewing', { time_ms: number }>>;
 
 // One annotator or project of a full view
 export interface ListRow {

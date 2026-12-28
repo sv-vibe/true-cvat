@@ -2,7 +2,7 @@
 -- order, zeros included. The rows are the Creation operation's rows of read/overview_operations.sql split
 -- by method, under the same shape switch rule ({legacy_period}, so a legacy period shows all
 -- shapes here exactly when the operations do), so the three add up to the Creation figures and the total
--- average is the Creation average. Average = time / timed objects (null when none is timed). A stored
+-- average is the Creation average. Average = timed time / timed objects (null when none is timed). A stored
 -- 'redone' row (written before redone creations were attributed to a method) counts as drawn, the fallback
 -- for a redo.
 -- Model (`model_objects`) is the fourth method, with a count and no time, never part of Creation: objects a
@@ -12,7 +12,7 @@
 -- when there are none.
 WITH
     in_scope AS (
-        SELECT operation, method, shape, objects, timed_objects, time_ms
+        SELECT operation, method, shape, objects, timed_objects, time_ms, timed_ms
         FROM $totals_db.operations_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
             AND (hour, version) IN (
@@ -27,7 +27,7 @@ WITH
     ),
     {bounding_boxes:UInt8} = 0 OR {legacy_period:UInt8} = 1 AS all_shapes,
     scoped AS (
-        SELECT if(method = 'redone', 'drawn', method) AS method, objects, timed_objects, time_ms
+        SELECT if(method = 'redone', 'drawn', method) AS method, objects, timed_objects, time_ms, timed_ms
         FROM in_scope
         WHERE operation = 'creation'
             AND ({bounding_boxes:UInt8} = 0 OR shape = 'bounding_box' OR {legacy_period:UInt8} = 1)
@@ -35,6 +35,7 @@ WITH
     (SELECT sum(objects) FROM scoped) AS all_objects,
     (SELECT sum(timed_objects) FROM scoped) AS all_timed,
     (SELECT sum(time_ms) FROM scoped) AS all_time,
+    (SELECT sum(timed_ms) FROM scoped) AS all_timed_ms,
     (
         SELECT sum(objects)
         FROM $totals_db.boxes_hourly
@@ -62,12 +63,14 @@ SELECT
     totals.objects AS objects,
     totals.timed_objects AS timed_objects,
     totals.time_ms AS time_ms,
-    if(timed_objects > 0, time_ms / timed_objects, NULL) AS average_ms,
+    totals.timed_ms AS timed_ms,
+    if(timed_objects > 0, timed_ms / timed_objects, NULL) AS average_ms,
     if(every_object > 0, objects / every_object, NULL) AS share,
     all_objects,
     all_timed,
     all_time,
-    if(all_timed > 0, all_time / all_timed, NULL) AS all_average_ms,
+    all_timed_ms,
+    if(all_timed > 0, all_timed_ms / all_timed, NULL) AS all_average_ms,
     model_objects,
     if(every_object > 0, model_objects / every_object, NULL) AS model_share,
     all_shapes
@@ -75,7 +78,8 @@ FROM (
     SELECT arrayJoin(['drawn', 'pasted', 'propagated']) AS name
 ) AS names
 LEFT JOIN (
-    SELECT method, sum(objects) AS objects, sum(timed_objects) AS timed_objects, sum(time_ms) AS time_ms
+    SELECT method, sum(objects) AS objects, sum(timed_objects) AS timed_objects, sum(time_ms) AS time_ms,
+        sum(timed_ms) AS timed_ms
     FROM scoped
     GROUP BY method
 ) AS totals ON totals.method = names.name

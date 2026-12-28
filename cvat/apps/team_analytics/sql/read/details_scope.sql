@@ -52,7 +52,7 @@ WITH
             AND source = 'saved' AND action = 'create' AND resource = 'shapes' AND shape_type = 'rectangle'
             AND ({has_annotator:UInt8} = 0 OR user_id NOT IN {technical_accounts:Array(UInt64)})
     ),
-    (SELECT count() FROM ops_in) AS operation_rows,
+    (SELECT count() FROM ops_in WHERE objects > 0) AS operation_rows,
     (SELECT sum(working_ms) FROM wt) AS working_all
 SELECT
     operation_rows > 0 OR working_all > 0 AS job_work,

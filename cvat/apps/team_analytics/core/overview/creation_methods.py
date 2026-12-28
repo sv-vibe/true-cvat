@@ -36,6 +36,7 @@ def build(request: Request) -> dict:
                 "objects": int(row["objects"]),
                 "timed_objects": int(row["timed_objects"]),
                 "time_ms": int(row["time_ms"]),
+                "timed_ms": int(row["timed_ms"]),
                 "average_ms": _number(row["average_ms"]),
                 "share": _number(row["share"]),
             }
@@ -45,6 +46,7 @@ def build(request: Request) -> dict:
             "objects": int(first["all_objects"]),
             "timed_objects": int(first["all_timed"]),
             "time_ms": int(first["all_time"]),
+            "timed_ms": int(first["all_timed_ms"]),
             "average_ms": _number(first["all_average_ms"]),
         },
         "model": {"objects": int(first["model_objects"]), "share": _number(first["model_share"])},

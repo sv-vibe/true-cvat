@@ -1,5 +1,5 @@
 -- The next day of history to compute: the newest day, from the first day with events up to `today` (UTC),
--- that has no figures yet or waits for a recount. No row when there is none.
+-- that has no figures yet, waits for a recount or was computed with older counting rules than {rules}. No row when there is none.
 -- Today is such a day only with a refresh window shorter than a day: while hours of it lie before the
 -- latest ten-minute refresh (`trailing_from`) and the history step has not computed them since they left the
 -- window. `today_computed_to` is where the step got to (1970 when it has never run); it goes on from there,
@@ -23,7 +23,8 @@ ARRAY JOIN if(event_rows > 0,
 WHERE if(day = {today:Date},
          toDateTime(day, 'Etc/UTC') < trailing AND today_done < trailing,
          day NOT IN (
-             SELECT day FROM $totals_db.history_days GROUP BY day HAVING argMax(pending, version) = 0
+             SELECT day FROM $totals_db.history_days GROUP BY day
+             HAVING argMax(pending, version) = 0 AND argMax(rules, version) >= {rules:UInt32}
          ))
 ORDER BY day DESC
 LIMIT 1

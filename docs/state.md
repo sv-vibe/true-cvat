@@ -52,7 +52,7 @@ The bundled ClickHouse is the Bitnami subchart (StatefulSet `<release>-clickhous
 
 - **Created by:** the Team Analytics worker. Every run of the periodic refresh (scheduled every minute) runs `CREATE DATABASE IF NOT EXISTS` and `CREATE TABLE IF NOT EXISTS` for each file of the schema, so a removed database comes back on the next run.
 - **Name:** the backend setting `TEAM_ANALYTICS_DB`, default `team_analytics` ([configuration](configuration.md)).
-- **Holds:** stored totals per hour (working time, sessions, operations, keyboard and mouse use, saved and detector-made objects), the hour versions of each refresh, the refresh runs, the [processed history](../GLOSSARY.md#processed-history) by day, and the [cutover](../GLOSSARY.md#cutover) hour. `refresh_runs`, `history_checks` and `history_today` rows expire after 30 days (ClickHouse TTL).
+- **Holds:** stored totals per hour (working time, sessions, operations, the time of the other activities, keyboard and mouse use, saved and detector-made objects), the hour versions of each refresh, the refresh runs, the [processed history](../GLOSSARY.md#processed-history) by day, and the [cutover](../GLOSSARY.md#cutover) hour. `refresh_runs`, `history_checks` and `history_today` rows expire after 30 days (ClickHouse TTL).
 - **Losing it:** the worker recreates the empty schema, the refresh fills the recent hours again, and the history step recomputes past days from the events database. Until a day is recomputed, the page shows it as not processed. The recomputation needs the events to still exist.
 - **Back up:** optional. It is derived data; backing it up only shortens the recomputation.
 

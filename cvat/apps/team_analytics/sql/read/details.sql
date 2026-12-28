@@ -43,7 +43,7 @@ WITH
     ops_in AS (
         SELECT
             toUInt64(if({by:String} = 'annotators', user_id, project_id)) AS key,
-            hour, user_name, operation, method, shape, objects, timed_objects, time_ms
+            hour, user_name, operation, method, shape, objects, timed_objects, timed_ms
         FROM $totals_db.operations_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
             AND (hour, version) IN (
@@ -68,7 +68,7 @@ WITH
             sumIf(objects, operation = 'creation' AND method = 'pasted') AS pasted,
             sumIf(objects, operation = 'creation' AND method = 'propagated') AS propagated,
             sumIf(timed_objects, operation = 'creation') AS timed_creations,
-            sumIf(time_ms, operation = 'creation') AS creation_ms,
+            sumIf(timed_ms, operation = 'creation') AS timed_creation_ms,
             sumIf(objects, operation = 'alignment') AS alignments,
             sumIf(objects, operation = 'class_change') AS class_changes,
             sumIf(objects, operation = 'deletion') AS deletions
@@ -170,7 +170,7 @@ WITH
             toUInt64(ops.alignments) AS alignments,
             toUInt64(ops.class_changes) AS class_changes,
             toUInt64(ops.deletions) AS deletions,
-            if(ops.timed_creations > 0, ops.creation_ms / ops.timed_creations, NULL) AS average_create_ms,
+            if(ops.timed_creations > 0, ops.timed_creation_ms / ops.timed_creations, NULL) AS average_create_ms,
             if(input.hotkey_actions + input.mouse_actions > 0,
                input.hotkey_actions / (input.hotkey_actions + input.mouse_actions), NULL) AS hotkey_share
         FROM worked

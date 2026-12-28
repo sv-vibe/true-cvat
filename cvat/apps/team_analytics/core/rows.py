@@ -5,7 +5,8 @@ The full view (endpoints/list.py) answers with these rows; the overview's workin
 operation parts on the overview are that row in the full view, and the overview asks one question per section, not
 one per row.
 
-Per row: working time and share, the four operations and Other (`operations`), creation split by method, and Model.
+Per row: working time and share, the four operations and the activities with
+time only (`operations`), creation split by method, and Model.
 The row dimension's own filter is dropped (every annotator stays listed while one is selected); the shape switch is
 decided once for the whole list (`shapes`, `legacy` as in the overview's operations).
 """
@@ -16,6 +17,8 @@ from .request import Request
 
 KINDS = ("annotators", "projects")
 OPERATIONS = ("creation", "alignment", "class_change", "deletion")
+# the activities that have time only; Other is the working time that is left
+TIME_ONLY = ("other_shapes", "other_edits", "viewing", "other")
 METHODS = ("drawn", "pasted", "propagated")
 
 
@@ -28,6 +31,7 @@ def _figures(row: dict, name: str) -> dict:
         "objects": int(row[f"{name}_objects"]),
         "timed_objects": int(row[f"{name}_timed"]),
         "time_ms": int(row[f"{name}_ms"]),
+        "timed_ms": int(row[f"{name}_timed_ms"]),
         "average_ms": _number(row[f"{name}_average_ms"]),
     }
 
@@ -68,7 +72,7 @@ def read(request: Request, by: str) -> dict:
                 "share": _number(row["share"]),
                 "operations": {
                     **{name: _figures(row, name) for name in OPERATIONS},
-                    "other": {"time_ms": int(row["other_ms"])},
+                    **{name: {"time_ms": int(row[f"{name}_ms"])} for name in TIME_ONLY},
                 },
                 "methods": {name: _figures(row, name) for name in METHODS},
                 "model": int(row["model_objects"]),
@@ -85,13 +89,16 @@ def operations_of(rows: list[dict]) -> dict:
         objects = sum(row["operations"][name]["objects"] for row in rows)
         timed = sum(row["operations"][name]["timed_objects"] for row in rows)
         time_ms = sum(row["operations"][name]["time_ms"] for row in rows)
+        timed_ms = sum(row["operations"][name]["timed_ms"] for row in rows)
         parts[name] = {
             "objects": objects,
             "timed_objects": timed,
             "time_ms": time_ms,
-            "average_ms": time_ms / timed if timed > 0 else None,
+            "timed_ms": timed_ms,
+            "average_ms": timed_ms / timed if timed > 0 else None,
         }
-    parts["other"] = {"time_ms": sum(row["operations"]["other"]["time_ms"] for row in rows)}
+    for name in TIME_ONLY:
+        parts[name] = {"time_ms": sum(row["operations"][name]["time_ms"] for row in rows)}
     return parts
 
 

@@ -14,11 +14,20 @@ WITH
     (SELECT count() FROM $events_db.events) AS event_rows,
     (SELECT toDate(min(timestamp)) FROM $events_db.events) AS first_day,
     (SELECT if(count() = 0, NULL, argMax(window_from, data_as_of)) FROM $totals_db.refresh_runs) AS trailing,
-    (SELECT max(computed_to) FROM $totals_db.history_today) AS today_done
+    (SELECT max(computed_to) FROM $totals_db.history_today) AS today_done,
+    -- processed days from the first day with events on, and those of them that still show figures of older
+    -- counting rules; earlier days (their events were deleted) are never computed again and wait for nothing
+    (
+        SELECT (count(), countIf(day_rules < {rules:UInt32}))
+        FROM (SELECT day, argMax(rules, version) AS day_rules FROM $totals_db.history_days GROUP BY day)
+        WHERE event_rows > 0 AND day >= first_day
+    ) AS renewable
 SELECT
     if(event_rows > 0, first_day, NULL) AS first_event_day,
     trailing AS trailing_from,
     maxOrNullIf(day, day < {today:Date}) AS missing,
+    renewable.1 AS stored_days,
+    renewable.2 AS outdated_days,
     if(countIf(day = {today:Date}) > 0, greatest(toDateTime({today:Date}, 'Etc/UTC'), today_done), NULL)
         AS waiting_from
 FROM system.one

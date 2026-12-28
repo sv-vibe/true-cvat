@@ -144,6 +144,8 @@ What matters for operating the server:
 
 After the first start, the worker processes the past one UTC day at a time, newest first. While it does, the page shows «Обработка истории» ("Processing history") with a progress bar. A period is shown only when every day of it is processed; otherwise the page shows «Этот период ещё не обработан» ("This period is not processed yet").
 
+When an upgrade changes the counting rules, the worker computes every processed day again, once, newest first, in the same step as history. Reads and the refresh of recent hours still come first. Each day keeps its earlier figures until its turn, and the page shows «История пересчитывается по новым правилам» ("History is being recalculated with new rules") with the progress. `history.recalculation` in the `status` answer holds the same numbers and is `null` once no day waits. Days before the first event that still exists in the [events database](../GLOSSARY.md#events-database) keep their earlier figures.
+
 When the last successful refresh is more than 30 minutes old, the page shows a warning that begins «Последнее обновление показателей:» ("Last update of the figures:") and ends «Недавняя работа может быть не учтена.» ("Recent work may be missing."). Before the first refresh it reads «Показатели ещё не обновлялись. Недавняя работа может быть не учтена.» ("The figures have not been updated yet. Recent work may be missing."), and the stamp next to the filters reads «Ещё не обновлялось» ("Not updated yet"). The warning means the refresh job does not run or fails: check the worker, the utils worker (the scheduler) and ClickHouse.
 
 ## Cutover

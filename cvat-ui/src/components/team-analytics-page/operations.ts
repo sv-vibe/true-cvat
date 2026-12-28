@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 import {
-    OperationName, OperationRow, OperationsFigures, RowOperations,
+    ActivityName, OperationName, OperationRow, OperationsFigures, RowOperations,
 } from './service';
 import { formatHours } from './format';
 
-// Each operation has one name and one colour everywhere on the page.
+// Each activity has one name and one colour everywhere on the page.
 export interface OperationLook {
     name: string;
     color: string;
@@ -15,11 +15,14 @@ export interface OperationLook {
     ink: string;
 }
 
-export const OPERATION_LOOKS: Record<OperationName, OperationLook> = {
+export const OPERATION_LOOKS: Record<ActivityName, OperationLook> = {
     creation: { name: 'Создание', color: '#2a78d6', ink: '#ffffff' },
     alignment: { name: 'Подгонка', color: '#eb6834', ink: '#ffffff' },
     class_change: { name: 'Смена класса', color: '#1baf7a', ink: '#ffffff' },
     deletion: { name: 'Удаление', color: '#eda100', ink: '#0b0b0b' },
+    other_shapes: { name: 'Другие фигуры', color: '#4a3aa7', ink: '#ffffff' },
+    other_edits: { name: 'Другие правки', color: '#e87ba4', ink: '#0b0b0b' },
+    viewing: { name: 'Просмотр кадров', color: '#008300', ink: '#ffffff' },
     other: { name: 'Прочее', color: '#c9c8c2', ink: '#0b0b0b' },
 };
 
@@ -32,18 +35,27 @@ export interface BarPart {
     title: string;
 }
 
-// The parts a row's bar is split into, in order: each operation and Other, class change left out in a legacy
-// period (it was not recorded). The overview's bars and the full view's share them, and so their legends.
-export function splitParts(legacy: boolean): OperationName[] {
-    const operations: OperationName[] = ['creation', 'alignment', 'class_change', 'deletion'];
-    return [...operations.filter((key) => !(legacy && key === 'class_change')), 'other'];
+export const OPERATIONS: OperationName[] = ['creation', 'alignment', 'class_change', 'deletion'];
+
+// What decides the parts of a split: the figures' legacy flag and the shapes they cover.
+export type SplitScope = Pick<OperationsFigures, 'legacy' | 'shapes'>;
+
+// The parts working time is split into, in order, wherever the page splits it: the operations (without class
+// change in a legacy period: it was not recorded) and the activities with time only. Work on other shapes is a
+// part only while the figures cover bounding boxes: under all shapes it is in the operations.
+export function splitParts({ legacy, shapes }: SplitScope): ActivityName[] {
+    const boxesOnly = shapes === 'bounding_boxes' && !legacy;
+    return [
+        ...OPERATIONS.filter((key) => !(legacy && key === 'class_change')),
+        ...(boxesOnly ? ['other_shapes'] as const : []), 'other_edits', 'viewing', 'other',
+    ];
 }
 
 // The parts of the bar of row `name`: each part's time out of the row's operations.
-export function operationParts(operations: RowOperations, name: string, legacy: boolean): BarPart[] {
-    return splitParts(legacy).map((key) => {
+export function operationParts(operations: RowOperations, name: string, scope: SplitScope): BarPart[] {
+    return splitParts(scope).map((key) => {
         const look = OPERATION_LOOKS[key];
-        const time = operations[key].time_ms;
+        const time = operations[key]?.time_ms ?? 0;
         return {
             key, color: look.color, grow: time, title: `${name} · ${look.name}: ${formatHours(time)}`,
         };
@@ -55,7 +67,7 @@ export function operationRow(figures: OperationsFigures, operation: OperationNam
 }
 
 // In a legacy period class changes were not recorded: the page shows them as not recorded, not as zero.
-export function isRecorded(figures: OperationsFigures, operation: OperationName): boolean {
+export function isRecorded(figures: OperationsFigures, operation: ActivityName): boolean {
     return !(figures.legacy && operation === 'class_change');
 }
 

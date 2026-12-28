@@ -74,23 +74,28 @@ const CREATION = 'rgb(42, 120, 214)';
 const ALIGNMENT = 'rgb(235, 104, 52)';
 const CLASS_CHANGE = 'rgb(27, 175, 122)';
 const DELETION = 'rgb(237, 161, 0)';
+const OTHER_SHAPES = 'rgb(74, 58, 167)';
+const OTHER_EDITS = 'rgb(232, 123, 164)';
+const VIEWING = 'rgb(0, 131, 0)';
 const OTHER = 'rgb(201, 200, 194)';
 
 test('each annotator bar is drawn as its operations and Other, with a legend and the working time', () => {
     const section = card(render(View, { organization: 'team-org', state: { kind: 'ready', overview: overview() } }),
         'annotator');
 
-    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Прочее']);
+    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
     const [alice, bob] = bars(section, 'annotator');
     assert.deepEqual(alice, [
         [CREATION, 60 * MINUTE, 'alice · Создание: 1,0\u00a0ч'],
         [ALIGNMENT, 30 * MINUTE, 'alice · Подгонка: 0,5\u00a0ч'],
         [CLASS_CHANGE, 10 * MINUTE, 'alice · Смена класса: 0,2\u00a0ч'],
         [DELETION, 5 * MINUTE, 'alice · Удаление: 0,1\u00a0ч'],
+        [OTHER_EDITS, 0, 'alice · Другие правки: 0,0\u00a0ч'],
+        [VIEWING, 0, 'alice · Просмотр кадров: 0,0\u00a0ч'],
         [OTHER, 15 * MINUTE, 'alice · Прочее: 0,3\u00a0ч'],
     ]);
     assert.deepEqual(bob.map(([colour, size]) => [colour, size]),
-        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER, 0]]);
+        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER_EDITS, 0], [VIEWING, 0], [OTHER, 0]]);
     // the row still reads as its working time, and the longest bar is the full width
     const rows = [...section.querySelectorAll('.cvat-team-analytics-annotator-row')].map((row) => plain(row.outerHTML));
     assert.deepEqual(rows, ['alice 2,0 ч', 'bob 1,0 ч']);
@@ -102,9 +107,9 @@ test('each project bar is split the same way', () => {
     const section = card(render(View, { organization: 'team-org', state: { kind: 'ready', overview: overview() } }),
         'project');
 
-    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Прочее']);
+    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
     assert.deepEqual(bars(section, 'project')[0].map(([colour, size]) => [colour, size]),
-        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER, HOUR]]);
+        [[CREATION, HOUR], [ALIGNMENT, 0], [CLASS_CHANGE, 0], [DELETION, 0], [OTHER_EDITS, 0], [VIEWING, 0], [OTHER, HOUR]]);
     assert.match(plain(section.outerHTML), /Проект #1 2,0 ч/);
 });
 
@@ -112,14 +117,14 @@ test('in a legacy period class change is neither a part nor in the legend, as in
     const html = render(View, { organization: 'team-org', state: { kind: 'ready', overview: overview(true) } });
     for (const kind of ['annotator', 'project']) {
         const section = card(html, kind);
-        assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Удаление', 'Прочее']);
-        assert.deepEqual(bars(section, kind)[0].map(([colour]) => colour), [CREATION, ALIGNMENT, DELETION, OTHER]);
+        assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
+        assert.deepEqual(bars(section, kind)[0].map(([colour]) => colour), [CREATION, ALIGNMENT, DELETION, OTHER_EDITS, VIEWING, OTHER]);
     }
 });
 
 // A row whose answer carries no operation parts (a page in front of an older service during an upgrade) is
 // drawn whole in a colour the legend gives to no operation, so it never reads as one operation's time.
-const LEGEND_COLOURS = [CREATION, ALIGNMENT, CLASS_CHANGE, DELETION, OTHER];
+const LEGEND_COLOURS = [CREATION, ALIGNMENT, CLASS_CHANGE, DELETION, OTHER_EDITS, VIEWING, OTHER];
 
 function withoutParts(answer, keep = () => false) {
     const strip = (section) => ({
@@ -153,7 +158,7 @@ test('beside rows with parts, a row without them is still drawn in no colour of 
     const answer = withoutParts(overview(), (row) => row.user_name === 'alice');
     const section = card(render(View, { organization: 'team-org', state: { kind: 'ready', overview: answer } }),
         'annotator');
-    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Прочее']);
+    assert.deepEqual(legend(section), ['Создание', 'Подгонка', 'Смена класса', 'Удаление', 'Другие правки', 'Просмотр кадров', 'Прочее']);
     const [alice, bob] = bars(section, 'annotator');
     assert.deepEqual(alice.map(([colour]) => colour), LEGEND_COLOURS);
     assertUnsplit(bob, 'bob: 1,0\u00a0ч, без разбивки по операциям');
@@ -180,4 +185,36 @@ test('a card without rows has no legend, only its empty state', () => {
         assert.equal(section.querySelector('.cvat-team-analytics-empty').textContent,
             'В этом периоде нет работы в заданиях');
     }
+});
+
+test('work on other shapes is a part under bounding boxes only, and every activity has its own time', () => {
+    const answer = overview();
+    const [row] = answer.by_annotator.rows;
+    row.operations = {
+        ...row.operations,
+        other_shapes: { time_ms: 20 * MINUTE },
+        other_edits: { time_ms: 6 * MINUTE },
+        viewing: { time_ms: 12 * MINUTE },
+    };
+    const annotators = (shapes, legacy = false) => card(render(View, {
+        organization: 'team-org',
+        state: {
+            kind: 'ready',
+            overview: {
+                ...answer,
+                by_annotator: { ...answer.by_annotator, legacy },
+                operations: { legacy, shapes, working_time_ms: HOUR, active_time_ms: HOUR, rows: [] },
+            },
+        },
+    }), 'annotator');
+
+    const boxes = annotators('bounding_boxes');
+    assert.deepEqual(legend(boxes).slice(4), ['Другие фигуры', 'Другие правки', 'Просмотр кадров', 'Прочее']);
+    assert.deepEqual(bars(boxes, 'annotator')[0].slice(4, 7), [
+        [OTHER_SHAPES, 20 * MINUTE, 'alice · Другие фигуры: 0,3\u00a0ч'],
+        [OTHER_EDITS, 6 * MINUTE, 'alice · Другие правки: 0,1\u00a0ч'],
+        [VIEWING, 12 * MINUTE, 'alice · Просмотр кадров: 0,2\u00a0ч'],
+    ]);
+    assert.ok(!legend(annotators('all')).includes('Другие фигуры'));
+    assert.ok(!legend(annotators('bounding_boxes', true)).includes('Другие фигуры'));
 });

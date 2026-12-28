@@ -280,3 +280,23 @@ test('the operations cards show the figures read with the chosen project and ann
         await view.unmount();
     }
 });
+
+test('the split names the activities besides the operations, and the operations table keeps its four rows', () => {
+    const only = (operation, hours) => (
+        { operation, objects: 0, timed_objects: 0, time_ms: hours * HOUR, average_ms: null, share: hours / 10 }
+    );
+    const figures = (shapes) => ({
+        ...OPERATIONS,
+        shapes,
+        rows: [...OPERATIONS.rows.slice(0, 4), only('other_shapes', 1), only('other_edits', 0.5), only('viewing', 3),
+            only('other', 0.7)],
+    });
+    const boxes = render(View, ready(figures('bounding_boxes')));
+    assert.deepEqual(legend(boxes).slice(4), [
+        'Другие фигуры 1,0 ч 10%', 'Другие правки 0,5 ч 5%', 'Просмотр кадров 3,0 ч 30%', 'Прочее 0,7 ч 7%',
+    ]);
+    assert.deepEqual(tableRows(boxes).slice(1).map(([name]) => name),
+        ['Создание', 'Подгонка', 'Смена класса', 'Удаление']);
+    // under all shapes that work is in the operations themselves
+    assert.doesNotMatch(legend(render(View, ready(figures('all')))).join(), /Другие фигуры/);
+});

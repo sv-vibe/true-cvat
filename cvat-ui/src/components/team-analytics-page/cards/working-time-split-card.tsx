@@ -4,9 +4,9 @@
 
 import React from 'react';
 
-import { OperationsFigures } from '../service';
+import { OperationRow, OperationsFigures } from '../service';
 import { formatHours, formatShare } from '../format';
-import { OPERATION_LOOKS, hasNoJobWork, isRecorded } from '../operations';
+import { OPERATION_LOOKS, hasNoJobWork, splitParts } from '../operations';
 import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
@@ -29,7 +29,7 @@ const TITLE = (
     </>
 );
 
-// Where working time goes: one stacked bar of the operations and Other, with its legend (name,
+// Where working time goes: one stacked bar of the activities, with its legend (name,
 // time, share) inside the card so every share reads without hovering. A part with no time is not drawn in
 // the bar; the legend still lists it.
 function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
@@ -43,7 +43,10 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
         );
     }
 
-    const parts = figures.rows.filter((row) => isRecorded(figures, row.operation)).map((row) => {
+    // an activity the answer does not have (an older service during an upgrade) is left out
+    const rows = splitParts(figures).map((key) => figures.rows.find((row) => row.operation === key))
+        .filter((row): row is OperationRow => !!row);
+    const parts = rows.map((row) => {
         const look = OPERATION_LOOKS[row.operation];
         return {
             key: row.operation,
@@ -79,7 +82,9 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
                 {parts.map((part) => (
                     <li key={part.key} className='cvat-team-analytics-split-legend-item'>
                         <span className='cvat-team-analytics-swatch' style={{ background: part.look.color }} />
-                        <span className='cvat-team-analytics-split-legend-name'>{part.look.name}</span>
+                        <span className='cvat-team-analytics-split-legend-name'>
+                            {part.key === 'other' ? <Term name='other'>{part.look.name}</Term> : part.look.name}
+                        </span>
                         <span className='cvat-team-analytics-value'>{part.time}</span>
                         <span className='cvat-team-analytics-value cvat-team-analytics-split-legend-share'>
                             {part.share}

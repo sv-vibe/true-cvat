@@ -91,6 +91,18 @@ test('while history is processed one progress bar shows the earliest ready date 
     assert.match(shown, /Сначала обрабатываются последние дни\./);
 });
 
+test('while past days are computed again the figures stay, under a notice with the progress', () => {
+    const complete = { complete: true, ready_from: null, ready_from_day: null };
+    const status = (recalculation) => ({ history: history({ ...complete, recalculation }) });
+    const html = view({ status: status({ percent: 25, days_ready: 50, days_total: 201 }) });
+    const shown = text(html);
+    assert.match(shown, /История пересчитывается по новым правилам 50 из 201 дня 25%/);
+    assert.match(shown, /Остальные дни пока показаны по прежним правилам/);
+    assert.match(html, /aria-valuenow="25"/);
+    assert.match(html, /cvat-team-analytics-cards/);
+    assert.doesNotMatch(text(view({ status: status(null) })), /пересчитывается/);
+});
+
 // a status without the day counts (an older server): the bar still reads
 function percentOnlyHistory(overrides = {}) {
     const block = history({ percent: 37, ...overrides });

@@ -141,7 +141,8 @@ echo "HTTP $code"; cat answer.json
     "periods": {"week": true, "two_weeks": true, "month": true, "year": false},
     "earliest_month": "2026-06",
     "complete_weeks": 12,
-    "trends_ready": true
+    "trends_ready": true,
+    "recalculation": null
   },
   "refresh": {
     "last_success_at": "2026-10-20T08:50:00+00:00",
@@ -159,6 +160,7 @@ echo "HTTP $code"; cat answer.json
 | `history.periods` | Обработан ли полностью каждый период, кончающийся сегодня (для `month` — текущий месяц). |
 | `history.earliest_month` | Первый месяц, за который есть цифры; `null` — история обработана целиком или такого месяца ещё нет. |
 | `history.trends_ready` | Достаточно ли обработанных недель для динамики. |
+| `history.recalculation` | Пересчёт прошлых дней по новым правилам: `percent`, `days_ready`, `days_total`; `null`, если пересчитывать нечего. |
 | `refresh.stale` | Цифры давно не обновлялись. |
 
 ### Пример
@@ -189,8 +191,8 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
   "operations": {
     "legacy": false, "partly_legacy": false, "cutover": "2026-06-01T09:00:00+00:00",
     "shapes": "all", "working_time_ms": 36000000, "active_time_ms": 30000000,
-    "rows": [{"operation": "creation", "objects": 900, "timed_objects": 850, "time_ms": 9000000,
-              "average_ms": 10588.2, "share": 0.3, "hotkey_objects": 400, "mouse_objects": 450}]
+    "rows": [{"operation": "creation", "objects": 900, "timed_objects": 850, "time_ms": 9000000, "timed_ms": 8900000,
+              "average_ms": 10470.6, "share": 0.3, "hotkey_objects": 400, "mouse_objects": 450}]
   },
   "by_annotator": {"legacy": false, "rows": [{"user_id": 7, "user_name": "annotator-1",
                    "working_time_ms": 20000000, "operations": {"...": "..."}}],
@@ -198,8 +200,9 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
   "by_project": {"legacy": false, "rows": [{"project_id": 12, "working_time_ms": 36000000, "operations": {"...": "..."}}],
                  "rest": {"count": 0, "working_time_ms": 0, "operations": {"...": "..."}}},
   "creation_methods": {"shapes": "all", "rows": [{"method": "drawn", "objects": 700, "timed_objects": 650,
-                       "time_ms": 7000000, "average_ms": 10769.2, "share": 0.7}],
-                       "total": {"objects": 1000, "timed_objects": 850, "time_ms": 9000000, "average_ms": 10588.2},
+                       "time_ms": 7000000, "timed_ms": 7000000, "average_ms": 10769.2, "share": 0.7}],
+                       "total": {"objects": 1000, "timed_objects": 850, "time_ms": 9000000, "timed_ms": 8900000,
+                                 "average_ms": 10470.6},
                        "model": {"objects": 100, "share": 0.1}, "technical_accounts": 1},
   "input": {"hotkey_actions": 1200, "mouse_actions": 800, "canvas_clicks": 3000, "hotkey_share": 0.6,
             "hints_shown": 40,
@@ -218,6 +221,8 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 | `processed` | Обработан ли весь период. |
 | `filters` | Повтор фильтров: id проекта и аннотатор с его именем. |
 | `operations` | Рабочее время ([Working time](../../../GLOSSARY.md#working-time)) и операции ([Operation](../../../GLOSSARY.md#operation)) периода, флаги перехода. |
+| `operations.rows` | Виды работы ([Activity](../../../GLOSSARY.md#activity)) в постоянном порядке: операции `creation`, `alignment`, `class_change`, `deletion`, затем виды, у которых есть только время: `other_shapes` (операции с фигурами, которые не показаны; `0` при `shapes=all`), `other_edits`, `viewing` и `other`. |
+| `time_ms`, `timed_ms`, `average_ms` | `time_ms` — всё время вида работы. `timed_ms` — его часть у операций без паузы бездействия; `average_ms` = `timed_ms` / `timed_objects`. |
 | `by_annotator`, `by_project` | До 8 самых больших строк по рабочему времени; `rest` — число и сумма остальных. Строки без рабочего времени не входят ни туда, ни туда. |
 | `creation_methods` | Способы создания ([Creation method](../../../GLOSSARY.md#creation-method)); `technical_accounts` — сколько записей в списке «Технические учётные записи». |
 | `input` | Действия горячими клавишами ([Hotkey action](../../../GLOSSARY.md#hotkey-action)) и мышью; `top_hotkeys` — до 7 самых частых, `rest` — остальные; `hints_shown` — сколько показано подсказок о горячих клавишах ([Hints shown](../../../GLOSSARY.md#hints-shown)), в действия не входит. |
@@ -314,8 +319,10 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
   "rows": [{
     "id": 7, "user_name": "annotator-1", "working_time_ms": 20000000, "share": 0.56,
     "operations": {
-      "creation": {"objects": 500, "timed_objects": 480, "time_ms": 5000000, "average_ms": 10416.7},
+      "creation": {"objects": 500, "timed_objects": 480, "time_ms": 5000000, "timed_ms": 5000000,
+                   "average_ms": 10416.7},
       "alignment": {"...": "..."}, "class_change": {"...": "..."}, "deletion": {"...": "..."},
+      "other_shapes": {"time_ms": 0}, "other_edits": {"time_ms": 900000}, "viewing": {"time_ms": 6000000},
       "other": {"time_ms": 1000000}
     },
     "methods": {"drawn": {"...": "..."}, "pasted": {"...": "..."}, "propagated": {"...": "..."}},

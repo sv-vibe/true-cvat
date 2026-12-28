@@ -97,7 +97,7 @@ function WorkingTimeList({
             rank: index + 1,
             name,
             width: largest > 0 ? row.working_time_ms / largest : 0,
-            parts: operationParts(row.operations, name, list.legacy),
+            parts: operationParts(row.operations, name, list),
             value: formatHours(row.working_time_ms),
             share: formatShare(row.share),
             title: `${name}: ${exactHours(row.working_time_ms)}`,
@@ -119,7 +119,7 @@ function WorkingTimeList({
             }
             legend={(
                 <Legend hint='Выберите строку, чтобы отфильтровать всю страницу.'>
-                    {splitParts(list.legacy).map((key) => (
+                    {splitParts(list).map((key) => (
                         <Swatch key={key} color={OPERATION_LOOKS[key].color} name={OPERATION_LOOKS[key].name} />
                     ))}
                 </Legend>

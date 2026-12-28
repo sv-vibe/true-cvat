@@ -64,7 +64,10 @@ const WORDING = {
     'Working time': 'Время, которое сервер считает отработанным, — тот же показатель, что показывает Grafana. ' +
         'Это единственный итог: любая разбивка времени в сумме даёт его.',
     'Time per operation': 'Время от предыдущего действия человека до конца операции, поэтому поиск, решение и ' +
-        'наведение входят в него. Пауза дольше 100 секунд перед действием не относится ни к одной операции.',
+        'наведение входят в него. Щелчок по кнопке действием не считается. Операция с паузой 100 секунд и дольше ' +
+        'не входит в среднее.',
+    Other: 'Рабочее время, про которое неизвестно, на что оно ушло: например, время после последнего действия ' +
+        'перед выходом из задания или одновременная работа в нескольких вкладках.',
     Model: 'Создано без рисования человеком: сохранено технической учётной записью или получено встроенным ' +
         'детектором. У боксов модели есть количество, но нет времени.',
 };
@@ -144,6 +147,7 @@ test('the terms sit on the words of the overview, once per card or table header'
             ['average-creation', 'Ср. время на бокс'],
             ['time-chart', 'Рабочее время'],
             ['split', 'рабочее время'],
+            ['split', 'Прочее'],
             ['operations', 'Ср. время'],
             ['creation-methods', 'Ср. время'],
             ['creation-methods', 'Модель'],
@@ -167,6 +171,7 @@ test('each term is focusable and described by a tooltip with the glossary wordin
             'Ср. время на бокс': 'Time per operation',
             'Ср. время создания': 'Time per operation',
             Модель: 'Model',
+            Прочее: 'Other',
         };
         for (const term of terms(container)) {
             assert.equal(term.tagName, 'BUTTON', `${term.textContent} is focusable`);
@@ -184,7 +189,7 @@ test('each term is focusable and described by a tooltip with the glossary wordin
 test('a term shows one tooltip only: neither it nor anything around it in its card has a native title', async () => {
     await opened('?period=week', (container) => {
         const all = terms(container);
-        assert.equal(all.length, 13);
+        assert.equal(all.length, 14);
         for (const term of all) {
             const card = term.closest('section, .cvat-team-analytics-details');
             const titled = [];

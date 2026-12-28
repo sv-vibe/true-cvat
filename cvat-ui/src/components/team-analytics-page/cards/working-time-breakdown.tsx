@@ -11,7 +11,7 @@ import {
 } from '../format';
 import { plural } from '../plural';
 import {
-    BarPart, OPERATION_LOOKS, operationParts, splitParts,
+    BarPart, OPERATION_LOOKS, SplitScope, operationParts, splitParts,
 } from '../operations';
 import { FullViewButton, ShowAllButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
@@ -31,8 +31,8 @@ interface Props {
     subtitle: string;
     rows: BreakdownRow[];
     rest?: Rest;
-    // the rows' legacy flag: class change is no part of the split, as in the full view
-    legacy?: boolean;
+    // what decides the parts of the split, as in the full view
+    scope: SplitScope;
     // the row set as the page's filter, if any
     selected?: number | null;
     // clicking a row sets it as the filter, clicking the selected row again removes it
@@ -60,8 +60,8 @@ function restLabel(kind: string, count: number): string {
 }
 
 // A row's bar: its operation parts as the full view draws them (operations.ts).
-function barParts(row: BreakdownRow, legacy: boolean): BarPart[] {
-    if (row.operations) return operationParts(row.operations, row.name, legacy);
+function barParts(row: BreakdownRow, scope: SplitScope): BarPart[] {
+    if (row.operations) return operationParts(row.operations, row.name, scope);
     return [{
         key: 'working',
         color: UNSPLIT_COLOR,
@@ -74,7 +74,7 @@ function barParts(row: BreakdownRow, legacy: boolean): BarPart[] {
 // rows not shown as one line, pinned to the card's bottom. Each bar is split by operation in the full view's
 // colours; the legend sits under the header. The people section's description says a row sets the filter.
 export default function WorkingTimeBreakdown({
-    kind, title, subtitle, rows, rest, legacy = false, selected = null, onPick, onFullView,
+    kind, title, subtitle, rows, rest, scope, selected = null, onPick, onFullView,
 }: Props): JSX.Element {
     const largest = rows.reduce((max, row) => Math.max(max, row.working_time_ms), 0);
     return (
@@ -88,7 +88,7 @@ export default function WorkingTimeBreakdown({
             {/* the legend names the parts of the bars: none without a row */}
             {rows.length > 0 ? (
                 <div className='cvat-team-analytics-breakdown-legend'>
-                    {splitParts(legacy).map((key) => (
+                    {splitParts(scope).map((key) => (
                         <span key={key} className='cvat-team-analytics-breakdown-legend-item'>
                             <span
                                 className='cvat-team-analytics-breakdown-legend-swatch'
@@ -118,7 +118,7 @@ export default function WorkingTimeBreakdown({
                             className='cvat-team-analytics-bar-fill'
                             style={{ width: `${largest > 0 ? (row.working_time_ms / largest) * 100 : 0}%` }}
                         >
-                            {barParts(row, legacy).map((part) => (
+                            {barParts(row, scope).map((part) => (
                                 <span
                                     key={part.key}
                                     className='cvat-team-analytics-bar-part'

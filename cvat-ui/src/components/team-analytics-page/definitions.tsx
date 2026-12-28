@@ -7,7 +7,7 @@ import './definitions.scss';
 import React, { useEffect, useId, useState } from 'react';
 import Tooltip from 'antd/lib/tooltip';
 
-export type TermName = 'session' | 'working_time' | 'time_per_operation' | 'model';
+export type TermName = 'session' | 'working_time' | 'time_per_operation' | 'model' | 'other';
 
 // The term as the page writes it when the words that carry the definition are not given.
 export const TERM_LABELS: Record<TermName, string> = {
@@ -15,6 +15,7 @@ export const TERM_LABELS: Record<TermName, string> = {
     working_time: 'Рабочее время',
     time_per_operation: 'Время на операцию',
     model: 'Модель',
+    other: 'Прочее',
 };
 
 // Worded from GLOSSARY.md, in Russian. Session inlines the session gap (five minutes); Time per
@@ -26,9 +27,12 @@ export const DEFINITIONS: Record<TermName, string> = {
     working_time: 'Время, которое сервер считает отработанным, — тот же показатель, что показывает Grafana. ' +
         'Это единственный итог: любая разбивка времени в сумме даёт его.',
     time_per_operation: 'Время от предыдущего действия человека до конца операции, поэтому поиск, решение и ' +
-        'наведение входят в него. Пауза дольше 100 секунд перед действием не относится ни к одной операции.',
+        'наведение входят в него. Щелчок по кнопке действием не считается. Операция с паузой 100 секунд и дольше ' +
+        'не входит в среднее.',
     model: 'Создано без рисования человеком: сохранено технической учётной записью или получено встроенным ' +
         'детектором. У боксов модели есть количество, но нет времени.',
+    other: 'Рабочее время, про которое неизвестно, на что оно ушло: например, время после последнего действия ' +
+        'перед выходом из задания или одновременная работа в нескольких вкладках.',
 };
 
 interface Props {

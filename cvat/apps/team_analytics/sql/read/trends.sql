@@ -46,12 +46,12 @@ WITH
             sum(objects) AS op_objects,
             sumIf(objects, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')) AS made_all,
             sumIf(timed_objects, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')) AS timed_all,
-            sumIf(time_ms, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')) AS time_all,
+            sumIf(timed_ms, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')) AS time_all,
             sumIf(objects, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')
                 AND shape = 'bounding_box') AS made_boxes,
             sumIf(timed_objects, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')
                 AND shape = 'bounding_box') AS timed_boxes,
-            sumIf(time_ms, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')
+            sumIf(timed_ms, operation = 'creation' AND method IN ('drawn', 'pasted', 'propagated', 'redone')
                 AND shape = 'bounding_box') AS time_boxes
         FROM $totals_db.operations_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
