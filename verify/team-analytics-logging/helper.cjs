@@ -249,6 +249,7 @@ function annotationActions(core, job, {
                 },
                 workspace: 'Standard',
                 drawing: { copiedStates: copied },
+                simplify: { objectState: null },
                 canvas: { instance: new FakeCanvas() },
             },
             settings: { workspace: { showAllInterpolationTracks: false }, shapes: { showGroundTruth: false } },

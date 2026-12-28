@@ -12,14 +12,15 @@
 //                                    (and the group mark on the grabbed object's drag of a group move)
 //   groupMoved(job, move)         -> sends the group move event (group-move.ts)
 //   logRecord(job, name, payload, count?) -> sends one `debug:info` record named `name` (RECORD) through
-//                                    the job's logger, fire-and-forget (class change, model creation and
-//                                    input summary records build on it; record.ts)
+//                                    the job's logger, fire-and-forget (the class change, model creation,
+//                                    object edit and input summary records build on it; record.ts)
 //   listenForInput / trackInputJob / untrackInputJob / hotkeyUsed / inputEvent / frameRequested /
 //                                    frameShown -> hotkey and mouse counting and the input summary record
 //                                    (input-summary.ts)
 //   drawingStarted / drawingEnded / currentInputMethod -> the input method of actions (input-method.ts)
 //   recordClassChange(job, objects, label, inputMethod) -> class change record (class-change.ts)
 //   recordModelCreation(job, objects) -> model creation record of a detector run (model-creation.ts)
+//   recordObjectUpdate / recordLayersEdit / recordPointsEdit -> object edit record (object-edit.ts)
 
 import { PAYLOAD } from './contract';
 import { guarded } from './guard';
@@ -71,3 +72,5 @@ export function alignmentFields(job: LoggingJob | null | undefined, object: Logg
 export { recordClassChange } from './class-change';
 // Model creation record (model-creation.ts): call once the detector's objects are known to be created.
 export { recordModelCreation } from './model-creation';
+// Object edit record (object-edit.ts): call just before the objects are saved, or when the canvas ends an edit.
+export { recordLayersEdit, recordObjectUpdate, recordPointsEdit } from './object-edit';

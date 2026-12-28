@@ -44,6 +44,8 @@ export const GROUP = {
 export const RECORD = {
     classChange: 'team_analytics:class_change',
     modelCreation: 'team_analytics:model_creation',
+    // an edit CVAT logs nothing for (object-edit.ts); only the count of objects, no payload
+    objectEdit: 'team_analytics:object_edit',
     // payload: `hotkeys` (action name -> count), `mouse` (zone -> count) and `hints` (action name -> shortcut
     // hints shown for it; absent in records written before the hints)
     inputSummary: 'team_analytics:input_summary',

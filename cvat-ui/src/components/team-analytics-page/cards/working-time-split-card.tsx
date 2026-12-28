@@ -17,7 +17,6 @@ interface Props {
     onFullView?: () => void;
 }
 
-const HOUR_MS = 3600000;
 // a part this large or larger carries its share inside the bar
 const SHARE_INSIDE_FROM = 0.09;
 
@@ -53,7 +52,7 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
             look,
             time: formatHours(row.time_ms),
             share: formatShare(row.share),
-            grow: row.time_ms / HOUR_MS,
+            grow: row.time_ms, // not hours: sizes adding up to less than 1 leave a part of the bar empty
             drawn: row.time_ms > 0,
             inside: row.share !== null && row.share >= SHARE_INSIDE_FROM ? formatShare(row.share) : '',
         };
