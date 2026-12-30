@@ -18,6 +18,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
+import { t, useLanguage } from '../language';
 
 function capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -41,7 +42,7 @@ const MOUSE_COLOR = '#c9c8c2';
 function InputSplitRow({
     name, split, header, objects,
 }: { name: string; split: InputSplit; header: string; objects: number }): JSX.Element {
-    const prefix = <span className='cvat-team-analytics-visually-hidden'>{`${name}, начато: `}</span>;
+    const prefix = <span className='cvat-team-analytics-visually-hidden'>{t('{0}, начато: ', name)}</span>;
     if (split.kind === 'split') {
         const hotkey = Math.round(split.hotkey * 100);
         const mouse = 100 - hotkey;
@@ -51,7 +52,7 @@ function InputSplitRow({
                     colSpan={5}
                     headers={header}
                     className='cvat-team-analytics-input-split'
-                    title={`${name}: ${hotkey}% горячей клавишей, ${mouse}% мышью`}
+                    title={t('{0}: {1}% горячей клавишей, {2}% мышью', name, hotkey, mouse)}
                 >
                     {prefix}
                     <span className='cvat-team-analytics-input-split-bar' aria-hidden>
@@ -59,13 +60,13 @@ function InputSplitRow({
                         <span style={{ flexGrow: Math.max(split.mouse, 0.01), background: MOUSE_COLOR }} />
                     </span>
                     <span className='cvat-team-analytics-input-split-text'>
-                        {`${hotkey}% горячей клавишей / ${mouse}% мышью`}
+                        {t('{0}% горячей клавишей / {1}% мышью', hotkey, mouse)}
                     </span>
                 </td>
             </tr>
         );
     }
-    const label = { 'mouse-only': 'Только мышью', 'not-recorded': 'Не записано', none: MISSING }[split.kind];
+    const label = { 'mouse-only': t('Только мышью'), 'not-recorded': t('Не записано'), none: MISSING }[split.kind];
     return (
         <tr className='cvat-team-analytics-input-split-row'>
             <td
@@ -88,6 +89,7 @@ function InputSplitRow({
 // The four operations: objects, average time per object, total time and share of working time, each with how
 // its objects were started (hotkey or mouse) on a row of its own below, so that the table fits a narrow card.
 function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const rows = figures.rows.filter((row) => (OPERATIONS as string[]).includes(row.operation));
     const wording = shapeWording(figures);
     const idPrefix = useId();
@@ -102,15 +104,16 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                 <table className='cvat-team-analytics-operations-table'>
                     <thead>
                         <tr>
-                            <th scope='col'>Операция</th>
+                            <th scope='col'>{t('Операция')}</th>
                             <th scope='col'>{wording.column}</th>
-                            <th scope='col'><Term name='time_per_operation'>Ср. время</Term></th>
-                            <th scope='col'>Общее время</th>
-                            <th scope='col'>Доля</th>
+                            <th scope='col'><Term name='time_per_operation'>{t('Ср. время')}</Term></th>
+                            <th scope='col'>{t('Общее время')}</th>
+                            <th scope='col'>{t('Доля')}</th>
                         </tr>
                     </thead>
                     {rows.map((row) => {
                         const look = OPERATION_LOOKS[row.operation];
+                        const operationName = t(look.name);
                         const recorded = isRecorded(figures, row.operation);
                         const header = `${idPrefix}-${row.operation}`;
                         // one group per operation: its figures and, below them, how its objects were started
@@ -119,7 +122,7 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                                 <tr className='cvat-team-analytics-operation-row'>
                                     <th scope='row' id={header}>
                                         <span className='cvat-team-analytics-swatch' style={{ background: look.color }} />
-                                        <span className='cvat-team-analytics-operation-name'>{look.name}</span>
+                                        <span className='cvat-team-analytics-operation-name'>{operationName}</span>
                                     </th>
                                     {recorded ? (
                                         <>
@@ -130,7 +133,7 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                                         </>
                                     ) : (
                                         <>
-                                            <td className='cvat-team-analytics-not-recorded'>Не записано</td>
+                                            <td className='cvat-team-analytics-not-recorded'>{t('Не записано')}</td>
                                             <td>{MISSING}</td>
                                             <td>{MISSING}</td>
                                             <td>{MISSING}</td>
@@ -138,7 +141,7 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                                     )}
                                 </tr>
                                 <InputSplitRow
-                                    name={look.name}
+                                    name={operationName}
                                     split={inputSplit(figures, row)}
                                     header={header}
                                     objects={row.objects}
@@ -149,10 +152,7 @@ function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
                 </table>
             </div>
             <Text type='secondary' className='cvat-team-analytics-footnote'>
-                Создание охватывает нарисованные, вставленные и распространённые объекты. Полоса под каждой
-                операцией показывает, как были начаты её объекты: горячей клавишей или мышью; подгонка
-                выполняется на холсте, поэтому для неё горячей клавиши нет. Среднее время считается от
-                предыдущего действия до конца операции; операции с паузой 100 секунд и дольше в него не входят.
+                {t('Создание охватывает нарисованные, вставленные и распространённые объекты. Полоса под каждой операцией показывает, как были начаты её объекты: горячей клавишей или мышью; подгонка выполняется на холсте, поэтому для неё горячей клавиши нет. Среднее время считается от предыдущего действия до конца операции; операции с паузой 100 секунд и дольше в него не входят.')}
             </Text>
         </section>
     );

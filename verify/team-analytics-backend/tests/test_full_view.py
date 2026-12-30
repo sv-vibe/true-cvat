@@ -94,9 +94,61 @@ class EveryProjectTest(FullViewCase):
         self.assertEqual(len(self.listed("projects", project="2")["rows"]), 12)
 
 
+class EveryTaskTest(FullViewCase):
+    def setUp(self) -> None:
+        super().setUp()
+        # task 1 is shared; alice alone works in task 4, bob in task 2 and in nine small ones
+        self.stack.add_events([
+            working_time(at("2026-11-12 09:00:00"), 3 * HOUR, user=ALICE, org=ORG, project=1, task=1, job=1),
+            working_time(at("2026-11-12 10:00:00"), HOUR, user=BOB, org=ORG, project=1, task=1, job=5),
+            working_time(at("2026-11-12 13:00:00"), HOUR, user=ALICE, org=ORG, project=1, task=4, job=4),
+            working_time(at("2026-11-12 10:00:00"), 2 * HOUR, user=BOB, org=ORG, project=2, task=2, job=2),
+            *[working_time(at("2026-11-12 10:00:00"), MINUTE, user=BOB, org=ORG, project=2, task=10 + n,
+                           job=10 + n) for n in range(9)],
+        ])
+
+    @staticmethod
+    def times(body: dict) -> list[tuple[int, int]]:
+        return [(row["id"], row["working_time_ms"]) for row in body["rows"]]
+
+    def test_every_task_of_the_period_adds_up_its_jobs_and_annotators_largest_first(self):
+        body = self.listed("tasks")
+
+        self.assertEqual(self.times(body)[:3], [(1, 4 * HOUR), (2, 2 * HOUR), (4, HOUR)])
+        self.assertEqual(body["total"], {"count": 12, "working_time_ms": 7 * HOUR + 9 * MINUTE})
+        self.assertIsNone(body["rows"][0]["user_name"])
+
+    def test_the_annotator_filter_leaves_the_tasks_and_the_time_of_that_annotator(self):
+        self.assertEqual(self.times(self.listed("tasks", annotator=str(ALICE[0]))), [(1, 3 * HOUR), (4, HOUR)])
+        self.assertEqual(self.times(self.listed("tasks", annotator=str(BOB[0])))[:2], [(2, 2 * HOUR), (1, HOUR)])
+        self.assertEqual(self.times(self.listed("tasks", annotator=str(BOB[0]), project="1")), [(1, HOUR)])
+
+    def test_the_overview_holds_the_first_tasks_and_the_rest_within_both_filters(self):
+        listed = self.listed("tasks")
+        section = self.overview()["by_task"]
+
+        self.assertEqual([(row["task_id"], row["working_time_ms"]) for row in section["rows"]],
+                         self.times(listed)[:8])
+        self.assertEqual((section["rest"]["count"], section["rest"]["working_time_ms"]), (4, 4 * MINUTE))
+        self.assertEqual(section["rows"][0]["operations"], listed["rows"][0]["operations"])
+        alone = self.overview(annotator=str(ALICE[0]))["by_task"]
+        self.assertEqual([row["task_id"] for row in alone["rows"]], [1, 4])
+        self.assertEqual(alone["rest"]["count"], 0)
+
+    def test_work_of_another_period_or_of_a_technical_account_is_no_task_of_the_list(self):
+        self.stack.add_events([
+            working_time(at("2026-11-06 10:00:00"), HOUR, user=ALICE, org=ORG, project=1, task=50, job=50),
+            working_time(at("2026-11-12 10:00:00"), HOUR, user=(99, "robot"), org=ORG, project=1, task=51, job=51),
+        ])
+
+        ids = [row["id"] for row in self.listed("tasks")["rows"]]
+        self.assertNotIn(50, ids)
+        self.assertNotIn(51, ids)
+
+
 class RefusalsTest(FullViewCase):
     def test_an_unknown_list_is_a_bad_request(self):
-        status, body = self.stack.get(LIST, "lead", org="org7", by="tasks")
+        status, body = self.stack.get(LIST, "lead", org="org7", by="jobs")
         self.assertEqual((status, body["error"]), (400, "bad_request"))
 
 

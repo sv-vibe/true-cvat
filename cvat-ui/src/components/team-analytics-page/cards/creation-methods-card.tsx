@@ -17,6 +17,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
+import { t, useLanguage } from '../language';
 
 interface Props {
     methods: CreationMethods;
@@ -29,15 +30,14 @@ interface Props {
 // What Model is, next to its figure: 'Модель: боксы, сохранённые 2 техническими учётными записями или созданные
 // встроенным детектором. Повторная загрузка технической учётной записью учитывается снова.'
 function modelNote(things: string, technicalAccounts: number): string {
-    if (!technicalAccounts) return `Модель: ${things}, созданные встроенным детектором.`;
+    if (!technicalAccounts) return t('Модель: {0}, созданные встроенным детектором.', things);
     const n = `${formatCount(technicalAccounts)}${NBSP}`;
-    const tail = 'или созданные встроенным детектором. ' +
-        'Повторная загрузка технической учётной записью учитывается снова.';
+    const tail = t('или созданные встроенным детектором. Повторная загрузка технической учётной записью учитывается снова.');
     return plural(technicalAccounts, [
-        `Модель: ${things}, сохранённые ${n}технической учётной записью ${tail}`,
-        `Модель: ${things}, сохранённые ${n}техническими учётными записями ${tail}`,
-        `Модель: ${things}, сохранённые ${n}техническими учётными записями ${tail}`,
-    ]);
+        'Модель: {0}, сохранённые {1}технической учётной записью {2}',
+        'Модель: {0}, сохранённые {1}техническими учётными записями {2}',
+        'Модель: {0}, сохранённые {1}техническими учётными записями {2}',
+    ], things, n, tail);
 }
 
 // How objects are created: drawn, pasted and propagated, each with a bar, its count, share and average time,
@@ -47,6 +47,7 @@ function modelNote(things: string, technicalAccounts: number): string {
 function CreationMethodsCard({
     methods, legacy = false, savedBoxes, onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const wording = shapeWording(methods);
     const { model } = methods;
     const boxes = savedBoxes ? formatCount(savedBoxes.boxes) : '';
@@ -57,23 +58,23 @@ function CreationMethodsCard({
         <section className='cvat-team-analytics-card cvat-team-analytics-creation-methods'>
             <CardHeader
                 title={wording.howCreated}
-                subtitle='Каждый способ создания считается отдельно'
+                subtitle={t('Каждый способ создания считается отдельно')}
                 action={<FullViewButton onClick={onFullView} />}
             />
             <div className='cvat-team-analytics-table-scroll'>
                 <table className='cvat-team-analytics-table cvat-team-analytics-methods-table'>
                     <thead>
                         <tr>
-                            <th>Способ</th>
+                            <th>{t('Способ')}</th>
                             <th aria-hidden='true' className='cvat-team-analytics-method-bar-cell' />
                             <th>{wording.column}</th>
-                            <th>Доля</th>
-                            <th><Term name='time_per_operation'>Ср. время</Term></th>
+                            <th>{t('Доля')}</th>
+                            <th><Term name='time_per_operation'>{t('Ср. время')}</Term></th>
                         </tr>
                     </thead>
                     <tbody>
                         {methods.rows.map((row) => {
-                            const name = METHOD_NAMES[row.method];
+                            const name = t(METHOD_NAMES[row.method]);
                             return (
                                 <tr key={row.method} className='cvat-team-analytics-method-row'>
                                     <td className='cvat-team-analytics-operation-name'>{name}</td>
@@ -99,7 +100,7 @@ function CreationMethodsCard({
                             // the hover text sits on the count, not the row: it must not cover the Model definition
                             <tr className='cvat-team-analytics-method-row cvat-team-analytics-model-row'>
                                 <td className='cvat-team-analytics-operation-name'>
-                                    <Term name='model'>{MODEL_NAME}</Term>
+                                    <Term name='model'>{t(MODEL_NAME)}</Term>
                                 </td>
                                 <td className='cvat-team-analytics-method-bar-cell'>
                                     <span
@@ -111,7 +112,8 @@ function CreationMethodsCard({
                                     />
                                 </td>
                                 <td
-                                    title={`${MODEL_NAME}: ${formatCount(model.objects)} (${formatShare(model.share)})`}
+                                    title={`${t(MODEL_NAME)}: ${formatCount(model.objects)} (${
+                                        formatShare(model.share)})`}
                                 >
                                     {formatCount(model.objects)}
                                 </td>
@@ -120,7 +122,7 @@ function CreationMethodsCard({
                             </tr>
                         ) : null}
                         <tr className='cvat-team-analytics-methods-total'>
-                            <td colSpan={2}>Все способы аннотаторов</td>
+                            <td colSpan={2}>{t('Все способы аннотаторов')}</td>
                             <td>{formatCount(methods.total.objects)}</td>
                             <td />
                             <td>{formatSeconds(methods.total.average_ms)}</td>
@@ -138,10 +140,10 @@ function CreationMethodsCard({
                     {legacyBoxes ? (
                         <span className='cvat-team-analytics-saved-boxes-note'>
                             {plural(legacyBoxes.boxes, [
-                                `В этом периоде сохранён ${boxes}${NBSP}однокадровый бокс, все способы вместе.`,
-                                `В этом периоде сохранено ${boxes}${NBSP}однокадровых бокса, все способы вместе.`,
-                                `В этом периоде сохранено ${boxes}${NBSP}однокадровых боксов, все способы вместе.`,
-                            ])}
+                                'В этом периоде сохранён {0}\u00a0однокадровый бокс, все способы вместе.',
+                                'В этом периоде сохранено {0}\u00a0однокадровых бокса, все способы вместе.',
+                                'В этом периоде сохранено {0}\u00a0однокадровых боксов, все способы вместе.',
+                            ], boxes)}
                         </span>
                     ) : null}
                 </div>

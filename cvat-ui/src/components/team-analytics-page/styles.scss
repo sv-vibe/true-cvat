@@ -108,6 +108,17 @@
     @include ta-tray-button;
 }
 
+// the language switch of the header: a tray like the shapes' one, which keeps its width
+.cvat-team-analytics-languages {
+    @include ta-tray;
+
+    flex: none;
+}
+
+.cvat-team-analytics-language {
+    @include ta-tray-button;
+}
+
 // the period step arrows: 32px square buttons
 .cvat-team-analytics-step {
     @include ta-control;
@@ -364,7 +375,8 @@
     flex-wrap: wrap;
     column-gap: 0;
 
-    > .cvat-team-analytics-time-chart {
+    > .cvat-team-analytics-time-chart,
+    > .cvat-team-analytics-working-time-by-task {
         flex: 0 0 100%;
     }
 }

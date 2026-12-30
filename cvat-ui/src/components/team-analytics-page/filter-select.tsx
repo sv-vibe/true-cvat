@@ -9,6 +9,7 @@ import { DownOutlined } from '@ant-design/icons';
 
 import { FilterOption, FilterOptions } from './service';
 import { arrange } from './full-view-list';
+import { t } from './language';
 
 export interface FilterSelectProps {
     kind: 'project' | 'annotator';
@@ -109,8 +110,8 @@ export default function FilterSelect({
     const firstMatch = (typed: string): number => (matching(typed).length ? 1 : -1);
 
     let status: string | null = null;
-    if (answer.kind !== 'ready') status = STATUS[answer.kind];
-    else if (items.length === 1 && query.trim()) status = 'По этому запросу ничего не найдено';
+    if (answer.kind !== 'ready') status = t(STATUS[answer.kind]);
+    else if (items.length === 1 && query.trim()) status = t('По этому запросу ничего не найдено');
 
     const close = (returnFocus: boolean): void => {
         opening.current += 1;
@@ -221,8 +222,8 @@ export default function FilterSelect({
         }
     };
 
-    const showAll = kind === 'project' ? 'Показать все проекты' : 'Показать всех аннотаторов';
-    const searchLabel = kind === 'project' ? 'Поиск проектов' : 'Поиск аннотаторов';
+    const showAll = kind === 'project' ? t('Показать все проекты') : t('Показать всех аннотаторов');
+    const searchLabel = kind === 'project' ? t('Поиск проектов') : t('Поиск аннотаторов');
     return (
         <div
             ref={wrapper}

@@ -6,8 +6,9 @@ import React from 'react';
 import { ClockCircleOutlined, WarningOutlined } from '@ant-design/icons';
 
 import { Status } from './service';
-import { NBSP, dayLabel } from './format';
+import { dayLabel } from './format';
 import { plural } from './plural';
+import { t } from './language';
 
 type Refresh = NonNullable<Status['refresh']>;
 
@@ -48,13 +49,13 @@ interface Props {
 export function FreshnessStamp({ refresh, timeZone }: Props): JSX.Element {
     const minutes = Math.round(refresh.interval_s / 60);
     // «каждые 1 мин» is not Russian: one minute is said without the number
-    const every = minutes === 1 ? 'обновление каждую минуту' : `обновление каждые ${minutes}${NBSP}мин`;
+    const every = minutes === 1 ? t('обновление каждую минуту') : t('обновление каждые {0}\u00a0мин', minutes);
     return (
         <span className='cvat-team-analytics-freshness'>
             <ClockCircleOutlined />
             {refresh.last_success_at ?
-                `Данные на ${refreshTime(refresh.last_success_at, refresh.now, timeZone)} · ${every}` :
-                'Ещё не обновлялось'}
+                t('Данные на {0} · {1}', refreshTime(refresh.last_success_at, refresh.now, timeZone), every) :
+                t('Ещё не обновлялось')}
         </span>
     );
 }
@@ -64,18 +65,18 @@ export function StaleWarning({ refresh, timeZone }: Props): JSX.Element | null {
     if (!refresh.stale) return null;
     const limit = Math.round(refresh.stale_after_s / 60);
     const stamp = refresh.last_success_at ?
-        `Последнее обновление показателей: ${refreshTime(refresh.last_success_at, refresh.now, timeZone)}` : '';
+        t('Последнее обновление показателей: {0}', refreshTime(refresh.last_success_at, refresh.now, timeZone)) : '';
     return (
         <div className='cvat-team-analytics-stale' role='alert'>
             <WarningOutlined />
             <span>
                 {refresh.last_success_at ?
                     plural(limit, [
-                        `${stamp}, более ${limit}${NBSP}минуты назад. Недавняя работа может быть не учтена.`,
-                        `${stamp}, более ${limit}${NBSP}минут назад. Недавняя работа может быть не учтена.`,
-                        `${stamp}, более ${limit}${NBSP}минут назад. Недавняя работа может быть не учтена.`,
-                    ]) :
-                    'Показатели ещё не обновлялись. Недавняя работа может быть не учтена.'}
+                        '{0}, более {1}\u00a0минуты назад. Недавняя работа может быть не учтена.',
+                        '{0}, более {1}\u00a0минут назад. Недавняя работа может быть не учтена.',
+                        '{0}, более {1}\u00a0минут назад. Недавняя работа может быть не учтена.',
+                    ], stamp, limit) :
+                    t('Показатели ещё не обновлялись. Недавняя работа может быть не учтена.')}
             </span>
         </div>
     );

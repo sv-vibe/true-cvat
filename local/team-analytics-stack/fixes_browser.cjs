@@ -919,6 +919,7 @@ const PLACES = [
     ['cvat-team-analytics-sessions', 'Session'],
     ['cvat-team-analytics-average-creation', 'Time per operation'],
     ['cvat-team-analytics-time-chart', 'Working time'],
+    ['cvat-team-analytics-working-time-by-task', 'Working time'],
     ['cvat-team-analytics-split', 'Working time'],
     ['cvat-team-analytics-split', 'Other'],
     ['cvat-team-analytics-operations', 'Time per operation'],

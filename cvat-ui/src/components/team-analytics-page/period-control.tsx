@@ -9,27 +9,23 @@ import dayjs from 'dayjs';
 import { Address, shiftMonth, validRange } from './address';
 import { HistoryStatus, Period } from './service';
 import {
-    counted, dayLabel, formatNumber, longDayLabel, monthLabel, numericDay,
+    counted, formatNumber, longDayLabel, monthLabel, numericDay, rangeLabel,
 } from './format';
 import { NOT_PROCESSED } from './history';
 import {
     available, changeFor, lengthOf, monthSelection, presets, Selection, shiftDay, step,
 } from './period-selection';
 import './period-control.scss';
-
-function rangeLabel(start: string, end: string): string {
-    if (start === end) return dayLabel(start, true);
-    return `${dayLabel(start, start.slice(0, 4) !== end.slice(0, 4))} – ${dayLabel(end, true)}`;
-}
+import { t } from './language';
 
 export function periodLabel(address: Address, latestMonth: string): string {
     switch (address.period) {
-        case 'two_weeks': return 'За 14 дней';
-        case 'year': return 'За 12 месяцев';
+        case 'two_weeks': return t('За 14 дней');
+        case 'year': return t('За 12 месяцев');
         case 'custom': return rangeLabel(address.start as string, address.end as string);
         case 'month': return address.month ?
-            `${monthLabel(address.month)}${address.month === latestMonth ? ' · по сегодня' : ''}` : 'Месяц';
-        default: return 'За 7 дней';
+            `${monthLabel(address.month)}${address.month === latestMonth ? t(' · по сегодня') : ''}` : t('Месяц');
+        default: return t('За 7 дней');
     }
 }
 
@@ -100,22 +96,22 @@ function Picker({
     }
 
     function message(): string {
-        if (!start) return 'Выберите начало периода';
-        if (!end) return 'Выберите конец периода';
-        if (!valid) return 'Укажите даты по сегодня включительно, не более 366 дней';
-        if (!ready) return NOT_PROCESSED;
-        return `${counted(lengthOf(draft), ['день', 'дня', 'дней'])} · включительно`;
+        if (!start) return t('Выберите начало периода');
+        if (!end) return t('Выберите конец периода');
+        if (!valid) return t('Укажите даты по сегодня включительно, не более 366 дней');
+        if (!ready) return t(NOT_PROCESSED);
+        return t('{0} · включительно', counted(lengthOf(draft), ['день', 'дня', 'дней']));
     }
 
     return (
-        <div ref={panel} className='cvat-team-analytics-picker' role='group' aria-label='Период'>
+        <div ref={panel} className='cvat-team-analytics-picker' role='group' aria-label={t('Период')}>
             <div className='cvat-team-analytics-presets'>
                 {choices.map(([label, choice]) => (
                     <button
                         type='button'
                         key={label}
                         disabled={!available(choice, history)}
-                        title={available(choice, history) ? undefined : NOT_PROCESSED}
+                        title={available(choice, history) ? undefined : t(NOT_PROCESSED)}
                         aria-pressed={label === active}
                         onClick={() => {
                             setMonth(choice.end.slice(0, 7));
@@ -130,18 +126,18 @@ function Picker({
                     aria-pressed={!active}
                     onClick={() => setDraft({ period: 'custom', start: '', end: '' })}
                 >
-                    Свой период
+                    {t('Свой период')}
                 </button>
             </div>
             <div className='cvat-team-analytics-calendar'>
                 <div className='cvat-team-analytics-date-fields'>
                     {(['start', 'end'] as const).map((field) => (
                         <label key={field} htmlFor={`ta-date-${field}`}>
-                            {field === 'start' ? 'Начало' : 'Конец'}
+                            {field === 'start' ? t('Начало') : t('Конец')}
                             <input
                                 id={`ta-date-${field}`}
                                 type='text'
-                                placeholder='ДД.ММ.ГГГГ'
+                                placeholder={t('ДД.ММ.ГГГГ')}
                                 maxLength={10}
                                 value={numericDay(draft[field])}
                                 onChange={(event) => edit(field, event.target.value)}
@@ -152,7 +148,7 @@ function Picker({
                 <div className='cvat-team-analytics-calendar-heading'>
                     <button
                         type='button'
-                        aria-label='Назад на месяц'
+                        aria-label={t('Назад на месяц')}
                         disabled={month <= '1970-01'}
                         onClick={() => setMonth(shiftMonth(month, -1))}
                     >
@@ -161,7 +157,7 @@ function Picker({
                     <strong aria-live='polite'>{monthLabel(month)}</strong>
                     <button
                         type='button'
-                        aria-label='Вперёд на месяц'
+                        aria-label={t('Вперёд на месяц')}
                         disabled={month >= today.slice(0, 7)}
                         onClick={() => setMonth(shiftMonth(month, 1))}
                     >
@@ -169,7 +165,7 @@ function Picker({
                     </button>
                 </div>
                 <div className='cvat-team-analytics-calendar-days'>
-                    {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((day) => <span key={day}>{day}</span>)}
+                    {[t('Пн'), t('Вт'), t('Ср'), t('Чт'), t('Пт'), t('Сб'), t('Вс')].map((day) => <span key={day}>{day}</span>)}
                     {Array.from({ length: first.daysInMonth() }, (_, index) => {
                         const day = shiftDay(`${month}-01`, index);
                         return (
@@ -191,8 +187,8 @@ function Picker({
             </div>
             <div className='cvat-team-analytics-picker-actions'>
                 <span role='status'>{message()}</span>
-                <button type='button' onClick={() => close()}>Отмена</button>
-                <button type='button' disabled={!ready} onClick={() => close(draft)}>Применить</button>
+                <button type='button' onClick={() => close()}>{t('Отмена')}</button>
+                <button type='button' disabled={!ready} onClick={() => close(draft)}>{t('Применить')}</button>
             </div>
         </div>
     );
@@ -204,7 +200,7 @@ export default function PeriodControl(props: Props): JSX.Element {
     const current = selected(props, today);
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
-    const unit = address.period === 'month' ? 'месяц' : 'период';
+    const unit = address.period === 'month' ? t('месяц') : t('период');
 
     function close(selection?: Selection): void {
         setOpen(false);
@@ -214,14 +210,14 @@ export default function PeriodControl(props: Props): JSX.Element {
 
     function arrow(delta: number): JSX.Element {
         const target = step(current, delta, today);
-        const label = `${delta < 0 ? 'Предыдущий' : 'Следующий'} ${unit}`;
+        const label = `${delta < 0 ? t('Предыдущий') : t('Следующий')} ${unit}`;
         const enabled = target.start <= today && available(target, history);
         return (
             <button
                 type='button'
                 className='cvat-team-analytics-step'
                 aria-label={label}
-                title={!enabled && target.end <= today ? NOT_PROCESSED : label}
+                title={!enabled && target.end <= today ? t(NOT_PROCESSED) : label}
                 disabled={!enabled}
                 onClick={() => {
                     setOpen(false);
@@ -241,7 +237,7 @@ export default function PeriodControl(props: Props): JSX.Element {
                     type='button'
                     ref={trigger}
                     className='cvat-team-analytics-period-trigger'
-                    aria-label='Выбрать период'
+                    aria-label={t('Выбрать период')}
                     aria-describedby='ta-selected-dates'
                     aria-expanded={open}
                     onKeyDown={(event) => {

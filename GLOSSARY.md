@@ -79,7 +79,7 @@ _Russian_: Все организации и личные пространств�
 
 <a id="team-analytics"></a>
 **Team Analytics**:
-The fork's page, API and worker that report annotators' working time and operations, built into the backend. The page is in Russian only; the name is not translated.
+The fork's page, API and worker that report annotators' working time and operations, built into the backend. The page is in Russian, English or Latvian, as the reader chooses; the name is not translated.
 _Russian_: Team Analytics
 _Avoid_: analytics, dashboard, TA
 

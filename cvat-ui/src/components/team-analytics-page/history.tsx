@@ -9,9 +9,10 @@
 import React from 'react';
 
 import { HistoryStatus } from './service';
-import { NBSP, dayLabel, formatNumber } from './format';
+import { dayLabel, formatNumber } from './format';
 import { plural } from './plural';
 import { Section } from './section';
+import { t } from './language';
 
 export const NOT_PROCESSED = 'Ещё не обработано';
 
@@ -34,23 +35,23 @@ export function HistoryProgress({ history }: { history?: HistoryStatus | null })
     // A status without the day counts (an older server) shows the percentage alone.
     const counted = typeof daysReady === 'number' && typeof daysTotal === 'number';
     const percent = history.percent ?? 0;
-    const ready = readyFromDay ? `Готово с ${dayLabel(readyFromDay, true)}` : 'Пока ничего не готово';
+    const ready = readyFromDay ? t('Готово с {0}', dayLabel(readyFromDay, true)) : t('Пока ничего не готово');
     let days = '';
     if (counted) {
-        const of = `${formatNumber(daysReady as number)} из ${formatNumber(daysTotal as number)}${NBSP}`;
-        days = plural(daysTotal as number, [`${of}дня`, `${of}дней`, `${of}дней`]);
+        const of = t('{0} из {1}\u00a0', formatNumber(daysReady as number), formatNumber(daysTotal as number));
+        days = plural(daysTotal as number, ['{0}дня', '{0}дней', '{0}дней'], of);
     }
     return (
         <div className='cvat-team-analytics-history'>
             <div className='cvat-team-analytics-history-head'>
-                <span className='cvat-team-analytics-history-title'>Обработка истории</span>
+                <span className='cvat-team-analytics-history-title'>{t('Обработка истории')}</span>
                 {counted && <span>{`${ready} · ${days}`}</span>}
                 <span className='cvat-team-analytics-history-percent'>{`${percent}%`}</span>
             </div>
             <div
                 className='cvat-team-analytics-history-bar'
                 role='progressbar'
-                aria-label='Обработанная история'
+                aria-label={t('Обработанная история')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
@@ -58,9 +59,7 @@ export function HistoryProgress({ history }: { history?: HistoryStatus | null })
                 <div className='cvat-team-analytics-history-fill' style={{ width: `${percent}%` }} />
             </div>
             <div className='cvat-team-analytics-history-note'>
-                Сначала обрабатываются последние дни. Более ранние даты
-                становятся доступны по мере обработки; страница никогда не показывает период, обработанный
-                лишь частично.
+                {t('Сначала обрабатываются последние дни. Более ранние даты становятся доступны по мере обработки; страница никогда не показывает период, обработанный лишь частично.')}
             </div>
         </div>
     );
@@ -72,18 +71,18 @@ export function RecalculationNotice({ history }: { history?: HistoryStatus | nul
     const recalculation = history?.recalculation;
     if (!recalculation) return null;
     const { percent, days_ready: daysReady, days_total: daysTotal } = recalculation;
-    const of = `${formatNumber(daysReady)} из ${formatNumber(daysTotal)}${NBSP}`;
+    const of = t('{0} из {1}\u00a0', formatNumber(daysReady), formatNumber(daysTotal));
     return (
         <div className='cvat-team-analytics-history cvat-team-analytics-recalculation'>
             <div className='cvat-team-analytics-history-head'>
-                <span className='cvat-team-analytics-history-title'>История пересчитывается по новым правилам</span>
-                <span>{plural(daysTotal, [`${of}дня`, `${of}дней`, `${of}дней`])}</span>
+                <span className='cvat-team-analytics-history-title'>{t('История пересчитывается по новым правилам')}</span>
+                <span>{plural(daysTotal, ['{0}дня', '{0}дней', '{0}дней'], of)}</span>
                 <span className='cvat-team-analytics-history-percent'>{`${percent}%`}</span>
             </div>
             <div
                 className='cvat-team-analytics-history-bar'
                 role='progressbar'
-                aria-label='Пересчитанная история'
+                aria-label={t('Пересчитанная история')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
@@ -91,8 +90,7 @@ export function RecalculationNotice({ history }: { history?: HistoryStatus | nul
                 <div className='cvat-team-analytics-history-fill' style={{ width: `${percent}%` }} />
             </div>
             <div className='cvat-team-analytics-history-note'>
-                Сначала пересчитываются последние дни. Остальные дни пока показаны по прежним правилам, поэтому
-                доли и среднее время могут измениться, пока пересчёт не закончится.
+                {t('Сначала пересчитываются последние дни. Остальные дни пока показаны по прежним правилам, поэтому доли и среднее время могут измениться, пока пересчёт не закончится.')}
             </div>
         </div>
     );
@@ -102,10 +100,9 @@ export function RecalculationNotice({ history }: { history?: HistoryStatus | nul
 export function NotProcessedNotice(): JSX.Element {
     return (
         <div className='cvat-team-analytics-not-processed' role='status'>
-            <div className='cvat-team-analytics-notice-title'>Этот период ещё не обработан</div>
+            <div className='cvat-team-analytics-notice-title'>{t('Этот период ещё не обработан')}</div>
             <div>
-                Показатели появятся, когда будет обработан каждый день периода, поэтому неполный итог не
-                показывается. А пока выберите более короткий период.
+                {t('Показатели появятся, когда будет обработан каждый день периода, поэтому неполный итог не показывается. А пока выберите более короткий период.')}
             </div>
         </div>
     );
@@ -132,10 +129,10 @@ export function TrendsGate({ history, bare = false, children = null }: {
     children?: React.ReactNode;
 }): JSX.Element | null {
     if (!history || !trendsHeldBack(history)) return children ? <>{children}</> : null;
-    const ready = WEEKS_READY[Math.min(history.complete_weeks, 2)];
+    const ready = t(WEEKS_READY[Math.min(history.complete_weeks, 2)]);
     const notice = (
         <div className='cvat-team-analytics-card cvat-team-analytics-trends-pending'>
-            <div className='cvat-team-analytics-notice-title'>Динамика появится по мере обработки истории</div>
+            <div className='cvat-team-analytics-notice-title'>{t('Динамика появится по мере обработки истории')}</div>
             <div>{ready}</div>
         </div>
     );

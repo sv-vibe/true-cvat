@@ -3,7 +3,8 @@
 // word, apart from a short allowlist: the names the page keeps in English, and the fixture's own data (user and
 // project names, the organization slug, the viewer's hotkey names and keys, the server's refusal reason), each
 // kept below in a named constant. Anything else, such as a new English string in the page's source, fails
-// with the fragment and its context.
+// with the fragment and its context. Each state is then switched to English and to Latvian, where no Cyrillic word may be
+// left (ADR 0028; languages.test.cjs holds the rest of what the languages promise).
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
@@ -18,11 +19,14 @@ const MINUTE = 60000;
 
 // words the page keeps in English
 const KEPT_IN_ENGLISH = ['Team Analytics', 'Grafana', 'CVAT', 'ID'];
+// the language switch: its codes and each language's name in itself
+const LANGUAGE_NAMES = ['EN', 'RU', 'LV', 'English', 'Latviešu'];
 
 // the fixture's own data
 const USER_NAMES = ['alice', 'bob', 'user0', 'user1', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7', 'user8',
     'ta-bot', 'old-importer', 'ta-loader', 'tamara', 'Upload', 'Script'];
 const PROJECT_NAMES = ['Street scenes'];
+const TASK_NAMES = ['Night crossing'];
 const ORGANIZATION = 'team-org';
 // the viewer's keymap: names and keys as CVAT's own English keymap gives them, and an action the keymap does not
 // know, which the page shows by its name
@@ -32,9 +36,9 @@ const UNKNOWN_ACTION = 'UNKNOWN_ACTION';
 // the refusal reason of the server, shown as it is in the settings dialog
 const SERVER_REASON = 'The server refused this list.';
 
-const FIXTURE_DATA = [...USER_NAMES, ...PROJECT_NAMES, ORGANIZATION, ...HOTKEY_NAMES, ...KEY_NAMES, UNKNOWN_ACTION,
+const FIXTURE_DATA = [...USER_NAMES, ...PROJECT_NAMES, ...TASK_NAMES, ORGANIZATION, ...HOTKEY_NAMES, ...KEY_NAMES, UNKNOWN_ACTION,
     SERVER_REASON];
-const ALLOWED = [...KEPT_IN_ENGLISH, ...FIXTURE_DATA];
+const ALLOWED = [...KEPT_IN_ENGLISH, ...LANGUAGE_NAMES, ...FIXTURE_DATA];
 
 const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // a word is removed whole, never as a part of a longer Latin word
@@ -72,6 +76,17 @@ function englishIn({ text: shown, attributes }) {
     scan(shown, 'text');
     attributes.forEach((value) => scan(value, 'attribute'));
     return found;
+}
+
+// the same for a page in another language: no Cyrillic word but the name of Russian on the switch
+function assertTranslated(root, language, state) {
+    const shown = visible(root);
+    const found = [shown.text, ...shown.attributes].flatMap((value) => (
+        [...value.replace(/Русский/g, '').matchAll(/.{0,40}[А-Яа-яЁё]+.{0,40}/g)].map(([fragment]) => fragment)
+    ));
+    assert.deepEqual(found, [], `${state}: Russian on the page in ${language}:\n${found.join('\n')}`);
+    // a placeholder of a text that got no value
+    assert.doesNotMatch(shown.text, /\{\d\}|undefined/, `${state}: a text in ${language} is not filled in`);
 }
 
 function assertRussian(root, state) {
@@ -139,6 +154,11 @@ const OVERVIEW = {
         rows: [{ project_id: 1, working_time_ms: 10 * HOUR }, { project_id: 0, working_time_ms: 3 * HOUR },
             { project_id: 7, working_time_ms: HOUR }],
         rest: { count: 2, working_time_ms: 2 * HOUR },
+    },
+    // a named task and a deleted one
+    by_task: {
+        rows: [{ task_id: 5, working_time_ms: 8 * HOUR }, { task_id: 6, working_time_ms: 2 * HOUR }],
+        rest: { count: 3, working_time_ms: HOUR },
     },
     headline: { annotators: 12, projects: 3 },
     filters: { project: null, annotator: null },
@@ -390,6 +410,7 @@ function openPage({
         'react-router': { useHistory: () => history },
         './service': { ...loadPage('service.ts'), requestService: figuresService.request, requestSettings: saved.request },
         './project-names': { lookupProjectNames: async () => ({ 1: PROJECT_NAMES[0] }) },
+        './task-names': { lookupTaskNames: async () => ({ 5: TASK_NAMES[0] }) },
     }).default;
     return { Page, history };
 }
@@ -401,8 +422,21 @@ async function check(state, options = {}, work = async () => {}) {
     try {
         await view.settle();
         await work(view);
-        return assertRussian(document.body, state);
+        const shown = assertRussian(document.body, state);
+        // the same state after the reader switches the language, as far as the page has its header. A refused save is
+        // worded when it happens, and the dialog covers the switch: languages.test.cjs checks those words
+        for (const language of options.saveFails ? [] : ['en', 'lv']) {
+            const button = view.container.querySelector(`.cvat-team-analytics-languages [lang="${language}"]`);
+            if (!button) break;
+            // eslint-disable-next-line no-await-in-loop
+            await click(button);
+            // eslint-disable-next-line no-await-in-loop
+            await view.settle();
+            assertTranslated(document.body, language, state);
+        }
+        return shown;
     } finally {
+        window.localStorage.clear();
         await view.unmount();
         // a modal and a dropdown render outside the page's container
         document.body.querySelectorAll('.ant-modal-root, .ant-select-dropdown').forEach((element) => element.remove());
@@ -568,6 +602,7 @@ test('the settings modal after a failed load shows no English', async () => {
 
 test('the settings modal after a failed save shows no English but the server\'s own reason', async () => {
     const shown = await check('settings, save failed', {
+        saveFails: true,
         settings: (sent) => (sent.method === 'PUT' ?
             { status: 400, body: null, message: SERVER_REASON } : { body: SETTINGS }),
     }, async (view) => {
@@ -583,6 +618,7 @@ test('the settings modal after a failed save without a reason, and after no answ
     for (const failure of [{ status: 500, body: null }, new Error('Network Error')]) {
         // eslint-disable-next-line no-await-in-loop
         await check('settings, save failed without a reason', {
+            saveFails: true,
             settings: (sent) => (sent.method === 'PUT' ? failure : { body: SETTINGS }),
         }, async (view) => {
             await openSettings(view);
@@ -637,6 +673,7 @@ test('a trends request that fails while the figures stay shows no English', asyn
         'react-router': { useHistory: () => history },
         './service': { ...loadPage('service.ts'), requestService: request },
         './project-names': { lookupProjectNames: async () => ({ 1: PROJECT_NAMES[0] }) },
+        './task-names': { lookupTaskNames: async () => ({ 5: TASK_NAMES[0] }) },
     }).default;
     const view = await mount(React.createElement(Failing));
     try {

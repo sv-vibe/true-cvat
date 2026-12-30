@@ -1,13 +1,14 @@
-"""Every row by annotator or by project for the period, filters and shape switch, in one read (read/list_rows.sql).
+"""Every row by annotator, by project or by task for the period, filters and shape switch, in one read (read/list_rows.sql).
 
-The full view (endpoints/list.py) answers with these rows; the overview's working time by annotator and by project
-(overview/by_annotator.py, overview/by_project.py) takes its top rows and its rest from the same read, so a row's
+The full view (endpoints/list.py) answers with these rows; the overview's working time by annotator, by project and by
+task (overview/by_annotator.py, by_project.py, by_task.py) takes its top rows and its rest from the same read, so a row's
 operation parts on the overview are that row in the full view, and the overview asks one question per section, not
 one per row.
 
 Per row: working time and share, the four operations and the activities with
 time only (`operations`), creation split by method, and Model.
-The row dimension's own filter is dropped (every annotator stays listed while one is selected); the shape switch is
+The row dimension's own filter is dropped (every annotator stays listed while one is selected); a task is no filter,
+so both filters narrow the tasks. The shape switch is
 decided once for the whole list (`shapes`, `legacy` as in the overview's operations).
 """
 
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 from .request import Request
 
-KINDS = ("annotators", "projects")
+KINDS = ("annotators", "projects", "tasks")
 OPERATIONS = ("creation", "alignment", "class_change", "deletion")
 # the activities that have time only; Other is the working time that is left
 TIME_ONLY = ("other_shapes", "other_edits", "viewing", "other")
@@ -37,7 +38,7 @@ def _figures(row: dict, name: str) -> dict:
 
 
 def read(request: Request, by: str) -> dict:
-    """Every row of `by` (`annotators` | `projects`), largest working time first, with the legacy flags."""
+    """Every row of `by` (one of KINDS), largest working time first, with the legacy flags."""
     span = request.span()
     legacy = request.legacy(span.start, span.end)
     scope = request.scope_params()
@@ -45,12 +46,12 @@ def read(request: Request, by: str) -> dict:
         **span.params(),
         **scope,
         **legacy.params(),
-        "by_project": 1 if by == "projects" else 0,
+        "by": by,
     }
-    # the row dimension's own filter does not narrow its rows
+    # the row dimension's own filter does not narrow its rows; tasks have none, so both filters apply
     if by == "projects":
         params.update(has_project=0, project=0)
-    else:
+    elif by == "annotators":
         params.update(has_annotator=0, annotator=0)
     rows = request.sql.rows("read/list_rows.sql", params)
     all_shapes = not scope["bounding_boxes"] or legacy.legacy_period

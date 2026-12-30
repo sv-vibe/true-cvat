@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 """The rules of the Team Analytics settings: the Technical accounts list and the two lookups the
-settings screen and the page use (user search, project names).
+settings screen and the page use (user search, project and task names).
 
 The Technical accounts list is one list for the instance, kept in Postgres by user id with the last
 known user name (models.TechnicalAccount). A user deleted from CVAT stays on the list until someone
@@ -24,8 +24,8 @@ MAX_ID = 2**63 - 1
 # The user search: the longest text (Django's username length) and how many users it returns.
 SEARCH_MAX_LENGTH = 150
 SEARCH_LIMIT = 20
-# The project names lookup: how many ids one request may name.
-MAX_PROJECT_IDS = 500
+# The project names and task names lookups: how many ids one request may name.
+MAX_NAMED_IDS = 500
 
 
 class Refused(ValueError):
@@ -111,13 +111,24 @@ def clean_search(value: str | None) -> str:
 
 
 def clean_project_ids(value: str | None) -> list[int]:
-    """The `ids` of the project names lookup: positive integers in ASCII digits separated by commas,
-    at most MAX_PROJECT_IDS of them. Absent or empty names no project. Duplicates count once."""
+    """The `ids` of the project names lookup."""
+    return _clean_named_ids(value, "project")
+
+
+def clean_task_ids(value: str | None) -> list[int]:
+    """The `ids` of the task names lookup."""
+    return _clean_named_ids(value, "task")
+
+
+def _clean_named_ids(value: str | None, noun: str) -> list[int]:
+    """The `ids` of a names lookup: positive integers in ASCII digits separated by commas, at most
+    MAX_NAMED_IDS of them. Absent or empty names nothing. Duplicates count once. `noun` is what the
+    ids name, for the sentence of a refusal."""
     if not value:
         return []
     parts = value.split(",")
-    if len(parts) > MAX_PROJECT_IDS:
-        raise Refused(f"ids may name at most {MAX_PROJECT_IDS} projects")
+    if len(parts) > MAX_NAMED_IDS:
+        raise Refused(f"ids may name at most {MAX_NAMED_IDS} {noun}s")
     ids: list[int] = []
     for part in parts:
         # at most 19 digits (MAX_ID has 19) before int() reads it
@@ -125,7 +136,7 @@ def clean_project_ids(value: str | None) -> list[int]:
             not (part.isascii() and part.isdigit() and len(part) <= 19)
             or not 0 < int(part) <= MAX_ID
         ):
-            raise Refused("ids must be project ids separated by commas")
+            raise Refused(f"ids must be {noun} ids separated by commas")
         if int(part) not in ids:
             ids.append(int(part))
     return ids

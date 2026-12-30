@@ -101,7 +101,7 @@ These limits are in the code. No environment variable changes them.
 | Age after which the page warns that the figures are stale | 30 minutes |
 | Longest technical accounts list | 1000 accounts |
 | Users returned by one user search in the settings | 20 |
-| Project ids in one project-names request | 500 |
+| Ids in one project-names or task-names request | 500 |
 
 ## See also
 

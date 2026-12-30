@@ -6,6 +6,7 @@ import './definitions.scss';
 
 import React, { useEffect, useId, useState } from 'react';
 import Tooltip from 'antd/lib/tooltip';
+import { getLanguage, t } from './language';
 
 export type TermName = 'session' | 'working_time' | 'time_per_operation' | 'model' | 'other';
 
@@ -18,8 +19,8 @@ export const TERM_LABELS: Record<TermName, string> = {
     other: 'Прочее',
 };
 
-// Worded from GLOSSARY.md, in Russian. Session inlines the session gap (five minutes); Time per
-// operation inlines the idle pause (100 seconds).
+// Worded from GLOSSARY.md, in Russian (translated where shown). Session inlines the session gap (five
+// minutes); Time per operation inlines the idle pause (100 seconds).
 export const DEFINITIONS: Record<TermName, string> = {
     session: 'Один непрерывный интервал работы одного человека в заданиях, не длиннее суток. Пауза дольше ' +
         'пяти минут завершает сессию. Для отдельного проекта сессия учитывается, если она затронула этот ' +
@@ -65,7 +66,9 @@ export function Term({ name, children }: Props): JSX.Element {
     }, [open]);
     return (
         <Tooltip
-            title={DEFINITIONS[name]}
+            // antd keeps the content of a closed tooltip, which screen readers read: another language needs a new one
+            key={getLanguage()}
+            title={t(DEFINITIONS[name])}
             trigger={['hover', 'focus']}
             open={open}
             onOpenChange={setOpen}
@@ -86,7 +89,7 @@ export function Term({ name, children }: Props): JSX.Element {
                     }
                 }}
             >
-                {children ?? TERM_LABELS[name]}
+                {children ?? t(TERM_LABELS[name])}
             </button>
         </Tooltip>
     );

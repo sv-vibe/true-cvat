@@ -8,10 +8,8 @@
 // Tests replace this module or the request function.
 
 import {
-    PROJECT_NAMES_PER_REQUEST, ProjectNames, RequestService, requestProjectNames, requestService,
+    NAMES_PER_REQUEST, ProjectNames, RequestService, requestProjectNames, requestService,
 } from './service';
-
-export const NAMES_PER_REQUEST = PROJECT_NAMES_PER_REQUEST;
 
 // The request line stays under 4096 characters, a common limit of servers and proxies: the `ids` parameter,
 // counted with its commas encoded (`%2C`, three characters), is at most this long; the path and `org` fit in the
@@ -39,20 +37,20 @@ export function namesChunks(ids: number[]): number[][] {
     return chunks;
 }
 
-// The names of the existing projects among `ids`. `answered`, when given, receives the ids of the requests that
-// were answered (named or not), also when the lookup then throws because a request failed and none named a project:
-// an id there without a name names no project, while the ids of a failed request may be asked again.
-export async function lookupProjectNames(
-    ids: number[], request: RequestService = requestService, answered?: Set<number>,
-): Promise<ProjectNames> {
+// The names of what exists among `ids`, asked through `ask` one chunk at a time. `answered`, when given, receives the
+// ids of the requests that were answered (named or not), also when the lookup then throws because a request failed and
+// none gave a name: an id there without a name names nothing, while the ids of a failed request may be asked again.
+export async function lookupNames(
+    ids: number[], ask: (chunk: number[]) => Promise<Record<number, string>>, answered?: Set<number>,
+): Promise<Record<number, string>> {
     const wanted = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))];
     const chunks = namesChunks(wanted);
-    const names: ProjectNames = {};
+    const names: Record<number, string> = {};
     let failure: unknown = null;
-    // one request at a time; a failed one leaves only its own projects shown by identifier
+    // one request at a time; a failed one leaves only its own rows shown by identifier
     for (const chunk of chunks) {
         try {
-            Object.assign(names, await requestProjectNames(chunk, request));
+            Object.assign(names, await ask(chunk));
             chunk.forEach((id) => answered?.add(id));
         } catch (error) {
             failure = error;
@@ -60,4 +58,11 @@ export async function lookupProjectNames(
     }
     if (failure !== null && Object.keys(names).length === 0) throw failure;
     return names;
+}
+
+// The names of the existing projects among `ids` (see lookupNames).
+export function lookupProjectNames(
+    ids: number[], request: RequestService = requestService, answered?: Set<number>,
+): Promise<ProjectNames> {
+    return lookupNames(ids, (chunk) => requestProjectNames(chunk, request), answered);
 }

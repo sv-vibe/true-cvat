@@ -5,8 +5,9 @@
 import React from 'react';
 import Text from 'antd/lib/typography/Text';
 
-import { NBSP, formatCount } from '../format';
+import { formatCount } from '../format';
 import { plural } from '../plural';
+import { t, useLanguage } from '../language';
 
 interface Props {
     // active annotators and their projects within the scope and both filters
@@ -21,14 +22,15 @@ interface Props {
 function AnnotatorsCard({
     annotators, projects, of = null, projectSelected,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const n = formatCount(projects);
-    let hint = plural(projects, [`в ${n}${NBSP}проекте`, `в ${n}${NBSP}проектах`, `в ${n}${NBSP}проектах`]);
-    if (projectSelected) hint = 'работали в выбранном проекте';
+    let hint = plural(projects, ['в {0}\u00a0проекте', 'в {0}\u00a0проектах', 'в {0}\u00a0проектах'], n);
+    if (projectSelected) hint = t('работали в выбранном проекте');
     return (
         <section className='cvat-team-analytics-card cvat-team-analytics-annotators cvat-team-analytics-headline'>
-            <Text type='secondary' className='cvat-team-analytics-headline-label'>Активные аннотаторы</Text>
+            <Text type='secondary' className='cvat-team-analytics-headline-label'>{t('Активные аннотаторы')}</Text>
             <div className='cvat-team-analytics-headline-value'>
-                {of === null ? formatCount(annotators) : `${formatCount(annotators)} из ${formatCount(of)}`}
+                {of === null ? formatCount(annotators) : t('{0} из {1}', formatCount(annotators), formatCount(of))}
             </div>
             <Text type='secondary' className='cvat-team-analytics-headline-note'>{hint}</Text>
         </section>

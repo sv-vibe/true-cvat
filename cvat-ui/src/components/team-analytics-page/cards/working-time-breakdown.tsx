@@ -15,6 +15,7 @@ import {
 } from '../operations';
 import { FullViewButton, ShowAllButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
+import { t } from '../language';
 
 export interface BreakdownRow {
     id: number;
@@ -25,7 +26,7 @@ export interface BreakdownRow {
 }
 
 interface Props {
-    // `annotator` or `project`: names the card and row classes
+    // `annotator`, `project` or `task`: names the card and row classes
     kind: string;
     title: React.ReactNode;
     subtitle: string;
@@ -37,6 +38,8 @@ interface Props {
     selected?: number | null;
     // clicking a row sets it as the filter, clicking the selected row again removes it
     onPick?: (id: number) => void;
+    // the page a row opens, in a new tab: the rows are then links and set no filter
+    addressOf?: (id: number) => string;
     // opens the chart's full view with every row
     onFullView?: () => void;
 }
@@ -51,12 +54,19 @@ function restLabel(kind: string, count: number): string {
     const n = `${formatCount(count)}${NBSP}`;
     if (kind === 'project') {
         return plural(count, [
-            `Ещё ${n}проект не показан`, `Ещё ${n}проекта не показаны`, `Ещё ${n}проектов не показано`,
-        ]);
+            'Ещё {0}проект не показан',
+            'Ещё {0}проекта не показаны',
+            'Ещё {0}проектов не показано',
+        ], n);
+    }
+    if (kind === 'task') {
+        return plural(count, ['Ещё {0}задача не показана', 'Ещё {0}задачи не показаны', 'Ещё {0}задач не показано'], n);
     }
     return plural(count, [
-        `Ещё ${n}аннотатор не показан`, `Ещё ${n}аннотатора не показаны`, `Ещё ${n}аннотаторов не показано`,
-    ]);
+        'Ещё {0}аннотатор не показан',
+        'Ещё {0}аннотатора не показаны',
+        'Ещё {0}аннотаторов не показано',
+    ], n);
 }
 
 // A row's bar: its operation parts as the full view draws them (operations.ts).
@@ -66,15 +76,15 @@ function barParts(row: BreakdownRow, scope: SplitScope): BarPart[] {
         key: 'working',
         color: UNSPLIT_COLOR,
         grow: 1,
-        title: `${row.name}: ${formatHours(row.working_time_ms)}, без разбивки по операциям`,
+        title: t('{0}: {1}, без разбивки по операциям', row.name, formatHours(row.working_time_ms)),
     }];
 }
 
-// Working time per annotator or project, in the order the service gives (largest first), with the
+// Working time per annotator, project or task, in the order the service gives (largest first), with the
 // rows not shown as one line, pinned to the card's bottom. Each bar is split by operation in the full view's
 // colours; the legend sits under the header. The people section's description says a row sets the filter.
 export default function WorkingTimeBreakdown({
-    kind, title, subtitle, rows, rest, scope, selected = null, onPick, onFullView,
+    kind, title, subtitle, rows, rest, scope, selected = null, onPick, addressOf, onFullView,
 }: Props): JSX.Element {
     const largest = rows.reduce((max, row) => Math.max(max, row.working_time_ms), 0);
     return (
@@ -94,42 +104,61 @@ export default function WorkingTimeBreakdown({
                                 className='cvat-team-analytics-breakdown-legend-swatch'
                                 style={{ background: OPERATION_LOOKS[key].color }}
                             />
-                            {OPERATION_LOOKS[key].name}
+                            {t(OPERATION_LOOKS[key].name)}
                         </span>
                     ))}
                 </div>
             ) : null}
             {rows.length === 0 ? (
-                <Text type='secondary' className='cvat-team-analytics-empty'>В этом периоде нет работы в заданиях</Text>
-            ) : rows.map((row) => (
-                <button
-                    type='button'
-                    key={row.id}
-                    className={`cvat-team-analytics-${kind}-row cvat-team-analytics-breakdown-row${
-                        row.id === selected ? ' cvat-team-analytics-selected' : ''}`}
-                    aria-pressed={row.id === selected}
-                    title={`${row.name}: ${exactHours(row.working_time_ms)}`}
-                    onClick={onPick ? () => onPick(row.id) : undefined}
-                >
-                    <span className='cvat-team-analytics-name' title={row.name}>{row.name}</span>
-                    <span className='cvat-team-analytics-value'>{formatHours(row.working_time_ms)}</span>
-                    <span className='cvat-team-analytics-bar'>
-                        <span
-                            className='cvat-team-analytics-bar-fill'
-                            style={{ width: `${largest > 0 ? (row.working_time_ms / largest) * 100 : 0}%` }}
-                        >
-                            {barParts(row, scope).map((part) => (
-                                <span
-                                    key={part.key}
-                                    className='cvat-team-analytics-bar-part'
-                                    title={part.title}
-                                    style={{ flex: `${part.grow} 1 0`, background: part.color }}
-                                />
-                            ))}
+                <Text type='secondary' className='cvat-team-analytics-empty'>{t('В этом периоде нет работы в заданиях')}</Text>
+            ) : rows.map((row) => {
+                const className = `cvat-team-analytics-${kind}-row cvat-team-analytics-breakdown-row`;
+                const hint = `${row.name}: ${exactHours(row.working_time_ms)}`;
+                const content = (
+                    <>
+                        <span className='cvat-team-analytics-name' title={row.name}>{row.name}</span>
+                        <span className='cvat-team-analytics-value'>{formatHours(row.working_time_ms)}</span>
+                        <span className='cvat-team-analytics-bar'>
+                            <span
+                                className='cvat-team-analytics-bar-fill'
+                                style={{ width: `${largest > 0 ? (row.working_time_ms / largest) * 100 : 0}%` }}
+                            >
+                                {barParts(row, scope).map((part) => (
+                                    <span
+                                        key={part.key}
+                                        className='cvat-team-analytics-bar-part'
+                                        title={part.title}
+                                        style={{ flex: `${part.grow} 1 0`, background: part.color }}
+                                    />
+                                ))}
+                            </span>
                         </span>
-                    </span>
-                </button>
-            ))}
+                    </>
+                );
+                return addressOf ? (
+                    <a
+                        key={row.id}
+                        className={className}
+                        href={addressOf(row.id)}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        title={hint}
+                    >
+                        {content}
+                    </a>
+                ) : (
+                    <button
+                        type='button'
+                        key={row.id}
+                        className={`${className}${row.id === selected ? ' cvat-team-analytics-selected' : ''}`}
+                        aria-pressed={row.id === selected}
+                        title={hint}
+                        onClick={onPick ? () => onPick(row.id) : undefined}
+                    >
+                        {content}
+                    </button>
+                );
+            })}
             {rest && rest.count > 0 ? (
                 <div className='cvat-team-analytics-rest' title={exactHours(rest.working_time_ms)}>
                     <span>{restLabel(kind, rest.count)}</span>

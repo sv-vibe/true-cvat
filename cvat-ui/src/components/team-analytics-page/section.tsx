@@ -6,6 +6,7 @@
 // description live in SECTIONS, in the order the page shows them.
 
 import React from 'react';
+import { t } from './language';
 
 export type SectionId = 'summary' | 'time' | 'people' | 'keyboard' | 'trends' | 'details';
 
@@ -19,7 +20,7 @@ export const SECTIONS: readonly SectionInfo[] = [
     {
         id: 'summary',
         title: 'Итоги периода',
-        description: 'Сколько людей работало, сколько сделано и как рабочее время легло на дни',
+        description: 'Сколько людей работало, сколько сделано и как рабочее время легло на дни и задачи',
     },
     {
         id: 'time',
@@ -97,8 +98,8 @@ export function Section({
         >
             <header className='cvat-team-analytics-section-header'>
                 <div className='cvat-team-analytics-section-heading'>
-                    <h2 className='cvat-team-analytics-section-title' id={titleId}>{info.title}</h2>
-                    <p className='cvat-team-analytics-section-description'>{description ?? info.description}</p>
+                    <h2 className='cvat-team-analytics-section-title' id={titleId}>{t(info.title)}</h2>
+                    <p className='cvat-team-analytics-section-description'>{description ?? t(info.description)}</p>
                 </div>
                 {actions ? <div className='cvat-team-analytics-section-actions'>{actions}</div> : null}
             </header>
@@ -123,8 +124,8 @@ export function SectionNav({ sections }: { sections: readonly SectionId[] }): JS
     if (!shown.length) return null;
     const active = selected && sections.includes(selected) ? selected : shown[0].id;
     return (
-        <nav className='cvat-team-analytics-section-nav' aria-label='Разделы'>
-            <span className='cvat-team-analytics-section-nav-label' aria-hidden>Разделы</span>
+        <nav className='cvat-team-analytics-section-nav' aria-label={t('Разделы')}>
+            <span className='cvat-team-analytics-section-nav-label' aria-hidden>{t('Разделы')}</span>
             {shown.map((section) => (
                 <button
                     key={section.id}
@@ -136,7 +137,7 @@ export function SectionNav({ sections }: { sections: readonly SectionId[] }): JS
                         scrollToSection(event.currentTarget.ownerDocument, section.id);
                     }}
                 >
-                    {section.title}
+                    {t(section.title)}
                 </button>
             ))}
         </nav>

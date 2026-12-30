@@ -8,6 +8,7 @@
 // shapes).
 
 import { OperationsFigures } from './service';
+import { t } from './language';
 
 export type Shapes = 'bounding_boxes' | 'all';
 
@@ -54,26 +55,26 @@ export interface ShapeWording {
 export function shapeWording(figures: Pick<OperationsFigures, 'shapes'>): ShapeWording {
     if (figures.shapes === 'bounding_boxes') {
         return {
-            label: 'Боксы',
-            column: 'Боксы',
-            things: 'боксы',
-            created: 'Создано боксов',
-            averageShort: 'Ср. время на бокс',
-            average: 'Среднее время на бокс',
-            countsAndAverage: 'количество и среднее время на бокс',
-            operations: 'Операции с боксами',
-            howCreated: 'Как создаются боксы',
+            label: t('Боксы'),
+            column: t('Боксы'),
+            things: t('боксы'),
+            created: t('Создано боксов'),
+            averageShort: t('Ср. время на бокс'),
+            average: t('Среднее время на бокс'),
+            countsAndAverage: t('количество и среднее время на бокс'),
+            operations: t('Операции с боксами'),
+            howCreated: t('Как создаются боксы'),
         };
     }
     return {
-        label: 'Все фигуры',
-        column: 'Объекты',
-        things: 'объекты',
-        created: 'Создано объектов',
-        averageShort: 'Ср. время на объект',
-        average: 'Среднее время на объект',
-        countsAndAverage: 'количество и среднее время на объект',
-        operations: 'Операции с объектами',
-        howCreated: 'Как создаются объекты',
+        label: t('Все фигуры'),
+        column: t('Объекты'),
+        things: t('объекты'),
+        created: t('Создано объектов'),
+        averageShort: t('Ср. время на объект'),
+        average: t('Среднее время на объект'),
+        countsAndAverage: t('количество и среднее время на объект'),
+        operations: t('Операции с объектами'),
+        howCreated: t('Как создаются объекты'),
     };
 }

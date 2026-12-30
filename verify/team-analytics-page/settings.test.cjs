@@ -122,7 +122,7 @@ test('the header has a Settings button in the ready, loading and error states, n
     assert.equal(shown({ kind: 'denied' }), false);
     assert.equal(shown({ kind: 'signed-out' }), false);
     const html = render(View, { organization: null, state: { kind: 'ready', overview: OVERVIEW }, onOpenSettings() {} });
-    const header = html.match(/<div class="cvat-team-analytics-header">(.*?)<\/button><\/div>/)[1];
+    const header = html.match(/<div class="cvat-team-analytics-header">(.*?anticon-setting.*?)<\/button><\/div>/)[1];
     assert.match(text(header), /Team Analytics .* Настройки$/, 'at the right of the title');
     assert.match(header, /anticon-setting/, 'with a gear');
 });

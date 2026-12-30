@@ -6,13 +6,14 @@ import './full-view.scss';
 import React, { useEffect, useState } from 'react';
 
 import {
-    FullList as ListResponse, HintedUnusedRow, HotkeysList, ListKind, Overview, ProjectNames, RowsList,
-    requestService, loadList,
+    FullList as ListResponse, HintedUnusedRow, HotkeysList, ListKind, ListRow, Overview, ProjectNames, RowsList,
+    TaskNames, requestService, loadList,
 } from './service';
 import { Address } from './address';
 import { FullView as FullViewKey, FullViewRows, trendOfView } from './full-views';
 import {
     MISSING, counted, dayLabel, exactHours, formatCount, formatHours, formatSeconds, formatShare, projectName,
+    taskAddress, taskName,
 } from './format';
 import {
     OPERATION_LOOKS, hasNoJobWork, operationParts, splitParts,
@@ -20,9 +21,11 @@ import {
 import { shapeWording } from './shapes';
 import { HotkeyLabels, hotkeyLabel } from './hotkeys';
 import useProjectNames from './use-project-names';
+import useTaskNames from './use-task-names';
 import { NotProcessedNotice } from './history';
 import { FullList, FullListRow, FullTable } from './full-view-list';
 import WorkingTimeOverPeriodCard from './cards/working-time-over-period-card';
+import { t } from './language';
 
 const HOTKEY_COLOR = '#2a78d6';
 const WORKING_TIME_COLOR = '#2a78d6';
@@ -30,13 +33,21 @@ const WORKING_TIME_COLOR = '#2a78d6';
 // what the rows of a list are, counted: '3 проекта', '5 аннотаторов'
 const PROJECT_FORMS = ['проект', 'проекта', 'проектов'] as const;
 const ANNOTATOR_FORMS = ['аннотатор', 'аннотатора', 'аннотаторов'] as const;
+const TASK_FORMS = ['задача', 'задачи', 'задач'] as const;
 // shortcut hints (UI-3), counted: '2 подсказки', and with what happened to them: '2 подсказки показаны'
 const HINT_FORMS = ['подсказка', 'подсказки', 'подсказок'] as const;
 const HINTS_SHOWN_FORMS = ['подсказка показана', 'подсказки показаны', 'подсказок показано'] as const;
 
 function annotatorName(row: { id: number; user_name?: string | null }): string {
-    return row.user_name ?? `Аннотатор #${row.id}`;
+    return row.user_name ?? t('Аннотатор #{0}', row.id);
 }
+
+// how a list of working time names its rows, by what they are
+const WORKING_TIME_ROWS = {
+    annotators: { find: 'Найти аннотатора', header: 'Аннотатор', forms: ANNOTATOR_FORMS },
+    projects: { find: 'Найти проект', header: 'Проект', forms: PROJECT_FORMS },
+    tasks: { find: 'Найти задачу', header: 'Задача', forms: TASK_FORMS },
+} as const;
 
 interface Props {
     view: FullViewKey;
@@ -59,7 +70,7 @@ interface Props {
 function Legend({ children, hint }: { children: React.ReactNode; hint?: string }): JSX.Element {
     return (
         <div className='cvat-team-analytics-full-legend'>
-            <span className='cvat-team-analytics-full-legend-label'>Цвета полос</span>
+            <span className='cvat-team-analytics-full-legend-label'>{t('Цвета полос')}</span>
             {children}
             {hint ? <span className='cvat-team-analytics-full-legend-hint'>{hint}</span> : null}
         </div>
@@ -76,21 +87,28 @@ function Swatch({ color, name }: { color: string; name: string }): JSX.Element {
 }
 
 function WorkingTimeList({
-    list, kind, names, selected, onPick, onRows,
+    list, kind, names, taskNames, selected, onPick, onRows,
 }: {
     list: RowsList;
     kind: FullViewKey;
     names: ProjectNames;
+    taskNames: TaskNames;
     selected: number | null;
+    // sets the page's filter; the rows of tasks open their task instead
     onPick: (id: number) => void;
     onRows?: (rows: FullViewRows) => void;
 }): JSX.Element {
-    const projects = list.by === 'projects';
+    const tasks = list.by === 'tasks';
+    const wording = WORKING_TIME_ROWS[list.by];
+    const nameOf = (row: ListRow): string => {
+        if (tasks) return taskName(row.id, taskNames);
+        return list.by === 'projects' ? projectName(row.id, names) : annotatorName(row);
+    };
     // a row with no working time (e.g. a project with only Model boxes) belongs to the tables, not here
     const worked = list.rows.filter((row) => row.working_time_ms > 0);
     const largest = Math.max(0, ...worked.map((row) => row.working_time_ms));
     const rows: FullListRow[] = worked.map((row, index) => {
-        const name = projects ? projectName(row.id, names) : annotatorName(row);
+        const name = nameOf(row);
         return {
             key: String(row.id),
             id: row.id,
@@ -101,26 +119,30 @@ function WorkingTimeList({
             value: formatHours(row.working_time_ms),
             share: formatShare(row.share),
             title: `${name}: ${exactHours(row.working_time_ms)}`,
+            href: tasks ? taskAddress(row.id) : undefined,
         };
     });
     return (
         <FullList
-            placeholder={projects ? 'Найти проект' : 'Найти аннотатора'}
+            placeholder={t(wording.find)}
             rows={rows}
-            nameHeader={projects ? 'Проект' : 'Аннотатор'}
-            valueHeader='Рабочее время'
+            nameHeader={t(wording.header)}
+            valueHeader={t('Рабочее время')}
             selected={selected}
-            onPick={onPick}
-            rowsKind={kind === 'split' ? list.by : undefined}
+            onPick={tasks ? undefined : onPick}
+            rowsKind={kind === 'split' ? list.by as FullViewRows : undefined}
             onRows={kind === 'split' ? onRows : undefined}
             summary={
-                `${counted(worked.length, projects ? PROJECT_FORMS : ANNOTATOR_FORMS)} · ${
-                    formatHours(list.total.working_time_ms)} всего`
+                t('{0} · {1} всего', counted(worked.length, wording.forms), formatHours(list.total.working_time_ms))
             }
             legend={(
-                <Legend hint='Выберите строку, чтобы отфильтровать всю страницу.'>
+                <Legend
+                    hint={tasks ?
+                        t('Выберите строку, чтобы открыть задачу в новой вкладке.') :
+                        t('Выберите строку, чтобы отфильтровать всю страницу.')}
+                >
                     {splitParts(list).map((key) => (
-                        <Swatch key={key} color={OPERATION_LOOKS[key].color} name={OPERATION_LOOKS[key].name} />
+                        <Swatch key={key} color={OPERATION_LOOKS[key].color} name={t(OPERATION_LOOKS[key].name)} />
                     ))}
                 </Legend>
             )}
@@ -132,7 +154,7 @@ function WorkingTimeList({
 function HintedUnused({ rows, labels }: { rows: HintedUnusedRow[]; labels?: HotkeyLabels }): JSX.Element {
     return (
         <div className='cvat-team-analytics-hinted-unused'>
-            <h3>Подсказка показана, горячая клавиша не использовалась</h3>
+            <h3>{t('Подсказка показана, горячая клавиша не использовалась')}</h3>
             <ul>
                 {rows.map((row) => {
                     const label = hotkeyLabel(row.action, labels);
@@ -176,18 +198,18 @@ function HotkeysFullList({ list, labels }: { list: HotkeysList; labels?: HotkeyL
     return (
         <>
             <FullList
-                placeholder='Найти действие или клавишу'
+                placeholder={t('Найти действие или клавишу')}
                 rows={rows}
-                nameHeader='Действие'
-                extraHeader='Клавиша'
-                valueHeader='Действия'
-                noteHeader={hintsCounted ? 'Подсказки' : undefined}
+                nameHeader={t('Действие')}
+                extraHeader={t('Клавиша')}
+                valueHeader={t('Действия')}
+                noteHeader={hintsCounted ? t('Подсказки') : undefined}
                 summary={[
                     counted(list.rows.length, ['горячая клавиша', 'горячие клавиши', 'горячих клавиш']),
                     counted(list.hotkey_actions, ['действие', 'действия', 'действий']),
                     ...(hintsCounted ? [counted(list.hints_shown, HINTS_SHOWN_FORMS)] : []),
                 ].join(' · ')}
-                legend={<Legend><Swatch color={HOTKEY_COLOR} name='Действия горячими клавишами' /></Legend>}
+                legend={<Legend><Swatch color={HOTKEY_COLOR} name={t('Действия горячими клавишами')} /></Legend>}
             />
             {unused.length ? <HintedUnused rows={unused} labels={labels} /> : null}
         </>
@@ -205,15 +227,15 @@ function OperationsTable({
     const projects = list.by === 'projects';
     const count = (value: number): string => formatCount(value);
     const columns = kind === 'operations' ?
-        ['Создано', 'Ср. создание', 'Подогнано', 'Ср. подгонка', 'Смены класса', 'Ср. смена', 'Удалено',
-            'Ср. удаление'] :
-        ['Нарисовано', 'Ср. нарисовано', 'Вставлено', 'Ср. вставлено', 'Распространено', 'Ср. распространено',
-            'Модель', 'Все способы аннотаторов', 'Ср. по всем'];
+        [t('Создано'), t('Ср. создание'), t('Подогнано'), t('Ср. подгонка'), t('Смены класса'), t('Ср. смена'), t('Удалено'),
+            t('Ср. удаление')] :
+        [t('Нарисовано'), t('Ср. нарисовано'), t('Вставлено'), t('Ср. вставлено'), t('Распространено'), t('Ср. распространено'),
+            t('Модель'), t('Все способы аннотаторов'), t('Ср. по всем')];
     const rows = list.rows.map((row) => {
         const { operations: ops, methods } = row;
         let cells: string[];
         if (kind === 'operations') {
-            const classChange = list.legacy ? ['Не записано', MISSING] :
+            const classChange = list.legacy ? [t('Не записано'), MISSING] :
                 [count(ops.class_change.objects), formatSeconds(ops.class_change.average_ms)];
             cells = [
                 count(ops.creation.objects), formatSeconds(ops.creation.average_ms),
@@ -237,11 +259,11 @@ function OperationsTable({
     });
     return (
         <FullTable
-            placeholder={projects ? 'Найти проект' : 'Найти аннотатора'}
-            nameHeader={projects ? 'Проект' : 'Аннотатор'}
+            placeholder={projects ? t('Найти проект') : t('Найти аннотатора')}
+            nameHeader={projects ? t('Проект') : t('Аннотатор')}
             columns={columns}
             rows={rows}
-            rowsKind={list.by}
+            rowsKind={list.by as FullViewRows}
             onRows={onRows}
             summary={counted(list.total.count, projects ? PROJECT_FORMS : ANNOTATOR_FORMS)}
         />
@@ -250,20 +272,20 @@ function OperationsTable({
 
 function TimeFullView({ overview }: { overview: Overview }): JSX.Element {
     const series = overview.time_series;
-    if (!series) return <div className='cvat-team-analytics-full-message'>Нет данных о рабочем времени</div>;
+    if (!series) return <div className='cvat-team-analytics-full-message'>{t('Нет данных о рабочем времени')}</div>;
     const weekly = series.unit === 'week';
     const jobWork = !!overview.operations && !hasNoJobWork(overview.operations);
     const plotted = jobWork || series.buckets.some((bucket) => bucket.working_time_ms > 0);
     return (
         <>
             {/* the legend names the colour of the bars: none without them */}
-            {plotted ? <Legend><Swatch color={WORKING_TIME_COLOR} name='Рабочее время' /></Legend> : null}
+            {plotted ? <Legend><Swatch color={WORKING_TIME_COLOR} name={t('Рабочее время')} /></Legend> : null}
             <WorkingTimeOverPeriodCard series={series} large jobWork={jobWork} />
-            <div className='cvat-team-analytics-full-values-title'>Все значения</div>
+            <div className='cvat-team-analytics-full-values-title'>{t('Все значения')}</div>
             <ul className='cvat-team-analytics-full-values'>
                 {series.buckets.map((bucket) => (
                     <li key={bucket.start} title={exactHours(bucket.working_time_ms)}>
-                        <span>{`${weekly ? 'Неделя с ' : ''}${dayLabel(bucket.start)}`}</span>
+                        <span>{`${weekly ? t('Неделя с ') : ''}${dayLabel(bucket.start)}`}</span>
                         <span className='cvat-team-analytics-full-value'>{formatHours(bucket.working_time_ms)}</span>
                     </li>
                 ))}
@@ -308,7 +330,7 @@ function useList(by: ListKind | null, organization: string | null, timeZone: str
 }
 
 function listKind(view: FullViewKey, rows: FullViewRows): ListKind | null {
-    if (view === 'annotators' || view === 'projects' || view === 'hotkeys') return view;
+    if (view === 'annotators' || view === 'projects' || view === 'tasks' || view === 'hotkeys') return view;
     if (view === 'split' || view === 'operations' || view === 'methods') return rows;
     return null;
 }
@@ -324,6 +346,9 @@ export default function FullView({
     const projectIds = list?.by === 'projects' && list.rows ? list.rows.map((row) => row.id) : [];
     const known = useProjectNames(projectIds, projectNames);
 
+    const taskIds = list?.by === 'tasks' && list.rows ? list.rows.map((row) => row.id) : [];
+    const knownTasks = useTaskNames(taskIds);
+
     const byProjects = by === 'projects';
     const dimension = byProjects ? 'project' : 'annotator';
     const other = byProjects ? who : where;
@@ -333,25 +358,28 @@ export default function FullView({
     let title: string | null;
     let subtitle: string;
     if (view === 'time') {
-        title = overview.time_series?.unit === 'week' ? 'Рабочее время по неделям' : 'Рабочее время по дням';
-        subtitle = `${periodLabel} · часы рабочего времени, как их считает сервер · ${who} · ${where}`;
+        title = overview.time_series?.unit === 'week' ? t('Рабочее время по неделям') : t('Рабочее время по дням');
+        subtitle = t('{0} · часы рабочего времени, как их считает сервер · {1} · {2}', periodLabel, who, where);
     } else if (trend) {
         // the trend chart names itself from the trends it shows
         title = null;
         subtitle = `${who} · ${where}`;
     } else if (view === 'hotkeys') {
-        title = 'Использование горячих клавиш';
-        subtitle = `${periodLabel} · число вызовов каждого действия горячей клавишей · ${who} · ${where}`;
+        title = t('Использование горячих клавиш');
+        subtitle = t('{0} · число вызовов каждого действия горячей клавишей · {1} · {2}', periodLabel, who, where);
     } else if (view === 'operations') {
-        title = `${wording.operations} ${byProjects ? 'по проектам' : 'по аннотаторам'}`;
+        title = `${wording.operations} ${byProjects ? t('по проектам') : t('по аннотаторам')}`;
         subtitle = `${periodLabel} · ${wording.countsAndAverage} · ${other}`;
     } else if (view === 'methods') {
-        title = `${wording.howCreated} ${byProjects ? 'по проектам' : 'по аннотаторам'}`;
+        title = `${wording.howCreated} ${byProjects ? t('по проектам') : t('по аннотаторам')}`;
         subtitle = `${periodLabel} · ${wording.countsAndAverage} · ${other}`;
+    } else if (view === 'tasks') {
+        title = t('Рабочее время по задачам');
+        subtitle = t('{0} · часы по операциям · {1} · {2}', periodLabel, who, where);
     } else {
-        const per = byProjects ? 'по проектам' : 'по аннотаторам';
-        title = view === 'split' ? `Куда уходит рабочее время ${per}` : `Рабочее время ${per}`;
-        subtitle = `${periodLabel} · часы по операциям · ${other}`;
+        const per = byProjects ? t('по проектам') : t('по аннотаторам');
+        title = view === 'split' ? t('Куда уходит рабочее время {0}', per) : t('Рабочее время {0}', per);
+        subtitle = t('{0} · часы по операциям · {1}', periodLabel, other);
     }
 
     const pick = (key: 'project' | 'annotator') => (id: number): void => {
@@ -367,7 +395,7 @@ export default function FullView({
     } else if (!list) {
         body = (
             <div className='cvat-team-analytics-full-message' role='status'>
-                {failed ? 'Не удалось загрузить список. Запрос повторится при изменении выбора.' : 'Загрузка…'}
+                {failed ? t('Не удалось загрузить список. Запрос повторится при изменении выбора.') : t('Загрузка…')}
             </div>
         );
     } else if (list.processed === false) {
@@ -389,6 +417,7 @@ export default function FullView({
                 list={list}
                 kind={view}
                 names={known}
+                taskNames={knownTasks}
                 selected={address[dimension]}
                 onPick={pick(dimension)}
                 onRows={onRows}
@@ -412,7 +441,7 @@ export default function FullView({
                     <svg aria-hidden width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.2'>
                         <path d='M15 6l-6 6 6 6' />
                     </svg>
-                    Назад к обзору
+                    {t('Назад к обзору')}
                 </button>
                 <div className='cvat-team-analytics-full-heading'>
                     {title ? <h2 className='cvat-team-analytics-full-title'>{title}</h2> : null}
@@ -421,7 +450,7 @@ export default function FullView({
             </div>
             {list && failed && by !== null ? (
                 <div className='cvat-team-analytics-full-failed' role='status'>
-                    Не удалось обновить список; показаны данные для прежнего выбора.
+                    {t('Не удалось обновить список; показаны данные для прежнего выбора.')}
                 </div>
             ) : null}
             {body}

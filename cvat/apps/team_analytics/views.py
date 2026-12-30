@@ -8,8 +8,9 @@ queries ClickHouse, and nothing here imports the code that does: the worker's jo
 path.
 
 GET and PUT settings (the Technical accounts list and the switch of the shortcut hints), GET
-settings/users (the user search of the settings screen) and GET project-names: answered here from
-Postgres, never through the queue (technical_accounts.py and client_settings.py have the rules).
+settings/users (the user search of the settings screen), GET project-names and GET task-names:
+answered here from Postgres, never through the queue (technical_accounts.py and client_settings.py
+have the rules).
 
 GET client-settings is the one address for every signed-in user, not only for administrators
 (rules/team_analytics.rego): the interface asks it what an administrator set for it. It answers from
@@ -34,7 +35,7 @@ from rest_framework.response import Response
 from rq.job import JobStatus
 from rq.utils import utcnow
 
-from cvat.apps.engine.models import Project
+from cvat.apps.engine.models import Project, Task
 from cvat.apps.iam.models import User
 
 from . import QUEUE
@@ -45,6 +46,7 @@ from .models import ClientSettings, TechnicalAccount
 from .permissions import TeamAnalyticsPermission
 from .serializers import (
     ProjectNamesSerializer,
+    TaskNamesSerializer,
     TechnicalAccountsWriteSerializer,
     UserSearchSerializer,
     first_error,
@@ -265,6 +267,14 @@ class TeamAnalyticsViewSet(viewsets.ViewSet):
             return self._refuse(first_error(query.errors))
         names = Project.objects.filter(id__in=query.validated_data["ids"]).values_list("id", "name")
         return Response({"names": {str(project_id): name for project_id, name in names}})
+
+    @action(detail=False, methods=["GET"], url_path="task-names")
+    def task_names(self, request):
+        query = TaskNamesSerializer(data=request.query_params)
+        if not query.is_valid():
+            return self._refuse(first_error(query.errors))
+        names = Task.objects.filter(id__in=query.validated_data["ids"]).values_list("id", "name")
+        return Response({"names": {str(task_id): name for task_id, name in names}})
 
 
 def _settings_answer() -> dict:

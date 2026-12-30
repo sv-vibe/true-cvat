@@ -9,7 +9,7 @@ true-cvat — форк CVAT v2.82.0, веб-приложения для разм
 | Полоса прогресса задачи ([task progress bar](../../GLOSSARY.md#task-progress-bar)) в списке задач (task) делит задания (job) по stage и state. | [Прогресс задачи](features/task-progress.md) |
 | Участники (member) организации (organization) с глобальной ролью не ниже `worker` работают со всеми issue и комментариями (comment) выбранной организации, а не только со связанными с ними. | [Права на issue и комментарии](features/issue-permissions.md) |
 | Организации создаёт только администратор (administrator, группа `admin`). | [Создание организаций](features/organization-creation.md) |
-| Страница Team Analytics для администраторов, на русском языке. | [Team Analytics](features/team-analytics.md) |
+| Страница Team Analytics для администраторов, на русском, английском и латышском языках. | [Team Analytics](features/team-analytics.md) |
 | Список «Технические учётные записи» ([Technical accounts list](../../GLOSSARY.md#technical-accounts-list)) в диалоге «Настройки Team Analytics» ([Team Analytics settings](../../GLOSSARY.md#team-analytics-settings)). | [Настройки Team Analytics](features/team-analytics-settings.md) |
 | Ссылка шапки (header) «Analytics» называется «Grafana» ([Grafana](../../GLOSSARY.md#grafana)); администратору рядом видна ссылка «Team Analytics». | [Ссылки «Grafana» и «Team Analytics»](features/grafana-link.md) |
 | Подсказка о горячей клавише ([shortcut hint](../../GLOSSARY.md#shortcut-hint)) в углу холста (canvas) после действия мышью, для которого есть горячая клавиша (hotkey). | [Подсказки о горячих клавишах](features/shortcut-hints.md) |
