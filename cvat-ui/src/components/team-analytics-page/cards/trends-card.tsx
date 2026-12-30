@@ -9,7 +9,7 @@ import {
     CompareKind, ProjectNames, TrendLine, TrendStep, Trends,
 } from '../service';
 import {
-    MISSING, NBSP, dayLabel, formatNumber, monthLabel, projectName, shortMonthLabel,
+    MISSING, dayLabel, formatNumber, monthLabel, projectName, shortMonthLabel,
 } from '../format';
 import { plural } from '../plural';
 import { FullViewButton } from '../full-view-button';
@@ -18,6 +18,7 @@ import {
     Cell, Compared, LINE_COLORS, MAX_COMPARED, NOT_PROCESSED, NOT_RECORDED, TrendMetric, cellOf, scaleTop,
     trendMetrics,
 } from '../trends';
+import { t } from '../language';
 
 interface Props {
     // null until the first answer arrives
@@ -58,20 +59,20 @@ function bucketName(start: string, monthly: boolean): string {
 // a bucket as a whole phrase: a row header of the values table, in a sentence (the dot's hover title) lower case
 function bucketPhrase(start: string, monthly: boolean, inSentence = false): string {
     if (monthly) return monthLabel(start);
-    return `${inSentence ? 'неделя' : 'Неделя'} с ${dayLabel(start)}`;
+    return t('{0} с {1}', inSentence ? t('неделя') : t('Неделя'), dayLabel(start));
 }
 
 // 'N of 12 weeks / months', the noun in the genitive after «из»
 function ofBuckets(withheld: number, count: number, monthly: boolean): string {
     const unit = plural(count, monthly ? ['месяца', 'месяцев', 'месяцев'] : ['недели', 'недель', 'недель']);
-    return `${formatNumber(withheld)} из ${formatNumber(count)}${NBSP}${unit}`;
+    return t('{0} из {1}\u00a0{2}', formatNumber(withheld), formatNumber(count), unit);
 }
 
 // what picking a candidate means, for the compared kind (the noun agrees with the sentence)
 function removeOneToAdd(projects: boolean): string {
     return projects ?
-        'Чтобы добавить проект, уберите один из выбранных' :
-        'Чтобы добавить аннотатора, уберите одного из выбранных';
+        t('Чтобы добавить проект, уберите один из выбранных') :
+        t('Чтобы добавить аннотатора, уберите одного из выбранных');
 }
 
 // an axis label sits centred on its point, except at the ends: the first starts at the plot's left edge and the
@@ -84,8 +85,8 @@ function axisAnchor(index: number, count: number): string | undefined {
 
 function cellText(metric: TrendMetric, cell: Cell): string {
     if (cell.kind === 'value') return metric.show(cell.value);
-    if (cell.kind === 'not-recorded') return NOT_RECORDED;
-    if (cell.kind === 'not-processed') return NOT_PROCESSED;
+    if (cell.kind === 'not-recorded') return t(NOT_RECORDED);
+    if (cell.kind === 'not-processed') return t(NOT_PROCESSED);
     return MISSING;
 }
 
@@ -101,7 +102,7 @@ function Values({ open, children }: { open: boolean; children: React.ReactNode }
     if (open) return <div className='cvat-team-analytics-trend-values cvat-team-analytics-trend-values-open'>{children}</div>;
     return (
         <details className='cvat-team-analytics-trend-values'>
-            <summary>Значения</summary>
+            <summary>{t('Значения')}</summary>
             {children}
         </details>
     );
@@ -157,7 +158,7 @@ function TrendChart({
                 </figcaption>
             )}
             {values.length === 0 && notRecorded ? (
-                <div className='cvat-team-analytics-trend-empty'>До нового учёта действий не записывалось</div>
+                <div className='cvat-team-analytics-trend-empty'>{t('До нового учёта действий не записывалось')}</div>
             ) : (
                 <>
                     <div className='cvat-team-analytics-trend-plot'>
@@ -233,12 +234,12 @@ function TrendChart({
             )}
             {withheld('not-recorded') && values.length > 0 ? (
                 <div className='cvat-team-analytics-trend-note'>
-                    {`До нового учёта действий не записывалось: ${ofBuckets(withheld('not-recorded'), count, monthly)}`}
+                    {t('До нового учёта действий не записывалось: {0}', ofBuckets(withheld('not-recorded'), count, monthly))}
                 </div>
             ) : null}
             {withheld('not-processed') ? (
                 <div className='cvat-team-analytics-trend-note'>
-                    {`${NOT_PROCESSED}: ${ofBuckets(withheld('not-processed'), count, monthly)}`}
+                    {`${t(NOT_PROCESSED)}: ${ofBuckets(withheld('not-processed'), count, monthly)}`}
                 </div>
             ) : null}
             {full ? null : legend}
@@ -246,7 +247,7 @@ function TrendChart({
                 <table>
                     <thead>
                         <tr>
-                            <th scope='col'>{monthly ? 'Месяц' : 'Неделя'}</th>
+                            <th scope='col'>{monthly ? t('Месяц') : t('Неделя')}</th>
                             {lines.map((shown) => <th key={shown.key} scope='col'>{shown.name}</th>)}
                         </tr>
                     </thead>
@@ -278,7 +279,7 @@ function TrendsCard({
     const nameOf = (id: number): string => {
         if (projects) return projectName(id, projectNames);
         const candidate = candidates.find((row) => row.id === id)?.user_name;
-        return candidate ?? annotatorNames[id] ?? `Аннотатор #${id}`;
+        return candidate ?? annotatorNames[id] ?? t('Аннотатор #{0}', id);
     };
     const atLimit = compared.length >= MAX_COMPARED;
     const typed = query.trim().toLowerCase();
@@ -286,10 +287,10 @@ function TrendsCard({
         .filter((row) => !compared.some((item) => item.id === row.id))
         .filter((row) => nameOf(row.id).toLowerCase().includes(typed));
     let hint = '';
-    if (atLimit) hint = `Одновременно — не более ${MAX_COMPARED}. ${removeOneToAdd(projects)}.`;
-    else if (trends && offered.length === 0) hint = 'Ничего не найдено';
+    if (atLimit) hint = t('Одновременно — не более {0}. {1}.', MAX_COMPARED, removeOneToAdd(projects));
+    else if (trends && offered.length === 0) hint = t('Ничего не найдено');
     else if (offered.length > OFFERED) {
-        hint = `Ещё совпадений: ${formatNumber(offered.length - OFFERED)}. Введите текст, чтобы сузить список.`;
+        hint = t('Ещё совпадений: {0}. Введите текст, чтобы сузить список.', formatNumber(offered.length - OFFERED));
     }
 
     const lines: ShownLine[] = (trends?.lines ?? []).map((line, index) => {
@@ -312,7 +313,7 @@ function TrendsCard({
         if (!trends || !metric) {
             return (
                 <div className='cvat-team-analytics-trend-failed' role='status'>
-                    {failed ? 'Не удалось загрузить динамику.' : 'Загрузка динамики…'}
+                    {failed ? t('Не удалось загрузить динамику.') : t('Загрузка динамики…')}
                 </div>
             );
         }
@@ -320,7 +321,7 @@ function TrendsCard({
             <div className={`cvat-team-analytics-trend-full${pending ? ' cvat-team-analytics-pending' : ''}`}>
                 <h2 className='cvat-team-analytics-full-title'>{metric.title}</h2>
                 <div className='cvat-team-analytics-full-subtitle'>
-                    {`${metric.unit} · последние 12 ${step === 'month' ? 'месяцев' : 'недель'}`}
+                    {t('{0} · последние 12 {1}', metric.unit, step === 'month' ? t('месяцев') : t('недель'))}
                 </div>
                 <TrendChart metric={metric} lines={lines} trends={trends} full />
             </div>
@@ -333,7 +334,7 @@ function TrendsCard({
             <>
                 {failed ? (
                     <div className='cvat-team-analytics-trend-stale' role='status'>
-                        Не удалось обновить динамику; на графиках данные для прежнего выбора.
+                        {t('Не удалось обновить динамику; на графиках данные для прежнего выбора.')}
                     </div>
                 ) : null}
                 <div className='cvat-team-analytics-trend-charts'>
@@ -352,11 +353,11 @@ function TrendsCard({
     } else if (failed) {
         body = (
             <div className='cvat-team-analytics-trend-failed' role='status'>
-                Не удалось загрузить динамику. Запрос повторится при смене фильтров.
+                {t('Не удалось загрузить динамику. Запрос повторится при смене фильтров.')}
             </div>
         );
     } else {
-        body = <div className='cvat-team-analytics-trend-loading'>Загрузка динамики…</div>;
+        body = <div className='cvat-team-analytics-trend-loading'>{t('Загрузка динамики…')}</div>;
     }
 
     return (
@@ -364,20 +365,20 @@ function TrendsCard({
             id='trends'
             className='cvat-team-analytics-trends'
             busy={pending}
-            description={step === 'month' ? TRENDS_MONTHS_DESCRIPTION : undefined}
+            description={step === 'month' ? t(TRENDS_MONTHS_DESCRIPTION) : undefined}
             actions={(
                 <>
                     <Segmented
                         className='cvat-team-analytics-trends-segments'
-                        label='Шаг динамики'
-                        options={[{ key: 'week', label: 'Недели' }, { key: 'month', label: 'Месяцы' }]}
+                        label={t('Шаг динамики')}
+                        options={[{ key: 'week', label: t('Недели') }, { key: 'month', label: t('Месяцы') }]}
                         value={step}
                         onChange={onStep}
                     />
                     <Segmented
                         className='cvat-team-analytics-trends-segments'
-                        label='Сравнение'
-                        options={[{ key: 'annotators', label: 'Аннотаторы' }, { key: 'projects', label: 'Проекты' }]}
+                        label={t('Сравнение')}
+                        options={[{ key: 'annotators', label: t('Аннотаторы') }, { key: 'projects', label: t('Проекты') }]}
                         value={kind}
                         onChange={onKind}
                     />
@@ -387,7 +388,7 @@ function TrendsCard({
             <div className='cvat-team-analytics-card'>
                 <div className='cvat-team-analytics-compare'>
                     <span className='cvat-team-analytics-compare-label'>
-                        {compared.length ? 'Сравнение' : `Показано: ${scopeLabel}. Сравнить:`}
+                        {compared.length ? t('Сравнение') : t('Показано: {0}. Сравнить:', scopeLabel)}
                     </span>
                     {compared.map((item) => {
                         const name = nameOf(item.id);
@@ -396,7 +397,7 @@ function TrendsCard({
                                 key={item.id}
                                 type='button'
                                 className='cvat-team-analytics-compare-chip'
-                                title={`Убрать из сравнения: ${name}`}
+                                title={t('Убрать из сравнения: {0}', name)}
                                 onClick={() => onRemove?.(item.id)}
                             >
                                 <span
@@ -412,8 +413,8 @@ function TrendsCard({
                     <input
                         type='search'
                         className='cvat-team-analytics-compare-search'
-                        aria-label={projects ? 'Найти проект' : 'Найти аннотатора'}
-                        placeholder={projects ? 'Найти проект' : 'Найти аннотатора'}
+                        aria-label={projects ? t('Найти проект') : t('Найти аннотатора')}
+                        placeholder={projects ? t('Найти проект') : t('Найти аннотатора')}
                         disabled={atLimit}
                         value={query}
                         onChange={(event) => onQuery?.(event.target.value)}
@@ -426,7 +427,7 @@ function TrendsCard({
                                 type='button'
                                 className='cvat-team-analytics-compare-offer'
                                 disabled={atLimit}
-                                title={atLimit ? removeOneToAdd(projects) : `Добавить в сравнение: ${name}`}
+                                title={atLimit ? removeOneToAdd(projects) : t('Добавить в сравнение: {0}', name)}
                                 onClick={() => onAdd?.(row.id)}
                             >
                                 {`+ ${name}`}

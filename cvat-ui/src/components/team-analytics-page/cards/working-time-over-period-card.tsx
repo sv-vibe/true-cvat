@@ -6,11 +6,12 @@ import React from 'react';
 
 import { TimeSeries } from '../service';
 import {
-    NBSP, dayLabel, exactHours, formatHours, formatNumber,
+    dayLabel, exactHours, formatHours, formatNumber,
 } from '../format';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     series: TimeSeries;
@@ -67,12 +68,12 @@ function WorkingTimeOverPeriodCard({
                 <CardHeader
                     title={(
                         <>
-                            <Term name='working_time'>Рабочее время</Term>
-                            {weekly ? ' по неделям' : ' по дням'}
+                            <Term name='working_time'>{t('Рабочее время')}</Term>
+                            {weekly ? t(' по неделям') : t(' по дням')}
                             <span className='cvat-team-analytics-time-total'>{formatHours(total)}</span>
                         </>
                     )}
-                    subtitle='Часы рабочего времени, как их считает сервер'
+                    subtitle={t('Часы рабочего времени, как их считает сервер')}
                     action={<FullViewButton onClick={onFullView} />}
                 />
             )}
@@ -83,7 +84,7 @@ function WorkingTimeOverPeriodCard({
                 >
                     <div className='cvat-team-analytics-time-scale' aria-hidden>
                         {ticks.map((tick) => (
-                            <span key={tick}>{`${formatNumber(tick)}${NBSP}ч`}</span>
+                            <span key={tick}>{t('{0}\u00a0ч', formatNumber(tick))}</span>
                         ))}
                     </div>
                     <div className='cvat-team-analytics-time-field'>
@@ -97,7 +98,7 @@ function WorkingTimeOverPeriodCard({
                                     <div
                                         key={bucket.start}
                                         className='cvat-team-analytics-time-bar'
-                                        title={`${weekly ? 'Неделя с ' : ''}${dayLabel(bucket.start)}: ${
+                                        title={`${weekly ? t('Неделя с ') : ''}${dayLabel(bucket.start)}: ${
                                             exactHours(bucket.working_time_ms)}`}
                                     >
                                         <div className='cvat-team-analytics-time-track'>
@@ -125,7 +126,7 @@ function WorkingTimeOverPeriodCard({
                     </div>
                 </div>
             ) : (
-                <div className='cvat-team-analytics-empty'>В этом периоде нет работы в заданиях</div>
+                <div className='cvat-team-analytics-empty'>{t('В этом периоде нет работы в заданиях')}</div>
             )}
         </section>
     );

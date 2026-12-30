@@ -7,6 +7,7 @@ import React from 'react';
 import { longDayLabel } from './format';
 import { hasNoJobWork } from './operations';
 import { OperationsFigures } from './service';
+import { t } from './language';
 
 // Shown for a legacy period: it ends before the cutover to the new activity logging (the first shape-tagged
 // event on the instance), so missing figures are not zeros.
@@ -14,13 +15,10 @@ export default function LegacyNotice(): JSX.Element {
     return (
         <div className='cvat-team-analytics-legacy-notice' role='note'>
             <div className='cvat-team-analytics-legacy-notice-title'>
-                Этот период записан до перехода на новый учёт действий
+                {t('Этот период записан до перехода на новый учёт действий')}
             </div>
             <div>
-                Старые события не указывают, какая фигура была изменена, поэтому операции и время ниже
-                относятся ко всем фигурам. Смены класса и использование горячих клавиш не записывались и
-                учитываются со дня запуска нового учёта действий. Проекты, сессии, рабочее время и число
-                сохранённых боксов учтены полностью.
+                {t('Старые события не указывают, какая фигура была изменена, поэтому операции и время ниже относятся ко всем фигурам. Смены класса и использование горячих клавиш не записывались и учитываются со дня запуска нового учёта действий. Проекты, сессии, рабочее время и число сохранённых боксов учтены полностью.')}
             </div>
         </div>
     );
@@ -38,12 +36,10 @@ export function PartlyLegacyNotice({ cutover, timeZone }: { cutover: string; tim
     return (
         <div className='cvat-team-analytics-legacy-notice cvat-team-analytics-partly-legacy-notice' role='note'>
             <div className='cvat-team-analytics-legacy-notice-title'>
-                {`Новый учёт действий начался ${cutoverDay(cutover, timeZone)}`}
+                {t('Новый учёт действий начался {0}', cutoverDay(cutover, timeZone))}
             </div>
             <div>
-                Показатели по боксам, смены класса и использование горячих клавиш охватывают только дни после
-                этой даты; в режиме «Все фигуры» операции до неё тоже учтены. Проекты, сессии, рабочее время
-                и число сохранённых боксов охватывают весь период.
+                {t('Показатели по боксам, смены класса и использование горячих клавиш охватывают только дни после этой даты; в режиме «Все фигуры» операции до неё тоже учтены. Проекты, сессии, рабочее время и число сохранённых боксов охватывают весь период.')}
             </div>
         </div>
     );

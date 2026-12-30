@@ -44,6 +44,8 @@ import ShapeSwitch from './shape-switch';
 import { DEFAULT_SHAPES } from './shapes';
 import FullView from './full-view';
 import { FullView as FullViewKey, viewOfTrend } from './full-views';
+import { t, useLanguage } from './language';
+import LanguageSwitch from './language-switch';
 
 interface Props {
     // slug of the organization selected in CVAT, null for none
@@ -104,14 +106,14 @@ function annotatorLabel(id: number | null, overview: Overview | null): string {
     // an overview without figures (a period not wholly processed) has no rows; the filter echo still names them
     const shown = overview?.by_annotator?.rows.find((row) => row.user_id === id)?.user_name;
     const echoed = overview?.filters?.annotator?.user_id === id ? overview.filters.annotator.user_name : null;
-    return shown ?? echoed ?? `Аннотатор #${id}`;
+    return shown ?? echoed ?? t('Аннотатор #{0}', id);
 }
 
 // Only administrators read Team Analytics: with an organization selected, organization scope; with none,
 // instance scope.
 function scopeLabel(organization: string | null): string {
-    if (organization) return `Организация ${organization}`;
-    return 'Все организации и личные пространства';
+    if (organization) return t('Организация {0}', organization);
+    return t('Все организации и личные пространства');
 }
 
 // Presentational: renders one page state. Data loading lives in team-analytics-page.tsx.
@@ -120,6 +122,7 @@ export default function TeamAnalyticsView({
     timeZone = 'UTC', currentMonth: latestMonth = currentMonth(), projectNames = {},
     hotkeyLabels, renderTrends, renderDetails, loadFilterOptions, onOpenSettings, reloadKey = 0,
 }: Props): JSX.Element {
+    const language = useLanguage();
     const filters: Filters = { project: address?.project ?? null, annotator: address?.annotator ?? null };
     // clicking a row sets it as the filter; clicking the selected row again removes it
     const pick = (key: keyof Filters): ((id: number) => void) | undefined => (onAddressChange ? (id: number): void => {
@@ -132,13 +135,12 @@ export default function TeamAnalyticsView({
 
     if (state.kind === 'denied') {
         return (
-            <div className='cvat-team-analytics-page' lang='ru'>
+            <div className='cvat-team-analytics-page' lang={language}>
                 <Result
                     className='cvat-team-analytics-denied'
                     status='403'
-                    title='Страница Team Analytics недоступна'
-                    subTitle={'Эта страница только для администраторов этого экземпляра CVAT. Сервер проверяет то же ' +
-                        'самое, прежде чем вернуть какие-либо данные, поэтому прямая ссылка ничего не покажет.'}
+                    title={t('Страница Team Analytics недоступна')}
+                    subTitle={t('Эта страница только для администраторов этого экземпляра CVAT. Сервер проверяет то же самое, прежде чем вернуть какие-либо данные, поэтому прямая ссылка ничего не покажет.')}
                     extra={(
                         <a
                             className='cvat-team-analytics-back'
@@ -150,7 +152,7 @@ export default function TeamAnalyticsView({
                                 }
                             }}
                         >
-                            Назад к задачам
+                            {t('Назад к задачам')}
                         </a>
                     )}
                 />
@@ -170,8 +172,8 @@ export default function TeamAnalyticsView({
             <Result
                 className='cvat-team-analytics-signed-out'
                 status='info'
-                title='Сеанс завершён'
-                subTitle='Войдите снова, чтобы увидеть Team Analytics.'
+                title={t('Сеанс завершён')}
+                subTitle={t('Войдите снова, чтобы увидеть Team Analytics.')}
             />
         );
     } else if (state.overview.processed === false) {
@@ -180,8 +182,8 @@ export default function TeamAnalyticsView({
     } else if (address?.view && onAddressChange) {
         // one chart alone with every row, in place of the overview
         const { overview } = state;
-        const who = filters.annotator === null ? 'Все аннотаторы' : annotatorLabel(filters.annotator, overview);
-        const where = filters.project === null ? 'Все проекты' : projectName(filters.project, projectNames);
+        const who = filters.annotator === null ? t('Все аннотаторы') : annotatorLabel(filters.annotator, overview);
+        const where = filters.project === null ? t('Все проекты') : projectName(filters.project, projectNames);
         const full = (
             <FullView
                 key={reloadKey}
@@ -289,7 +291,7 @@ export default function TeamAnalyticsView({
                 ) : null}
                 <Section
                     id='people'
-                    description={canPick ? `${people.description} ${PICK_ROW_HINT}` : people.description}
+                    description={canPick ? `${t(people.description)} ${t(PICK_ROW_HINT)}` : t(people.description)}
                 >
                     {overview.by_project ? (
                         <WorkingTimeByProjectCard
@@ -325,8 +327,8 @@ export default function TeamAnalyticsView({
                 ) : null}
                 <TrendsGate history={status?.history}>
                     {renderTrends?.([
-                        filters.annotator === null ? 'Все аннотаторы' : annotatorLabel(filters.annotator, overview),
-                        filters.project === null ? 'Все проекты' : projectName(filters.project, projectNames),
+                        filters.annotator === null ? t('Все аннотаторы') : annotatorLabel(filters.annotator, overview),
+                        filters.project === null ? t('Все проекты') : projectName(filters.project, projectNames),
                     ].join(' · '), {
                         onOpenFull: onAddressChange ?
                             (metric) => onAddressChange({ view: viewOfTrend(metric) }) : undefined,
@@ -343,15 +345,16 @@ export default function TeamAnalyticsView({
     const history = state.kind === 'ready' ? status?.history : undefined;
     const shownOverview = state.kind === 'ready' ? state.overview : null;
     return (
-        <div className='cvat-team-analytics-page' lang='ru'>
+        <div className='cvat-team-analytics-page' lang={language}>
             <div className='cvat-team-analytics-header'>
                 <div className='cvat-team-analytics-heading'>
                     <Title level={4} className='cvat-team-analytics-title'>Team Analytics</Title>
                     <Text type='secondary' className='cvat-team-analytics-scope'>
                         {scopeLabel(organization)}
-                        {' · работа в заданиях'}
+                        {t(' · работа в заданиях')}
                     </Text>
                 </div>
+                <LanguageSwitch language={language} />
                 {refresh ? <FreshnessStamp refresh={refresh} timeZone={timeZone} /> : null}
                 {/* the Settings button stays the header's last child */}
                 {showSettings ? (
@@ -360,7 +363,7 @@ export default function TeamAnalyticsView({
                         icon={<SettingOutlined />}
                         onClick={onOpenSettings}
                     >
-                        Настройки
+                        {t('Настройки')}
                     </Button>
                 ) : null}
             </div>
@@ -401,7 +404,8 @@ export default function TeamAnalyticsView({
             {refresh ? <StaleWarning refresh={refresh} timeZone={timeZone} /> : null}
             <HistoryProgress history={history} />
             <RecalculationNotice history={history} />
-            {content}
+            {/* the cards are memoized on their figures: another language draws them again */}
+            <React.Fragment key={language}>{content}</React.Fragment>
         </div>
     );
 }

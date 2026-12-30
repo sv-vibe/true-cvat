@@ -11,6 +11,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     figures: OperationsFigures;
@@ -20,13 +21,15 @@ interface Props {
 // a part this large or larger carries its share inside the bar
 const SHARE_INSIDE_FROM = 0.09;
 
-const TITLE = (
-    <>
-        Куда уходит
-        {' '}
-        <Term name='working_time'>рабочее время</Term>
-    </>
-);
+function splitTitle(): JSX.Element {
+    return (
+        <>
+            {t('Куда уходит')}
+            {' '}
+            <Term name='working_time'>{t('рабочее время')}</Term>
+        </>
+    );
+}
 
 // Where working time goes: one stacked bar of the activities, with its legend (name,
 // time, share) inside the card so every share reads without hovering. A part with no time is not drawn in
@@ -36,8 +39,8 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
     if (hasNoJobWork(figures)) {
         return (
             <section className='cvat-team-analytics-card cvat-team-analytics-split'>
-                <CardHeader title={TITLE} action={action} />
-                <div className='cvat-team-analytics-empty'>В этом периоде нет работы в заданиях</div>
+                <CardHeader title={splitTitle()} action={action} />
+                <div className='cvat-team-analytics-empty'>{t('В этом периоде нет работы в заданиях')}</div>
             </section>
         );
     }
@@ -50,6 +53,7 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
         return {
             key: row.operation,
             look,
+            name: t(look.name),
             time: formatHours(row.time_ms),
             share: formatShare(row.share),
             grow: row.time_ms, // not hours: sizes adding up to less than 1 leave a part of the bar empty
@@ -60,8 +64,8 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
     return (
         <section className='cvat-team-analytics-card cvat-team-analytics-split'>
             <CardHeader
-                title={TITLE}
-                subtitle={`${shapeWording(figures).label} · ${formatHours(figures.active_time_ms)} рабочего времени`}
+                title={splitTitle()}
+                subtitle={t('{0} · {1} рабочего времени', shapeWording(figures).label, formatHours(figures.active_time_ms))}
                 action={action}
             />
             <div className='cvat-team-analytics-split-bar'>
@@ -70,7 +74,7 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
                         key={part.key}
                         className='cvat-team-analytics-split-part'
                         hidden={!part.drawn}
-                        title={`${part.look.name}: ${part.time} (${part.share})`}
+                        title={`${part.name}: ${part.time} (${part.share})`}
                         style={{ flex: `${part.grow} 1 0`, background: part.look.color, color: part.look.ink }}
                     >
                         {part.inside}
@@ -82,7 +86,7 @@ function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
                     <li key={part.key} className='cvat-team-analytics-split-legend-item'>
                         <span className='cvat-team-analytics-swatch' style={{ background: part.look.color }} />
                         <span className='cvat-team-analytics-split-legend-name'>
-                            {part.key === 'other' ? <Term name='other'>{part.look.name}</Term> : part.look.name}
+                            {part.key === 'other' ? <Term name='other'>{part.name}</Term> : part.name}
                         </span>
                         <span className='cvat-team-analytics-value'>{part.time}</span>
                         <span className='cvat-team-analytics-value cvat-team-analytics-split-legend-share'>

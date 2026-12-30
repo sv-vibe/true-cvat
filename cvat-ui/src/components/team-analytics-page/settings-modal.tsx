@@ -18,6 +18,7 @@ import {
     SAVE_UNFINISHED, SettingsUser, TechnicalAccount, loadSettings, requestService, requestSettings, saveSettings,
     searchUsers,
 } from './service';
+import { t, useLanguage } from './language';
 
 interface Props {
     open: boolean;
@@ -49,7 +50,7 @@ const SHORTCUT_HINT = 'Когда аннотатор в третий раз за
     'больше половины), подсказка для него не появляется три дня.';
 
 export function accountLabel(account: TechnicalAccount): string {
-    return account.deleted ? `удалённая учётная запись, ID ${account.user_id}` : account.user_name;
+    return account.deleted ? t('удалённая учётная запись, ID {0}', account.user_id) : account.user_name;
 }
 
 function userLabel(user: SettingsUser): string {
@@ -66,6 +67,7 @@ export const SEARCH_MAX_LENGTH = 150;
 export default function SettingsModal({
     open, onClose, onSaved, searchDelayMs = 400, saveTimeLimitMs = SAVE_TIME_LIMIT_MS,
 }: Props): JSX.Element {
+    const language = useLanguage();
     const id = useId();
     const [loaded, setLoaded] = useState<Loaded>({ kind: 'loading' });
     const [accounts, setAccounts] = useState<TechnicalAccount[]>([]);
@@ -174,7 +176,7 @@ export default function SettingsModal({
             if (saves.current !== current) return;
             saves.current += 1;
             stopWaiting();
-            setError(SAVE_UNFINISHED);
+            setError(t(SAVE_UNFINISHED));
         }, saveTimeLimitMs);
         saveSettings(
             accounts.map((account) => account.user_id), requestSettings, hints ?? undefined,
@@ -193,23 +195,23 @@ export default function SettingsModal({
         if (!inFlight.current) onClose();
     };
 
-    let notFound = 'Пользователи не найдены';
-    if (searching) notFound = 'Поиск…';
-    else if (searchFailed) notFound = 'Не удалось выполнить поиск.';
+    let notFound = t('Пользователи не найдены');
+    if (searching) notFound = t('Поиск…');
+    else if (searchFailed) notFound = t('Не удалось выполнить поиск.');
 
     let body: JSX.Element;
     if (loaded.kind === 'loading') {
         body = (
             <div className='cvat-team-analytics-settings-loading' role='status'>
                 <Spin size='small' />
-                <span>Загрузка…</span>
+                <span>{t('Загрузка…')}</span>
             </div>
         );
     } else if (loaded.kind === 'failed') {
         body = (
             <div className='cvat-team-analytics-settings-load-failed' role='alert'>
-                <span>Не удалось загрузить настройки.</span>
-                <Button size='small' onClick={load}>Повторить</Button>
+                <span>{t('Не удалось загрузить настройки.')}</span>
+                <Button size='small' onClick={load}>{t('Повторить')}</Button>
             </div>
         );
     } else {
@@ -230,8 +232,8 @@ export default function SettingsModal({
                                     type='text'
                                     size='small'
                                     className='cvat-team-analytics-settings-remove'
-                                    aria-label={`Убрать из списка: ${accountLabel(account)}`}
-                                    title='Убрать из списка'
+                                    aria-label={t('Убрать из списка: {0}', accountLabel(account))}
+                                    title={t('Убрать из списка')}
                                     icon={<CloseOutlined />}
                                     onClick={() => setAccounts(
                                         accounts.filter((other) => other.user_id !== account.user_id),
@@ -241,12 +243,11 @@ export default function SettingsModal({
                         ))}
                     </ul>
                 ) : (
-                    <div className='cvat-team-analytics-settings-empty'>Технических учётных записей нет.</div>
+                    <div className='cvat-team-analytics-settings-empty'>{t('Технических учётных записей нет.')}</div>
                 )}
                 {/* antd's Select puts `id` on its search input, the control this label names */}
-                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
                 <label className='cvat-team-analytics-settings-picker-label' htmlFor={`${id}-picker`}>
-                    Добавить учётную запись
+                    {t('Добавить учётную запись')}
                 </label>
                 <Select
                     id={`${id}-picker`}
@@ -255,7 +256,7 @@ export default function SettingsModal({
                     showSearch
                     filterOption={false}
                     virtual={false}
-                    placeholder='Поиск пользователей по имени'
+                    placeholder={t('Поиск пользователей по имени')}
                     value={null}
                     loading={searching}
                     searchValue={query}
@@ -274,7 +275,7 @@ export default function SettingsModal({
                             <>
                                 {userLabel(user)}
                                 {' '}
-                                <span className='cvat-team-analytics-settings-listed'>уже в списке</span>
+                                <span className='cvat-team-analytics-settings-listed'>{t('уже в списке')}</span>
                             </>
                         ) : userLabel(user),
                     }))}
@@ -293,11 +294,11 @@ export default function SettingsModal({
     return (
         <Modal
             className='cvat-team-analytics-settings-modal'
-            title='Настройки Team Analytics'
+            title={t('Настройки Team Analytics')}
             open={open}
-            okText='Сохранить'
-            cancelText='Отмена'
-            wrapProps={{ lang: 'ru' }}
+            okText={t('Сохранить')}
+            cancelText={t('Отмена')}
+            wrapProps={{ lang: language }}
             closable={false}
             // antd 5.17 gives its own close button the fixed label "Close", so the modal brings its own. It sits
             // beside the content, not in the title, so that the dialog is still named by the title alone
@@ -308,7 +309,7 @@ export default function SettingsModal({
                         type='text'
                         size='small'
                         className='cvat-team-analytics-settings-close'
-                        aria-label='Закрыть'
+                        aria-label={t('Закрыть')}
                         icon={<CloseOutlined />}
                         disabled={saving}
                         onClick={cancel}
@@ -325,11 +326,11 @@ export default function SettingsModal({
             destroyOnClose
         >
             <section className='cvat-team-analytics-settings-section' aria-labelledby={`${id}-title`}>
-                <h3 id={`${id}-title`} className='cvat-team-analytics-settings-title'>Технические учётные записи</h3>
-                <p className='cvat-team-analytics-settings-text'>{TECHNICAL_ACCOUNT}</p>
+                <h3 id={`${id}-title`} className='cvat-team-analytics-settings-title'>{t('Технические учётные записи')}</h3>
+                <p className='cvat-team-analytics-settings-text'>{t(TECHNICAL_ACCOUNT)}</p>
                 {body}
                 <p className='cvat-team-analytics-settings-text cvat-team-analytics-settings-applies'>
-                    Изменение применяется ко всем прошлым периодам при следующей загрузке страницы.
+                    {t('Изменение применяется ко всем прошлым периодам при следующей загрузке страницы.')}
                 </p>
             </section>
             {loaded.kind === 'ready' && hints !== null ? (
@@ -338,14 +339,14 @@ export default function SettingsModal({
                     aria-labelledby={`${id}-hints-title`}
                 >
                     <h3 id={`${id}-hints-title`} className='cvat-team-analytics-settings-title'>
-                        Подсказки о горячих клавишах
+                        {t('Подсказки о горячих клавишах')}
                     </h3>
-                    <p className='cvat-team-analytics-settings-text'>{SHORTCUT_HINT}</p>
+                    <p className='cvat-team-analytics-settings-text'>{t(SHORTCUT_HINT)}</p>
                     <Checkbox checked={hints} disabled={saving} onChange={(event) => setHints(event.target.checked)}>
-                        Показывать подсказки аннотаторам
+                        {t('Показывать подсказки аннотаторам')}
                     </Checkbox>
                     <p className='cvat-team-analytics-settings-text cvat-team-analytics-settings-applies'>
-                        Изменение действует для каждого пользователя после следующей загрузки страницы CVAT.
+                        {t('Изменение действует для каждого пользователя после следующей загрузки страницы CVAT.')}
                     </p>
                 </section>
             ) : null}

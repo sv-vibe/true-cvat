@@ -8,6 +8,7 @@ import { AnnotatorWorkingTime, Rest } from '../service';
 import { SplitScope } from '../operations';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     rows: AnnotatorWorkingTime[];
@@ -24,12 +25,12 @@ interface Props {
 
 // Working time per annotator: the largest rows (within the project filter) and the rest as one line.
 function WorkingTimeByAnnotatorCard({
-    rows, rest, legacy = false, shapes, selected, onPick, periodLabel = 'За 7 дней', onFullView,
+    rows, rest, legacy = false, shapes, selected, onPick, periodLabel = t('За 7 дней'), onFullView,
 }: Props): JSX.Element {
     return (
         <WorkingTimeBreakdown
             kind='annotator'
-            title={<><Term name='working_time'>Рабочее время</Term> по аннотаторам</>}
+            title={<><Term name='working_time'>{t('Рабочее время')}</Term>{' '}{t('по аннотаторам')}</>}
             subtitle={periodLabel}
             rows={rows.map((row) => ({
                 id: row.user_id,

@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 
 import Segmented from './segmented';
 import { BarPart } from './operations';
+import { t } from './language';
 
 // The toolbar, list and table of a full view: every row, searchable and sortable by value or by name, with
 // names shown whole. Rank and share belong to the row (given over all rows), so a found row keeps them.
@@ -68,16 +69,16 @@ function Toolbar({
             />
             <Segmented
                 className='cvat-team-analytics-full-segments'
-                label='Сортировка'
-                options={[{ key: 'value', label: 'По значению' }, { key: 'name', label: 'По имени' }] as { key: Sort; label: string }[]}
+                label={t('Сортировка')}
+                options={[{ key: 'value', label: t('По значению') }, { key: 'name', label: t('По имени') }] as { key: Sort; label: string }[]}
                 value={sort}
                 onChange={onSort}
             />
             {rowsKind && onRows ? (
                 <Segmented
                     className='cvat-team-analytics-full-segments'
-                    label='Строки'
-                    options={[{ key: 'annotators', label: 'Аннотаторы' }, { key: 'projects', label: 'Проекты' }] as
+                    label={t('Строки')}
+                    options={[{ key: 'annotators', label: t('Аннотаторы') }, { key: 'projects', label: t('Проекты') }] as
                         { key: RowsKind; label: string }[]}
                     value={rowsKind}
                     onChange={onRows}
@@ -96,7 +97,7 @@ export function arrange<T extends { name: string; searchText?: string }>(rows: T
 }
 
 function NoMatch(): JSX.Element {
-    return <div className='cvat-team-analytics-full-no-match'>По этому запросу ничего не найдено.</div>;
+    return <div className='cvat-team-analytics-full-no-match'>{t('По этому запросу ничего не найдено.')}</div>;
 }
 
 interface ListProps extends Omit<ToolbarProps, 'query' | 'onQuery' | 'sort' | 'onSort'> {
@@ -133,7 +134,7 @@ export function FullList({
                         {withExtra ? <span>{extraHeader}</span> : null}
                         <span />
                         <span className='cvat-team-analytics-full-value'>{valueHeader}</span>
-                        <span className='cvat-team-analytics-full-share'>Доля</span>
+                        <span className='cvat-team-analytics-full-share'>{t('Доля')}</span>
                         {withNote ? <span className='cvat-team-analytics-full-note'>{noteHeader}</span> : null}
                     </div>
                     {shown.map((row) => {

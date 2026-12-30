@@ -57,7 +57,13 @@ a.cvat-team-analytics-breakdown-row {
     font-size: $ta-font-md;
     line-height: $ta-line-md;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
+
+    // a row that is a link: only its name is underlined, under the pointer
+    &[href]:hover > .cvat-team-analytics-name {
+        text-decoration: underline;
+    }
 
     & + & {
         margin-top: $grid-unit-size;

@@ -8,11 +8,12 @@ import {
     Details, DetailsKind, DetailsRow, ProjectNames,
 } from '../service';
 import {
-    MISSING, NBSP, exactHours, formatCount, formatHours, formatNumber, formatSeconds, formatShare, projectName,
+    MISSING, exactHours, formatCount, formatHours, formatNumber, formatSeconds, formatShare, projectName,
 } from '../format';
 import { plural } from '../plural';
 import { Term, TERM_LABELS } from '../definitions';
 import { Section } from '../section';
+import { t } from '../language';
 
 interface Props {
     // null until the first answer
@@ -39,7 +40,7 @@ const NOT_RECORDED = 'Не записано';
 
 function rowName(row: DetailsRow, by: DetailsKind, names: ProjectNames): string {
     if (by === 'projects') return projectName(row.id, names);
-    return row.user_name || `Аннотатор #${row.id}`;
+    return row.user_name || t('Аннотатор #{0}', row.id);
 }
 
 function hotkeyShare(row: DetailsRow): string {
@@ -48,7 +49,7 @@ function hotkeyShare(row: DetailsRow): string {
 
 function pagerLabel(details: Details): string {
     const first = (details.page - 1) * details.page_size + 1;
-    return `${first}–${first + details.rows.length - 1} из ${formatCount(details.total)}`;
+    return t('{0}–{1} из {2}', first, first + details.rows.length - 1, formatCount(details.total));
 }
 
 // The details table: every figure for every annotator or every project, ten rows a page, searchable by
@@ -67,13 +68,13 @@ function DetailsTableCard({
 
     let body: JSX.Element | null = null;
     if (!details) {
-        body = failed ? <p className='cvat-team-analytics-empty'>Не удалось загрузить подробности.</p> : null;
+        body = failed ? <p className='cvat-team-analytics-empty'>{t('Не удалось загрузить подробности.')}</p> : null;
     } else if (details.processed === false) {
-        body = <p className='cvat-team-analytics-empty'>Этот период ещё не обработан.</p>;
+        body = <p className='cvat-team-analytics-empty'>{t('Этот период ещё не обработан.')}</p>;
     } else if (details.total === 0) {
         body = (
             <p className='cvat-team-analytics-empty'>
-                {search.trim() ? 'По этому запросу ничего не найдено.' : 'В этом периоде нет работы в заданиях'}
+                {search.trim() ? t('По этому запросу ничего не найдено.') : t('В этом периоде нет работы в заданиях')}
             </p>
         );
     }
@@ -85,7 +86,7 @@ function DetailsTableCard({
             busy={pending}
             actions={(
                 <>
-                    <div role='group' aria-label='Строки таблицы' className='cvat-team-analytics-details-segments'>
+                    <div role='group' aria-label={t('Строки таблицы')} className='cvat-team-analytics-details-segments'>
                         {KINDS.map((option) => (
                             <button
                                 key={option.key}
@@ -93,15 +94,15 @@ function DetailsTableCard({
                                 aria-pressed={option.key === by}
                                 onClick={() => onBy?.(option.key)}
                             >
-                                {option.label}
+                                {t(option.label)}
                             </button>
                         ))}
                     </div>
                     <input
                         type='search'
                         className='cvat-team-analytics-details-search'
-                        aria-label={finding ? 'Найти проект' : 'Найти аннотатора'}
-                        placeholder={finding ? 'Найти проект' : 'Найти аннотатора'}
+                        aria-label={finding ? t('Найти проект') : t('Найти аннотатора')}
+                        placeholder={finding ? t('Найти проект') : t('Найти аннотатора')}
                         value={search}
                         onChange={(event) => onSearch?.(event.target.value)}
                     />
@@ -113,7 +114,7 @@ function DetailsTableCard({
                 <div className='cvat-team-analytics-card'>
                     {failed && details ? (
                         <p className='cvat-team-analytics-details-stale' role='status'>
-                            Не удалось обновить подробности; в таблице данные для прежнего выбора.
+                            {t('Не удалось обновить подробности; в таблице данные для прежнего выбора.')}
                         </p>
                     ) : null}
                     {shown && shown.total > 0 ? (
@@ -122,20 +123,20 @@ function DetailsTableCard({
                                 <thead>
                                     <tr>
                                         <th className='cvat-team-analytics-details-name'>
-                                            {projects ? 'Проект' : 'Аннотатор'}
+                                            {projects ? t('Проект') : t('Аннотатор')}
                                         </th>
-                                        <th>{projects ? 'Аннотаторы' : 'Проекты'}</th>
-                                        <th><Term name='session'>Сессии</Term></th>
-                                        <th><Term name='working_time'>Рабочее время</Term></th>
-                                        <th>Нарисовано</th>
-                                        <th>Вставлено</th>
-                                        <th>Распространено</th>
-                                        <th>{legacy ? 'Сохранённые боксы' : <Term name='model'>{TERM_LABELS.model}</Term>}</th>
-                                        <th>Подгонки</th>
-                                        <th>Смены класса</th>
-                                        <th>Удаления</th>
-                                        <th><Term name='time_per_operation'>Ср. время создания</Term></th>
-                                        <th>Доля горячих клавиш</th>
+                                        <th>{projects ? t('Аннотаторы') : t('Проекты')}</th>
+                                        <th><Term name='session'>{t('Сессии')}</Term></th>
+                                        <th><Term name='working_time'>{t('Рабочее время')}</Term></th>
+                                        <th>{t('Нарисовано')}</th>
+                                        <th>{t('Вставлено')}</th>
+                                        <th>{t('Распространено')}</th>
+                                        <th>{legacy ? t('Сохранённые боксы') : <Term name='model'>{t(TERM_LABELS.model)}</Term>}</th>
+                                        <th>{t('Подгонки')}</th>
+                                        <th>{t('Смены класса')}</th>
+                                        <th>{t('Удаления')}</th>
+                                        <th><Term name='time_per_operation'>{t('Ср. время создания')}</Term></th>
+                                        <th>{t('Доля горячих клавиш')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -162,14 +163,14 @@ function DetailsTableCard({
                                                 <td>{formatCount(legacy ? row.saved_boxes : row.model)}</td>
                                                 <td>{formatCount(row.alignments)}</td>
                                                 {legacy ? (
-                                                    <td className='cvat-team-analytics-not-recorded'>{NOT_RECORDED}</td>
+                                                    <td className='cvat-team-analytics-not-recorded'>{t(NOT_RECORDED)}</td>
                                                 ) : (
                                                     <td>{formatCount(row.class_changes)}</td>
                                                 )}
                                                 <td>{formatCount(row.deletions)}</td>
                                                 <td>{formatSeconds(row.average_create_ms)}</td>
                                                 {legacy ? (
-                                                    <td className='cvat-team-analytics-not-recorded'>{NOT_RECORDED}</td>
+                                                    <td className='cvat-team-analytics-not-recorded'>{t(NOT_RECORDED)}</td>
                                                 ) : (
                                                     <td>{hotkeyShare(row)}</td>
                                                 )}
@@ -190,24 +191,24 @@ function DetailsTableCard({
                                         disabled={shown.page <= 1}
                                         onClick={() => onPage?.(shown.page - 1)}
                                     >
-                                        Назад
+                                        {t('Назад')}
                                     </button>
                                     <button
                                         type='button'
                                         disabled={shown.page >= pages}
                                         onClick={() => onPage?.(shown.page + 1)}
                                     >
-                                        Вперёд
+                                        {t('Вперёд')}
                                     </button>
                                 </>
                             ) : null}
                             {shown.technical_accounts ? (
                                 <span className='cvat-team-analytics-details-hint'>
                                     {plural(shown.technical_accounts, [
-                                        `${technical}${NBSP}техническая учётная запись не входит в списки аннотаторов`,
-                                        `${technical}${NBSP}технические учётные записи не входят в списки аннотаторов`,
-                                        `${technical}${NBSP}технических учётных записей не входят в списки аннотаторов`,
-                                    ])}
+                                        '{0}\u00a0техническая учётная запись не входит в списки аннотаторов',
+                                        '{0}\u00a0технические учётные записи не входят в списки аннотаторов',
+                                        '{0}\u00a0технических учётных записей не входят в списки аннотаторов',
+                                    ], technical)}
                                 </span>
                             ) : null}
                         </div>

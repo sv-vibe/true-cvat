@@ -10,6 +10,7 @@ import { taskAddress, taskName } from '../format';
 import useTaskNames from '../use-task-names';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     rows: TaskWorkingTime[];
@@ -27,14 +28,14 @@ interface Props {
 // The tasks worked on in the period: the largest rows (within both filters) and the rest as one line. With an
 // annotator selected these are that annotator's tasks and hours. A row opens its task.
 function WorkingTimeByTaskCard({
-    rows, rest, legacy = false, shapes, periodLabel = 'За 7 дней', annotator = null, onFullView,
+    rows, rest, legacy = false, shapes, periodLabel = t('За 7 дней'), annotator = null, onFullView,
 }: Props): JSX.Element {
     const names = useTaskNames(rows.map((row) => row.task_id));
     return (
         <WorkingTimeBreakdown
             kind='task'
-            title={<><Term name='working_time'>Рабочее время</Term> по задачам</>}
-            subtitle={`${periodLabel} · ${annotator ?? 'Все аннотаторы'}`}
+            title={<><Term name='working_time'>{t('Рабочее время')}</Term>{' '}{t('по задачам')}</>}
+            subtitle={`${periodLabel} · ${annotator ?? t('Все аннотаторы')}`}
             rows={rows.map((row) => ({
                 id: row.task_id,
                 name: taskName(row.task_id, names),

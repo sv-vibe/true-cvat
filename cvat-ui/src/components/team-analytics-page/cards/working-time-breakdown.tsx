@@ -15,6 +15,7 @@ import {
 } from '../operations';
 import { FullViewButton, ShowAllButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
+import { t } from '../language';
 
 export interface BreakdownRow {
     id: number;
@@ -53,17 +54,19 @@ function restLabel(kind: string, count: number): string {
     const n = `${formatCount(count)}${NBSP}`;
     if (kind === 'project') {
         return plural(count, [
-            `Ещё ${n}проект не показан`, `Ещё ${n}проекта не показаны`, `Ещё ${n}проектов не показано`,
-        ]);
+            'Ещё {0}проект не показан',
+            'Ещё {0}проекта не показаны',
+            'Ещё {0}проектов не показано',
+        ], n);
     }
     if (kind === 'task') {
-        return plural(count, [
-            `Ещё ${n}задача не показана`, `Ещё ${n}задачи не показаны`, `Ещё ${n}задач не показано`,
-        ]);
+        return plural(count, ['Ещё {0}задача не показана', 'Ещё {0}задачи не показаны', 'Ещё {0}задач не показано'], n);
     }
     return plural(count, [
-        `Ещё ${n}аннотатор не показан`, `Ещё ${n}аннотатора не показаны`, `Ещё ${n}аннотаторов не показано`,
-    ]);
+        'Ещё {0}аннотатор не показан',
+        'Ещё {0}аннотатора не показаны',
+        'Ещё {0}аннотаторов не показано',
+    ], n);
 }
 
 // A row's bar: its operation parts as the full view draws them (operations.ts).
@@ -73,7 +76,7 @@ function barParts(row: BreakdownRow, scope: SplitScope): BarPart[] {
         key: 'working',
         color: UNSPLIT_COLOR,
         grow: 1,
-        title: `${row.name}: ${formatHours(row.working_time_ms)}, без разбивки по операциям`,
+        title: t('{0}: {1}, без разбивки по операциям', row.name, formatHours(row.working_time_ms)),
     }];
 }
 
@@ -101,13 +104,13 @@ export default function WorkingTimeBreakdown({
                                 className='cvat-team-analytics-breakdown-legend-swatch'
                                 style={{ background: OPERATION_LOOKS[key].color }}
                             />
-                            {OPERATION_LOOKS[key].name}
+                            {t(OPERATION_LOOKS[key].name)}
                         </span>
                     ))}
                 </div>
             ) : null}
             {rows.length === 0 ? (
-                <Text type='secondary' className='cvat-team-analytics-empty'>В этом периоде нет работы в заданиях</Text>
+                <Text type='secondary' className='cvat-team-analytics-empty'>{t('В этом периоде нет работы в заданиях')}</Text>
             ) : rows.map((row) => {
                 const className = `cvat-team-analytics-${kind}-row cvat-team-analytics-breakdown-row`;
                 const hint = `${row.name}: ${exactHours(row.working_time_ms)}`;

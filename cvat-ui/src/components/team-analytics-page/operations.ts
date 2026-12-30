@@ -6,6 +6,7 @@ import {
     ActivityName, OperationName, OperationRow, OperationsFigures, RowOperations,
 } from './service';
 import { formatHours } from './format';
+import { t } from './language';
 
 // Each activity has one name and one colour everywhere on the page.
 export interface OperationLook {
@@ -58,7 +59,7 @@ export function operationParts(operations: RowOperations, name: string, scope: S
         const look = OPERATION_LOOKS[key];
         const time = operations[key]?.time_ms ?? 0;
         return {
-            key, color: look.color, grow: time, title: `${name} · ${look.name}: ${formatHours(time)}`,
+            key, color: look.color, grow: time, title: `${name} · ${t(look.name)}: ${formatHours(time)}`,
         };
     }).filter((part) => part.grow > 0);
 }

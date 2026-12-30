@@ -7,9 +7,10 @@
 
 import { Trends, TrendPoint } from './service';
 import {
-    NBSP, formatCount, formatNumber, formatSeconds, shortCount,
+    formatCount, formatNumber, formatSeconds, shortCount,
 } from './format';
 import { shapeWording } from './shapes';
+import { t } from './language';
 
 export const MAX_COMPARED = 5;
 
@@ -60,7 +61,7 @@ export interface TrendMetric {
 const HOUR_MS = 3600000;
 
 function hours(value: number): string {
-    return `${formatNumber(value, 1)}${NBSP}ч`;
+    return t('{0}\u00a0ч', formatNumber(value, 1));
 }
 
 export function trendMetrics(trends: Pick<Trends, 'shapes' | 'step'>): TrendMetric[] {
@@ -69,16 +70,16 @@ export function trendMetrics(trends: Pick<Trends, 'shapes' | 'step'>): TrendMetr
     return [
         {
             key: 'working_time',
-            title: 'Рабочее время',
-            unit: monthly ? 'часов в месяц' : 'часов в неделю',
+            title: t('Рабочее время'),
+            unit: monthly ? t('часов в месяц') : t('часов в неделю'),
             read: (point) => ({ kind: 'value', value: point.working_time_ms / HOUR_MS }),
             show: hours,
-            tick: (value) => `${formatNumber(value)}${NBSP}ч`,
+            tick: (value) => t('{0}\u00a0ч', formatNumber(value)),
         },
         {
             key: 'boxes',
             title: wording.created,
-            unit: 'нарисовано, вставлено и распространено',
+            unit: t('нарисовано, вставлено и распространено'),
             read: (point) => (point.boxes === null ? { kind: 'not-recorded' } : { kind: 'value', value: point.boxes }),
             show: formatCount,
             tick: shortCount,
@@ -86,18 +87,18 @@ export function trendMetrics(trends: Pick<Trends, 'shapes' | 'step'>): TrendMetr
         {
             key: 'average',
             title: wording.average,
-            unit: 'секунды, все способы аннотаторов',
+            unit: t('секунды, все способы аннотаторов'),
             read: (point) => {
                 if (point.boxes === null) return { kind: 'not-recorded' };
                 return point.average_ms === null ? { kind: 'none' } : { kind: 'value', value: point.average_ms / 1000 };
             },
             show: (value) => formatSeconds(value * 1000),
-            tick: (value) => `${formatNumber(value)}${NBSP}с`,
+            tick: (value) => t('{0}\u00a0с', formatNumber(value)),
         },
         {
             key: 'hotkey_share',
-            title: 'Доля горячих клавиш',
-            unit: 'процент от действий клавишами и мышью',
+            title: t('Доля горячих клавиш'),
+            unit: t('процент от действий клавишами и мышью'),
             read: (point) => {
                 if (!point.hotkey_recorded) return { kind: 'not-recorded' };
                 return point.hotkey_share === null ? { kind: 'none' } : { kind: 'value', value: point.hotkey_share * 100 };

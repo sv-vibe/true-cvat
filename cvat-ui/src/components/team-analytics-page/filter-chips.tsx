@@ -7,6 +7,7 @@ import React from 'react';
 import { Filters } from './filters';
 import { FilterKind, FilterOption, FilterOptions } from './service';
 import FilterSelect from './filter-select';
+import { t } from './language';
 
 interface Props {
     filters: Filters;
@@ -27,17 +28,17 @@ interface Props {
 export default function FilterChips({
     filters, projectLabel, annotatorLabel, onChange, loadOptions, optionsKey, projectNameOf,
 }: Props): JSX.Element {
-    const annotatorName = (option: FilterOption): string => option.user_name ?? `Аннотатор #${option.id}`;
+    const annotatorName = (option: FilterOption): string => option.user_name ?? t('Аннотатор #{0}', option.id);
     const projectName = (option: FilterOption): string => (
-        projectNameOf ? projectNameOf(option.id) : `Проект #${option.id}`
+        projectNameOf ? projectNameOf(option.id) : t('Проект #{0}', option.id)
     );
     return (
         <div className='cvat-team-analytics-filter-chips'>
             <FilterSelect
                 kind='project'
-                label='Проект'
-                allLabel='Все проекты'
-                value={filters.project === null ? 'Все проекты' : projectLabel}
+                label={t('Проект')}
+                allLabel={t('Все проекты')}
+                value={filters.project === null ? t('Все проекты') : projectLabel}
                 selected={filters.project}
                 load={loadOptions ? () => loadOptions('projects') : undefined}
                 optionsKey={optionsKey}
@@ -46,9 +47,9 @@ export default function FilterChips({
             />
             <FilterSelect
                 kind='annotator'
-                label='Аннотатор'
-                allLabel='Все аннотаторы'
-                value={filters.annotator === null ? 'Все аннотаторы' : annotatorLabel}
+                label={t('Аннотатор')}
+                allLabel={t('Все аннотаторы')}
+                value={filters.annotator === null ? t('Все аннотаторы') : annotatorLabel}
                 selected={filters.annotator}
                 load={loadOptions ? () => loadOptions('annotators') : undefined}
                 optionsKey={optionsKey}

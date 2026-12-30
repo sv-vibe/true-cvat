@@ -8,12 +8,13 @@ import Text from 'antd/lib/typography/Text';
 
 import { InputFigures } from '../service';
 import {
-    NBSP, formatCount, formatShare, shortCount,
+    formatCount, formatShare, shortCount,
 } from '../format';
 import { plural } from '../plural';
 import { HotkeyLabels, hotkeyLabel } from '../hotkeys';
 import { FullViewButton, ShowAllButton } from '../full-view-button';
 import { Section } from '../section';
+import { t } from '../language';
 
 interface Props {
     // null: the service sent no keyboard figures
@@ -57,10 +58,9 @@ function KeyboardMouseCard({
     if (!figures || !recorded) {
         body = (
             <div className='cvat-team-analytics-keyboard-not-recorded cvat-team-analytics-empty'>
-                <Text strong>Использование горячих клавиш в этом периоде не записывалось</Text>
+                <Text strong>{t('Использование горячих клавиш в этом периоде не записывалось')}</Text>
                 <Text type='secondary'>
-                    Горячие клавиши и действия мышью записываются со дня запуска нового учёта действий.
-                    Чтобы увидеть их, выберите более поздний период.
+                    {t('Горячие клавиши и действия мышью записываются со дня запуска нового учёта действий. Чтобы увидеть их, выберите более поздний период.')}
                 </Text>
             </div>
         );
@@ -81,41 +81,40 @@ function KeyboardMouseCard({
                 <div className='cvat-team-analytics-keyboard-totals'>
                     <div className='cvat-team-analytics-keyboard-figures'>
                         <Figure
-                            label='Действия горячими клавишами'
+                            label={t('Действия горячими клавишами')}
                             value={shortCount(figures.hotkey_actions)}
-                            title={`Точное значение: ${formatCount(figures.hotkey_actions)}`}
+                            title={t('Точное значение: {0}', formatCount(figures.hotkey_actions))}
                         />
                         <Figure
-                            label='Действия мышью'
+                            label={t('Действия мышью')}
                             value={shortCount(figures.mouse_actions)}
-                            title={`Точное значение: ${formatCount(figures.mouse_actions)}`}
+                            title={t('Точное значение: {0}', formatCount(figures.mouse_actions))}
                         />
-                        <Figure label='Доля горячих клавиш' value={formatShare(figures.hotkey_share)} />
+                        <Figure label={t('Доля горячих клавиш')} value={formatShare(figures.hotkey_share)} />
                         {typeof figures.hints_shown === 'number' ? (
                             <Figure
-                                label='Показано подсказок'
+                                label={t('Показано подсказок')}
                                 value={shortCount(figures.hints_shown)}
-                                title={`Точное значение: ${formatCount(figures.hints_shown)}. ${HINTS_EXPLAINED}`}
+                                title={t('Точное значение: {0}. {1}', formatCount(figures.hints_shown), t(HINTS_EXPLAINED))}
                             />
                         ) : null}
                     </div>
                     <div
                         className='cvat-team-analytics-keyboard-share'
                         title={plural(figures.hotkey_actions, [
-                            `${hotkeys}${NBSP}действие горячей клавишей из ${total}`,
-                            `${hotkeys}${NBSP}действия горячими клавишами из ${total}`,
-                            `${hotkeys}${NBSP}действий горячими клавишами из ${total}`,
-                        ])}
+                            '{0}\u00a0действие горячей клавишей из {1}',
+                            '{0}\u00a0действия горячими клавишами из {1}',
+                            '{0}\u00a0действий горячими клавишами из {1}',
+                        ], hotkeys, total)}
                     >
                         <div style={{ width: `${Math.round((figures.hotkey_share ?? 0) * 1000) / 10}%` }} />
                     </div>
                     <p className='cvat-team-analytics-keyboard-note'>
-                        Действие мышью — это щелчок по кнопке, меню или элементу боковой панели. Щелчки по
-                        самому холсту — это рисование и правка, поэтому с горячими клавишами они не сравниваются.
+                        {t('Действие мышью — это щелчок по кнопке, меню или элементу боковой панели. Щелчки по самому холсту — это рисование и правка, поэтому с горячими клавишами они не сравниваются.')}
                     </p>
                 </div>
                 <div className='cvat-team-analytics-keyboard-top'>
-                    <div className='cvat-team-analytics-keyboard-top-title'>Самые частые горячие клавиши</div>
+                    <div className='cvat-team-analytics-keyboard-top-title'>{t('Самые частые горячие клавиши')}</div>
                     {figures.top_hotkeys.length ? (
                         <ul className='cvat-team-analytics-hotkeys' style={columns}>
                             {figures.top_hotkeys.map((row) => {
@@ -145,17 +144,17 @@ function KeyboardMouseCard({
                         </ul>
                     ) : (
                         <div className='cvat-team-analytics-hotkeys-none cvat-team-analytics-empty'>
-                            В этом периоде нет действий горячими клавишами
+                            {t('В этом периоде нет действий горячими клавишами')}
                         </div>
                     )}
                     {figures.rest.count > 0 ? (
                         <div className='cvat-team-analytics-hotkeys-rest'>
                             <span>
                                 {plural(figures.rest.count, [
-                                    `${formatCount(figures.rest.count)}${NBSP}другая горячая клавиша не показана`,
-                                    `${formatCount(figures.rest.count)}${NBSP}другие горячие клавиши не показаны`,
-                                    `${formatCount(figures.rest.count)}${NBSP}других горячих клавиш не показано`,
-                                ])}
+                                    '{0}\u00a0другая горячая клавиша не показана',
+                                    '{0}\u00a0другие горячие клавиши не показаны',
+                                    '{0}\u00a0других горячих клавиш не показано',
+                                ], formatCount(figures.rest.count))}
                             </span>
                             {' '}
                             <span className='cvat-team-analytics-value'>{formatCount(figures.rest.actions)}</span>

@@ -241,11 +241,16 @@ $full-share-width: $grid-unit-size * 6;
 
     // a row that opens a page (a task) keeps the text colour of the others
     &[href] {
+        text-decoration: none;
         cursor: pointer;
 
         &:hover {
             background: $ta-fill-soft;
             color: $ta-text;
+        }
+
+        &:hover > .cvat-team-analytics-full-name {
+            text-decoration: underline;
         }
     }
 

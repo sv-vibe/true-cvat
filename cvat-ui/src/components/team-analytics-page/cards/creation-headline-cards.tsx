@@ -11,6 +11,7 @@ import { METHOD_NAMES } from '../creation-methods';
 import { operationRow } from '../operations';
 import { shapeWording } from '../shapes';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     figures: OperationsFigures;
@@ -24,7 +25,7 @@ function perMethod(methods: CreationMethods): JSX.Element[] {
         <React.Fragment key={row.method}>
             {index ? ' ' : null}
             <span className='cvat-team-analytics-headline-note-part'>
-                {`${index ? '· ' : ''}${METHOD_NAMES[row.method].toLowerCase()} ${formatSeconds(row.average_ms)}`}
+                {`${index ? '· ' : ''}${t(METHOD_NAMES[row.method]).toLowerCase()} ${formatSeconds(row.average_ms)}`}
             </span>
         </React.Fragment>
     ));
@@ -41,13 +42,13 @@ function CreationHeadlineCards({ figures, methods }: Props): JSX.Element {
         <>
             <section
                 className='cvat-team-analytics-card cvat-team-analytics-objects-created cvat-team-analytics-headline'
-                title={`Точное значение: ${formatCount(objects)}`}
+                title={t('Точное значение: {0}', formatCount(objects))}
             >
                 <Text type='secondary' className='cvat-team-analytics-headline-label'>{wording.created}</Text>
                 <div className='cvat-team-analytics-headline-value'>{shortCount(objects)}</div>
                 <Text type='secondary' className='cvat-team-analytics-headline-note'>
                     {methods?.model ?
-                        `аннотаторами · плюс ${shortCount(methods.model.objects)} моделью` : 'аннотаторами'}
+                        t('аннотаторами · плюс {0} моделью', shortCount(methods.model.objects)) : t('аннотаторами')}
                 </Text>
             </section>
             <section className='cvat-team-analytics-card cvat-team-analytics-average-creation cvat-team-analytics-headline'>
@@ -56,7 +57,7 @@ function CreationHeadlineCards({ figures, methods }: Props): JSX.Element {
                 </Text>
                 <div className='cvat-team-analytics-headline-value'>{formatSeconds(creation?.average_ms ?? null)}</div>
                 <Text type='secondary' className='cvat-team-analytics-headline-note'>
-                    {methods ? perMethod(methods) : 'на создание одного'}
+                    {methods ? perMethod(methods) : t('на создание одного')}
                 </Text>
             </section>
         </>

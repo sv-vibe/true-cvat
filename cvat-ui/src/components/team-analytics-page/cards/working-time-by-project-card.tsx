@@ -9,6 +9,7 @@ import { SplitScope } from '../operations';
 import { projectName } from '../format';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
+import { t } from '../language';
 
 interface Props {
     rows: ProjectWorkingTime[];
@@ -26,12 +27,12 @@ interface Props {
 
 // Working time per project: the largest rows (within the annotator filter) and the rest as one line.
 function WorkingTimeByProjectCard({
-    rows, rest, legacy = false, shapes, names, selected, onPick, periodLabel = 'За 7 дней', onFullView,
+    rows, rest, legacy = false, shapes, names, selected, onPick, periodLabel = t('За 7 дней'), onFullView,
 }: Props): JSX.Element {
     return (
         <WorkingTimeBreakdown
             kind='project'
-            title={<><Term name='working_time'>Рабочее время</Term> по проектам</>}
+            title={<><Term name='working_time'>{t('Рабочее время')}</Term>{' '}{t('по проектам')}</>}
             subtitle={periodLabel}
             rows={rows.map((row) => ({
                 id: row.project_id,

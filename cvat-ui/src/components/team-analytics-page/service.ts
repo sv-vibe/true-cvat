@@ -6,6 +6,7 @@
 // project names and the settings), asked through cvat-core. Tests replace `requestService` and `requestSettings`.
 
 import { getCore, ServerError } from 'cvat-core-wrapper';
+import { t } from './language';
 
 export const TEAM_ANALYTICS_PATH = '/team-analytics';
 // the API path under cvat-core's API root (`core.config.backendAPI`, '/api')
@@ -781,18 +782,18 @@ export async function saveSettings(
             ...(shortcutHints === undefined ? {} : { shortcut_hints: shortcutHints }),
         });
     } catch {
-        return { kind: 'failed', error: SAVE_UNFINISHED };
+        return { kind: 'failed', error: t(SAVE_UNFINISHED) };
     }
     if (succeeded(answer) && readableSettings(answer.body)) return { kind: 'saved', settings: answer.body };
     if (answer.status === 400) {
         const reason = answer.message || answer.body?.detail;
-        return { kind: 'failed', error: reason ? `Сервер не принял список: ${reason}` : 'Список отклонён.' };
+        return { kind: 'failed', error: reason ? t('Сервер не принял список: {0}', reason) : t('Список отклонён.') };
     }
-    if (answer.status === 401) return { kind: 'failed', error: 'Сеанс завершён. Войдите снова, чтобы сохранить.' };
+    if (answer.status === 401) return { kind: 'failed', error: t('Сеанс завершён. Войдите снова, чтобы сохранить.') };
     if (answer.status === 403) {
-        return { kind: 'failed', error: 'Настройки Team Analytics могут менять только администраторы.' };
+        return { kind: 'failed', error: t('Настройки Team Analytics могут менять только администраторы.') };
     }
-    return { kind: 'failed', error: SAVE_UNFINISHED };
+    return { kind: 'failed', error: t(SAVE_UNFINISHED) };
 }
 
 // Users of the whole instance whose user name, first or last name contains `search` (at most 20, by user name),
