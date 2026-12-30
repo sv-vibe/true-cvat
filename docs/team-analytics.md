@@ -58,6 +58,7 @@ All addresses start with `/api/team-analytics/` and have no trailing slash. They
 | `GET`, `PUT` | `/api/team-analytics/settings` | server, Postgres |
 | `GET` | `/api/team-analytics/settings/users` | server, Postgres |
 | `GET` | `/api/team-analytics/project-names` | server, Postgres |
+| `GET` | `/api/team-analytics/task-names` | server, Postgres |
 | `GET` | `/api/team-analytics/client-settings` | server, Postgres |
 
 Only [administrators](../GLOSSARY.md#administrator) get answers, except from `client-settings`, which answers every signed-in user ([access](access.md#team-analytics)). For a probe, use `status` with an administrator's credentials:

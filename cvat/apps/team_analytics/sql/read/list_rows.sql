@@ -1,20 +1,22 @@
--- Every row of a full view for [from, to): one row per annotator ({by_project} = 0) or per project
--- ({by_project} = 1; project_id 0 = No project), largest working time first, then by name and id. The
--- overview's rows by annotator and by project are this list's first rows with working time and its rest
--- is the others with working time (rows.py), so a row's operations are the same in both.
+-- Every row of a full view for [from, to): one row per annotator ({by} = 'annotators'), per project
+-- ({by} = 'projects'; project_id 0 = No project) or per task ({by} = 'tasks'), largest working time first,
+-- then by name and id. The overview's rows by annotator, by project and by task are this list's first rows
+-- with working time and its rest is the others with working time (rows.py), so a row's operations are the
+-- same in both.
 -- The caller drops the row dimension's own filter (every annotator stays listed while one is selected);
--- the other filter narrows as on the overview. Technical accounts are not annotators.
+-- the other filter narrows as on the overview, and both narrow the tasks. Technical accounts are not
+-- annotators.
 -- Per row: working time and its share of all rows' working time; each operation's objects, timed objects,
 -- time and average (of timed_ms); other shapes, other edits and viewing (time only, as on the overview);
 -- Other = max(0, working time - time of every activity) of the row; creation split by method
 -- (a stored 'redone' counts as drawn, as in read/overview_creation_methods.sql); Model (counts only):
--- detector records of the row's annotators, and for a project also what technical accounts saved there
+-- detector records of the row's annotators, and for a project or a task also what technical accounts saved there
 -- (only without an annotator filter).
 -- Shape switch: decided once for the whole list as on the overview (bounding box rows only, unless the
 -- period is legacy, {legacy_period}); `legacy` = a legacy period with job work in the scope (`job_work`).
 WITH
     work AS (
-        SELECT if({by_project:UInt8} = 1, project_id, user_id) AS id,
+        SELECT multiIf({by:String} = 'projects', project_id, {by:String} = 'tasks', task_id, user_id) AS id,
             argMax(user_name, hour) AS work_name, toInt64(sum(working_ms)) AS working_ms
         FROM $totals_db.working_time_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
@@ -30,7 +32,7 @@ WITH
         GROUP BY id
     ),
     in_scope AS (
-        SELECT if({by_project:UInt8} = 1, project_id, user_id) AS id, hour, user_name,
+        SELECT multiIf({by:String} = 'projects', project_id, {by:String} = 'tasks', task_id, user_id) AS id, hour, user_name,
             operation, if(method = 'redone', 'drawn', method) AS method, shape, objects, timed_objects, time_ms, timed_ms
         FROM $totals_db.operations_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
@@ -95,7 +97,7 @@ WITH
         GROUP BY id
     ),
     model AS (
-        SELECT if({by_project:UInt8} = 1, project_id, user_id) AS id,
+        SELECT multiIf({by:String} = 'projects', project_id, {by:String} = 'tasks', task_id, user_id) AS id,
             argMax(user_name, hour) AS model_name, sum(objects) AS model_objects
         FROM $totals_db.boxes_hourly
         WHERE hour >= {from:DateTime('Etc/UTC')} AND hour < {to:DateTime('Etc/UTC')}
@@ -108,7 +110,7 @@ WITH
             AND ({has_project:UInt8} = 0 OR project_id = {project:UInt64})
             AND action = 'create'
             AND (
-                (source = 'saved' AND {by_project:UInt8} = 1 AND user_id IN {technical_accounts:Array(UInt64)}
+                (source = 'saved' AND {by:String} != 'annotators' AND user_id IN {technical_accounts:Array(UInt64)}
                     AND {has_annotator:UInt8} = 0)
                 OR (source = 'detector' AND user_id NOT IN {technical_accounts:Array(UInt64)}
                     AND ({has_annotator:UInt8} = 0 OR user_id = {annotator:UInt64}))
@@ -129,7 +131,7 @@ WITH
         SELECT
             ids.id AS id,
             -- the annotator's latest name in working time, else in operations, else in Model records
-            if({by_project:UInt8} = 1, '',
+            if({by:String} != 'annotators', '',
                 multiIf(work.work_name != '', work.work_name, ops.ops_name != '', ops.ops_name, model.model_name)) AS name,
             work.working_ms AS working_ms,
             ops.creation_objects AS creation_objects, ops.creation_timed AS creation_timed,

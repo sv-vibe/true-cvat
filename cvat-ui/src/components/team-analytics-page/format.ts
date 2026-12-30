@@ -79,6 +79,16 @@ export function projectName(id: number, names: Record<number, string>): string {
     return names[id] ?? `Проект #${id}`;
 }
 
+// A task as the page names it: its name when the task still exists, otherwise its identifier.
+export function taskName(id: number, names: Record<number, string>): string {
+    return names[id] ?? `Задача #${id}`;
+}
+
+// The task's page in CVAT.
+export function taskAddress(id: number): string {
+    return `/tasks/${id}`;
+}
+
 // The exact value, for hover text.
 export function exactHours(ms: number): string {
     return `${formatNumber(ms / HOUR_MS, 2)}${NBSP}ч`;

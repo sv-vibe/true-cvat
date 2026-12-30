@@ -40,7 +40,7 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 
 Неизвестная организация — `404` с телом `{"detail": "<имя> organization does not exist."}`. `org_id` вместе с `org` или `X-Organization`, либо `org` и `X-Organization` с разными значениями — `400` с телом-списком из одного предложения CVAT.
 
-Организация влияет на `overview`, `trends`, `list` и `details`. `status` описывает весь сервер при любой организации. Список «Технические учётные записи» и переключатель подсказок о горячих клавишах одни на весь сервер, поэтому `settings`, `client-settings`, `settings/users` и `project-names` от организации тоже не зависят.
+Организация влияет на `overview`, `trends`, `list` и `details`. `status` описывает весь сервер при любой организации. Список «Технические учётные записи» и переключатель подсказок о горячих клавишах одни на весь сервер, поэтому `settings`, `client-settings`, `settings/users`, `project-names` и `task-names` от организации тоже не зависят.
 
 ### Часовой пояс
 
@@ -199,6 +199,8 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
                    "rest": {"count": 0, "working_time_ms": 0, "operations": {"...": "..."}}},
   "by_project": {"legacy": false, "rows": [{"project_id": 12, "working_time_ms": 36000000, "operations": {"...": "..."}}],
                  "rest": {"count": 0, "working_time_ms": 0, "operations": {"...": "..."}}},
+  "by_task": {"legacy": false, "rows": [{"task_id": 31, "working_time_ms": 20000000, "operations": {"...": "..."}}],
+              "rest": {"count": 0, "working_time_ms": 0, "operations": {"...": "..."}}},
   "creation_methods": {"shapes": "all", "rows": [{"method": "drawn", "objects": 700, "timed_objects": 650,
                        "time_ms": 7000000, "timed_ms": 7000000, "average_ms": 10769.2, "share": 0.7}],
                        "total": {"objects": 1000, "timed_objects": 850, "time_ms": 9000000, "timed_ms": 8900000,
@@ -223,7 +225,7 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 | `operations` | Рабочее время ([Working time](../../../GLOSSARY.md#working-time)) и операции ([Operation](../../../GLOSSARY.md#operation)) периода, флаги перехода. |
 | `operations.rows` | Виды работы ([Activity](../../../GLOSSARY.md#activity)) в постоянном порядке: операции `creation`, `alignment`, `class_change`, `deletion`, затем виды, у которых есть только время: `other_shapes` (операции с фигурами, которые не показаны; `0` при `shapes=all`), `other_edits`, `viewing` и `other`. |
 | `time_ms`, `timed_ms`, `average_ms` | `time_ms` — всё время вида работы. `timed_ms` — его часть у операций без паузы бездействия; `average_ms` = `timed_ms` / `timed_objects`. |
-| `by_annotator`, `by_project` | До 8 самых больших строк по рабочему времени; `rest` — число и сумма остальных. Строки без рабочего времени не входят ни туда, ни туда. |
+| `by_annotator`, `by_project`, `by_task` | До 8 самых больших строк по рабочему времени; `rest` — число и сумма остальных. Строки без рабочего времени не входят ни туда, ни туда. На `by_task` действуют оба фильтра: с `annotator` это задачи и часы этого аннотатора. Имена задач даёт [task-names](#get-apiteam-analyticstask-names). |
 | `creation_methods` | Способы создания ([Creation method](../../../GLOSSARY.md#creation-method)); `technical_accounts` — сколько записей в списке «Технические учётные записи». |
 | `input` | Действия горячими клавишами ([Hotkey action](../../../GLOSSARY.md#hotkey-action)) и мышью; `top_hotkeys` — до 7 самых частых, `rest` — остальные; `hints_shown` — сколько показано подсказок о горячих клавишах ([Hints shown](../../../GLOSSARY.md#hints-shown)), в действия не входит. |
 | `saved_boxes` | Сохранённые боксы ([Saved boxes](../../../GLOSSARY.md#saved-boxes)). |
@@ -296,18 +298,18 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 
 ## GET /api/team-analytics/list
 
-Все строки одного графика для полного вида ([Full view](../../../GLOSSARY.md#full-view)): по аннотаторам, по проектам или по горячим клавишам.
+Все строки одного графика для полного вида ([Full view](../../../GLOSSARY.md#full-view)): по аннотаторам, по проектам, по задачам или по горячим клавишам.
 
 ### Параметры
 
 | Параметр | Обязателен | Значения | Что задаёт |
 | --- | --- | --- | --- |
-| `by` | да | `annotators`, `projects`, `hotkeys`; до 16 символов | Какой график. Без него — `400` `by must be one of annotators, projects, hotkeys`. |
+| `by` | да | `annotators`, `projects`, `tasks`, `hotkeys`; до 16 символов | Какой график. Без него — `400` `by must be one of annotators, projects, tasks, hotkeys`. |
 | `period`, `month`, `tz`, `project`, `annotator`, `shapes` | нет | см. [Параметры](#параметры) | Период, фильтры, фигуры. Для `hotkeys` переключатель фигур не действует. |
 
 ### Ответ
 
-Для `annotators` и `projects` строки идут от большего рабочего времени к меньшему:
+Для `annotators`, `projects` и `tasks` строки идут от большего рабочего времени к меньшему:
 
 ```json
 {
@@ -331,7 +333,7 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 }
 ```
 
-У проектов `user_name` равен `null`. Для `hotkeys` вместо `total` и флагов перехода:
+У проектов и задач `user_name` равен `null`. Для `tasks` действуют оба фильтра, `project` и `annotator`; для двух других фильтр того же вида, что строки, не применяется. Для `hotkeys` вместо `total` и флагов перехода:
 
 ```json
 {"period": {"...": "..."}, "processed": true, "by": "hotkeys",
@@ -342,7 +344,7 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" \
 
 `rows[].hints` — подсказки, показанные для действия; `hinted_unused` — действия, для которых подсказки показаны, а клавишу в периоде никто не нажал, по убыванию `hints`; `hints_shown` — все подсказки области, то есть сумма `hints` по обоим спискам.
 
-Что значат поля, описано в [team-analytics-figures.md](../features/team-analytics-figures.md). Если период обработан не полностью, остаются `period`, `processed`, `by` и, для `annotators` и `projects`, флаги перехода; `total`, `rows`, `hotkey_actions`, `hints_shown` и `hinted_unused` равны `null`.
+Что значат поля, описано в [team-analytics-figures.md](../features/team-analytics-figures.md). Если период обработан не полностью, остаются `period`, `processed`, `by` и, для `annotators`, `projects` и `tasks`, флаги перехода; `total`, `rows`, `hotkey_actions`, `hints_shown` и `hinted_unused` равны `null`.
 
 ### Пример
 
@@ -516,6 +518,30 @@ curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" "https://cvat.example.com/api/team-analy
 
 ```bash
 curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" "https://cvat.example.com/api/team-analytics/project-names?ids=12,13"
+```
+
+## GET /api/team-analytics/task-names
+
+Имена задач по id, из любой организации. Отвечает сразу.
+
+### Параметры
+
+| Параметр | Обязателен | Значения | Что задаёт |
+| --- | --- | --- | --- |
+| `ids` | нет | id задач через запятую: целые числа больше 0, до 19 цифр, не больше 500; пусто — ни одного | Чьи имена нужны. Ошибки: `ids may name at most 500 tasks`, `ids must be task ids separated by commas`. |
+
+### Ответ
+
+Ключ — id строкой. Несуществующих задач в ответе нет.
+
+```json
+{"names": {"31": "Night crossing"}}
+```
+
+### Пример
+
+```bash
+curl -sS -u "$CVAT_USER:$CVAT_PASSWORD" "https://cvat.example.com/api/team-analytics/task-names?ids=31,32"
 ```
 
 ## Ошибки

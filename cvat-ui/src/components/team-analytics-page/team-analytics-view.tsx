@@ -28,6 +28,7 @@ import {
 import FilterChips from './filter-chips';
 import WorkingTimeByAnnotatorCard from './cards/working-time-by-annotator-card';
 import WorkingTimeByProjectCard from './cards/working-time-by-project-card';
+import WorkingTimeByTaskCard from './cards/working-time-by-task-card';
 import WorkingTimeOverPeriodCard from './cards/working-time-over-period-card';
 import AnnotatorsCard from './cards/annotators-card';
 import SessionsCard from './cards/sessions-card';
@@ -211,7 +212,9 @@ export default function TeamAnalyticsView({
         const { overview } = state;
         const annotatorRest = overview.by_annotator.rest?.count ?? 0;
         const shownPeriod = periodLabel(shownAddress(overview.period, address), latestMonth);
-        const hasSummary = !!(overview.headline || overview.sessions || overview.operations || overview.time_series);
+        const hasSummary = !!(
+            overview.headline || overview.sessions || overview.operations || overview.time_series || overview.by_task
+        );
         const hasTime = !!(overview.operations || overview.creation_methods);
         const hasKeyboard = !!(overview.input || overview.operations?.legacy);
         // the trends card renders its own section; while trends are held back the gate renders it
@@ -250,6 +253,18 @@ export default function TeamAnalyticsView({
                                 series={overview.time_series}
                                 jobWork={!!overview.operations && !hasNoJobWork(overview.operations)}
                                 onFullView={open('time')}
+                            />
+                        ) : null}
+                        {overview.by_task ? (
+                            <WorkingTimeByTaskCard
+                                rows={overview.by_task.rows}
+                                rest={overview.by_task.rest}
+                                legacy={!!overview.by_task.legacy}
+                                shapes={overview.operations?.shapes}
+                                periodLabel={shownPeriod}
+                                annotator={filters.annotator === null ?
+                                    null : annotatorLabel(filters.annotator, overview)}
+                                onFullView={open('tasks')}
                             />
                         ) : null}
                     </Section>

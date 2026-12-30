@@ -25,7 +25,7 @@ export interface BreakdownRow {
 }
 
 interface Props {
-    // `annotator` or `project`: names the card and row classes
+    // `annotator`, `project` or `task`: names the card and row classes
     kind: string;
     title: React.ReactNode;
     subtitle: string;
@@ -37,6 +37,8 @@ interface Props {
     selected?: number | null;
     // clicking a row sets it as the filter, clicking the selected row again removes it
     onPick?: (id: number) => void;
+    // the page a row opens, in a new tab: the rows are then links and set no filter
+    addressOf?: (id: number) => string;
     // opens the chart's full view with every row
     onFullView?: () => void;
 }
@@ -52,6 +54,11 @@ function restLabel(kind: string, count: number): string {
     if (kind === 'project') {
         return plural(count, [
             `Ещё ${n}проект не показан`, `Ещё ${n}проекта не показаны`, `Ещё ${n}проектов не показано`,
+        ]);
+    }
+    if (kind === 'task') {
+        return plural(count, [
+            `Ещё ${n}задача не показана`, `Ещё ${n}задачи не показаны`, `Ещё ${n}задач не показано`,
         ]);
     }
     return plural(count, [
@@ -70,11 +77,11 @@ function barParts(row: BreakdownRow, scope: SplitScope): BarPart[] {
     }];
 }
 
-// Working time per annotator or project, in the order the service gives (largest first), with the
+// Working time per annotator, project or task, in the order the service gives (largest first), with the
 // rows not shown as one line, pinned to the card's bottom. Each bar is split by operation in the full view's
 // colours; the legend sits under the header. The people section's description says a row sets the filter.
 export default function WorkingTimeBreakdown({
-    kind, title, subtitle, rows, rest, scope, selected = null, onPick, onFullView,
+    kind, title, subtitle, rows, rest, scope, selected = null, onPick, addressOf, onFullView,
 }: Props): JSX.Element {
     const largest = rows.reduce((max, row) => Math.max(max, row.working_time_ms), 0);
     return (
@@ -101,35 +108,54 @@ export default function WorkingTimeBreakdown({
             ) : null}
             {rows.length === 0 ? (
                 <Text type='secondary' className='cvat-team-analytics-empty'>В этом периоде нет работы в заданиях</Text>
-            ) : rows.map((row) => (
-                <button
-                    type='button'
-                    key={row.id}
-                    className={`cvat-team-analytics-${kind}-row cvat-team-analytics-breakdown-row${
-                        row.id === selected ? ' cvat-team-analytics-selected' : ''}`}
-                    aria-pressed={row.id === selected}
-                    title={`${row.name}: ${exactHours(row.working_time_ms)}`}
-                    onClick={onPick ? () => onPick(row.id) : undefined}
-                >
-                    <span className='cvat-team-analytics-name' title={row.name}>{row.name}</span>
-                    <span className='cvat-team-analytics-value'>{formatHours(row.working_time_ms)}</span>
-                    <span className='cvat-team-analytics-bar'>
-                        <span
-                            className='cvat-team-analytics-bar-fill'
-                            style={{ width: `${largest > 0 ? (row.working_time_ms / largest) * 100 : 0}%` }}
-                        >
-                            {barParts(row, scope).map((part) => (
-                                <span
-                                    key={part.key}
-                                    className='cvat-team-analytics-bar-part'
-                                    title={part.title}
-                                    style={{ flex: `${part.grow} 1 0`, background: part.color }}
-                                />
-                            ))}
+            ) : rows.map((row) => {
+                const className = `cvat-team-analytics-${kind}-row cvat-team-analytics-breakdown-row`;
+                const hint = `${row.name}: ${exactHours(row.working_time_ms)}`;
+                const content = (
+                    <>
+                        <span className='cvat-team-analytics-name' title={row.name}>{row.name}</span>
+                        <span className='cvat-team-analytics-value'>{formatHours(row.working_time_ms)}</span>
+                        <span className='cvat-team-analytics-bar'>
+                            <span
+                                className='cvat-team-analytics-bar-fill'
+                                style={{ width: `${largest > 0 ? (row.working_time_ms / largest) * 100 : 0}%` }}
+                            >
+                                {barParts(row, scope).map((part) => (
+                                    <span
+                                        key={part.key}
+                                        className='cvat-team-analytics-bar-part'
+                                        title={part.title}
+                                        style={{ flex: `${part.grow} 1 0`, background: part.color }}
+                                    />
+                                ))}
+                            </span>
                         </span>
-                    </span>
-                </button>
-            ))}
+                    </>
+                );
+                return addressOf ? (
+                    <a
+                        key={row.id}
+                        className={className}
+                        href={addressOf(row.id)}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        title={hint}
+                    >
+                        {content}
+                    </a>
+                ) : (
+                    <button
+                        type='button'
+                        key={row.id}
+                        className={`${className}${row.id === selected ? ' cvat-team-analytics-selected' : ''}`}
+                        aria-pressed={row.id === selected}
+                        title={hint}
+                        onClick={onPick ? () => onPick(row.id) : undefined}
+                    >
+                        {content}
+                    </button>
+                );
+            })}
             {rest && rest.count > 0 ? (
                 <div className='cvat-team-analytics-rest' title={exactHours(rest.working_time_ms)}>
                     <span>{restLabel(kind, rest.count)}</span>

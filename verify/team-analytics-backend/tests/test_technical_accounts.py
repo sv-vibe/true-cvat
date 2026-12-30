@@ -122,3 +122,11 @@ class ProjectIdsTest(unittest.TestCase):
         self.assertEqual(len(rules.clean_project_ids(",".join(map(str, range(1, 501))))), 500)
         with self.assertRaises(rules.Refused):
             rules.clean_project_ids(",".join(map(str, range(1, 502))))
+
+    def test_task_ids_follow_the_same_rules_and_a_refusal_names_tasks(self):
+        self.assertEqual(rules.clean_task_ids("4,8,9,4"), [4, 8, 9])
+        self.assertEqual(rules.clean_task_ids(None), [])
+        with self.assertRaisesRegex(rules.Refused, "^ids must be task ids separated by commas$"):
+            rules.clean_task_ids("4,x")
+        with self.assertRaisesRegex(rules.Refused, "^ids may name at most 500 tasks$"):
+            rules.clean_task_ids(",".join(map(str, range(1, 502))))

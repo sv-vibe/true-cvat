@@ -6,13 +6,14 @@ import './full-view.scss';
 import React, { useEffect, useState } from 'react';
 
 import {
-    FullList as ListResponse, HintedUnusedRow, HotkeysList, ListKind, Overview, ProjectNames, RowsList,
-    requestService, loadList,
+    FullList as ListResponse, HintedUnusedRow, HotkeysList, ListKind, ListRow, Overview, ProjectNames, RowsList,
+    TaskNames, requestService, loadList,
 } from './service';
 import { Address } from './address';
 import { FullView as FullViewKey, FullViewRows, trendOfView } from './full-views';
 import {
     MISSING, counted, dayLabel, exactHours, formatCount, formatHours, formatSeconds, formatShare, projectName,
+    taskAddress, taskName,
 } from './format';
 import {
     OPERATION_LOOKS, hasNoJobWork, operationParts, splitParts,
@@ -20,6 +21,7 @@ import {
 import { shapeWording } from './shapes';
 import { HotkeyLabels, hotkeyLabel } from './hotkeys';
 import useProjectNames from './use-project-names';
+import useTaskNames from './use-task-names';
 import { NotProcessedNotice } from './history';
 import { FullList, FullListRow, FullTable } from './full-view-list';
 import WorkingTimeOverPeriodCard from './cards/working-time-over-period-card';
@@ -30,6 +32,7 @@ const WORKING_TIME_COLOR = '#2a78d6';
 // what the rows of a list are, counted: '3 проекта', '5 аннотаторов'
 const PROJECT_FORMS = ['проект', 'проекта', 'проектов'] as const;
 const ANNOTATOR_FORMS = ['аннотатор', 'аннотатора', 'аннотаторов'] as const;
+const TASK_FORMS = ['задача', 'задачи', 'задач'] as const;
 // shortcut hints (UI-3), counted: '2 подсказки', and with what happened to them: '2 подсказки показаны'
 const HINT_FORMS = ['подсказка', 'подсказки', 'подсказок'] as const;
 const HINTS_SHOWN_FORMS = ['подсказка показана', 'подсказки показаны', 'подсказок показано'] as const;
@@ -37,6 +40,13 @@ const HINTS_SHOWN_FORMS = ['подсказка показана', 'подска�
 function annotatorName(row: { id: number; user_name?: string | null }): string {
     return row.user_name ?? `Аннотатор #${row.id}`;
 }
+
+// how a list of working time names its rows, by what they are
+const WORKING_TIME_ROWS = {
+    annotators: { find: 'Найти аннотатора', header: 'Аннотатор', forms: ANNOTATOR_FORMS },
+    projects: { find: 'Найти проект', header: 'Проект', forms: PROJECT_FORMS },
+    tasks: { find: 'Найти задачу', header: 'Задача', forms: TASK_FORMS },
+} as const;
 
 interface Props {
     view: FullViewKey;
@@ -76,21 +86,28 @@ function Swatch({ color, name }: { color: string; name: string }): JSX.Element {
 }
 
 function WorkingTimeList({
-    list, kind, names, selected, onPick, onRows,
+    list, kind, names, taskNames, selected, onPick, onRows,
 }: {
     list: RowsList;
     kind: FullViewKey;
     names: ProjectNames;
+    taskNames: TaskNames;
     selected: number | null;
+    // sets the page's filter; the rows of tasks open their task instead
     onPick: (id: number) => void;
     onRows?: (rows: FullViewRows) => void;
 }): JSX.Element {
-    const projects = list.by === 'projects';
+    const tasks = list.by === 'tasks';
+    const wording = WORKING_TIME_ROWS[list.by];
+    const nameOf = (row: ListRow): string => {
+        if (tasks) return taskName(row.id, taskNames);
+        return list.by === 'projects' ? projectName(row.id, names) : annotatorName(row);
+    };
     // a row with no working time (e.g. a project with only Model boxes) belongs to the tables, not here
     const worked = list.rows.filter((row) => row.working_time_ms > 0);
     const largest = Math.max(0, ...worked.map((row) => row.working_time_ms));
     const rows: FullListRow[] = worked.map((row, index) => {
-        const name = projects ? projectName(row.id, names) : annotatorName(row);
+        const name = nameOf(row);
         return {
             key: String(row.id),
             id: row.id,
@@ -101,24 +118,29 @@ function WorkingTimeList({
             value: formatHours(row.working_time_ms),
             share: formatShare(row.share),
             title: `${name}: ${exactHours(row.working_time_ms)}`,
+            href: tasks ? taskAddress(row.id) : undefined,
         };
     });
     return (
         <FullList
-            placeholder={projects ? 'Найти проект' : 'Найти аннотатора'}
+            placeholder={wording.find}
             rows={rows}
-            nameHeader={projects ? 'Проект' : 'Аннотатор'}
+            nameHeader={wording.header}
             valueHeader='Рабочее время'
             selected={selected}
-            onPick={onPick}
-            rowsKind={kind === 'split' ? list.by : undefined}
+            onPick={tasks ? undefined : onPick}
+            rowsKind={kind === 'split' ? list.by as FullViewRows : undefined}
             onRows={kind === 'split' ? onRows : undefined}
             summary={
-                `${counted(worked.length, projects ? PROJECT_FORMS : ANNOTATOR_FORMS)} · ${
+                `${counted(worked.length, wording.forms)} · ${
                     formatHours(list.total.working_time_ms)} всего`
             }
             legend={(
-                <Legend hint='Выберите строку, чтобы отфильтровать всю страницу.'>
+                <Legend
+                    hint={tasks ?
+                        'Выберите строку, чтобы открыть задачу в новой вкладке.' :
+                        'Выберите строку, чтобы отфильтровать всю страницу.'}
+                >
                     {splitParts(list).map((key) => (
                         <Swatch key={key} color={OPERATION_LOOKS[key].color} name={OPERATION_LOOKS[key].name} />
                     ))}
@@ -241,7 +263,7 @@ function OperationsTable({
             nameHeader={projects ? 'Проект' : 'Аннотатор'}
             columns={columns}
             rows={rows}
-            rowsKind={list.by}
+            rowsKind={list.by as FullViewRows}
             onRows={onRows}
             summary={counted(list.total.count, projects ? PROJECT_FORMS : ANNOTATOR_FORMS)}
         />
@@ -308,7 +330,7 @@ function useList(by: ListKind | null, organization: string | null, timeZone: str
 }
 
 function listKind(view: FullViewKey, rows: FullViewRows): ListKind | null {
-    if (view === 'annotators' || view === 'projects' || view === 'hotkeys') return view;
+    if (view === 'annotators' || view === 'projects' || view === 'tasks' || view === 'hotkeys') return view;
     if (view === 'split' || view === 'operations' || view === 'methods') return rows;
     return null;
 }
@@ -323,6 +345,9 @@ export default function FullView({
     const { list, failed, pending } = useList(by, organization, timeZone, address);
     const projectIds = list?.by === 'projects' && list.rows ? list.rows.map((row) => row.id) : [];
     const known = useProjectNames(projectIds, projectNames);
+
+    const taskIds = list?.by === 'tasks' && list.rows ? list.rows.map((row) => row.id) : [];
+    const knownTasks = useTaskNames(taskIds);
 
     const byProjects = by === 'projects';
     const dimension = byProjects ? 'project' : 'annotator';
@@ -348,6 +373,9 @@ export default function FullView({
     } else if (view === 'methods') {
         title = `${wording.howCreated} ${byProjects ? 'по проектам' : 'по аннотаторам'}`;
         subtitle = `${periodLabel} · ${wording.countsAndAverage} · ${other}`;
+    } else if (view === 'tasks') {
+        title = 'Рабочее время по задачам';
+        subtitle = `${periodLabel} · часы по операциям · ${who} · ${where}`;
     } else {
         const per = byProjects ? 'по проектам' : 'по аннотаторам';
         title = view === 'split' ? `Куда уходит рабочее время ${per}` : `Рабочее время ${per}`;
@@ -389,6 +417,7 @@ export default function FullView({
                 list={list}
                 kind={view}
                 names={known}
+                taskNames={knownTasks}
                 selected={address[dimension]}
                 onPick={pick(dimension)}
                 onRows={onRows}

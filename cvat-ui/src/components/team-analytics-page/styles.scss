@@ -364,7 +364,8 @@
     flex-wrap: wrap;
     column-gap: 0;
 
-    > .cvat-team-analytics-time-chart {
+    > .cvat-team-analytics-time-chart,
+    > .cvat-team-analytics-working-time-by-task {
         flex: 0 0 100%;
     }
 }

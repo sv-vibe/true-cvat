@@ -141,7 +141,7 @@ test('a full overview shows its sections with their cards, and the strip names e
         }
         assert.equal(holds('summary', 'split') || holds('people', 'time-chart'), false, 'no card is in two places');
         assert.equal(section('summary').querySelector('.cvat-team-analytics-section-description').textContent,
-            'Сколько людей работало, сколько сделано и как рабочее время легло на дни');
+            'Сколько людей работало, сколько сделано и как рабочее время легло на дни и задачи');
     });
 });
 

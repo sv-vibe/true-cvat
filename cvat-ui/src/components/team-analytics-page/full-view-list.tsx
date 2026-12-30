@@ -27,6 +27,8 @@ export interface FullListRow {
     // a last column (the shortcut hints shown for a hotkey)
     note?: string;
     title: string;
+    // the page the row opens, in a new tab; such a row sets no filter
+    href?: string;
 }
 
 export interface FullTableRow {
@@ -134,36 +136,54 @@ export function FullList({
                         <span className='cvat-team-analytics-full-share'>Доля</span>
                         {withNote ? <span className='cvat-team-analytics-full-note'>{noteHeader}</span> : null}
                     </div>
-                    {shown.map((row) => (
-                        <button
-                            type='button'
-                            key={row.key}
-                            className={`cvat-team-analytics-full-list-row${
-                                row.id === selected && onPick ? ' cvat-team-analytics-selected' : ''}`}
-                            aria-pressed={onPick ? row.id === selected : undefined}
-                            title={row.title}
-                            onClick={onPick ? () => onPick(row.id) : undefined}
-                        >
-                            <span className='cvat-team-analytics-full-rank'>{String(row.rank)}</span>
-                            <span className='cvat-team-analytics-full-name'>{row.name}</span>
-                            {withExtra ? <span className='cvat-team-analytics-full-extra'>{row.extra ?? ''}</span> : null}
-                            <span className='cvat-team-analytics-full-bar'>
-                                <span className='cvat-team-analytics-full-bar-fill' style={{ width: `${row.width * 100}%` }}>
-                                    {row.parts.map((part) => (
-                                        <span
-                                            key={part.key}
-                                            className='cvat-team-analytics-full-bar-part'
-                                            title={part.title}
-                                            style={{ flex: `${part.grow} 1 0`, background: part.color }}
-                                        />
-                                    ))}
+                    {shown.map((row) => {
+                        const content = (
+                            <>
+                                <span className='cvat-team-analytics-full-rank'>{String(row.rank)}</span>
+                                <span className='cvat-team-analytics-full-name'>{row.name}</span>
+                                {withExtra ? <span className='cvat-team-analytics-full-extra'>{row.extra ?? ''}</span> : null}
+                                <span className='cvat-team-analytics-full-bar'>
+                                    <span className='cvat-team-analytics-full-bar-fill' style={{ width: `${row.width * 100}%` }}>
+                                        {row.parts.map((part) => (
+                                            <span
+                                                key={part.key}
+                                                className='cvat-team-analytics-full-bar-part'
+                                                title={part.title}
+                                                style={{ flex: `${part.grow} 1 0`, background: part.color }}
+                                            />
+                                        ))}
+                                    </span>
                                 </span>
-                            </span>
-                            <span className='cvat-team-analytics-full-value'>{row.value}</span>
-                            <span className='cvat-team-analytics-full-share'>{row.share}</span>
-                            {withNote ? <span className='cvat-team-analytics-full-note'>{row.note ?? ''}</span> : null}
-                        </button>
-                    ))}
+                                <span className='cvat-team-analytics-full-value'>{row.value}</span>
+                                <span className='cvat-team-analytics-full-share'>{row.share}</span>
+                                {withNote ? <span className='cvat-team-analytics-full-note'>{row.note ?? ''}</span> : null}
+                            </>
+                        );
+                        return row.href ? (
+                            <a
+                                key={row.key}
+                                className='cvat-team-analytics-full-list-row'
+                                href={row.href}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                title={row.title}
+                            >
+                                {content}
+                            </a>
+                        ) : (
+                            <button
+                                type='button'
+                                key={row.key}
+                                className={`cvat-team-analytics-full-list-row${
+                                    row.id === selected && onPick ? ' cvat-team-analytics-selected' : ''}`}
+                                aria-pressed={onPick ? row.id === selected : undefined}
+                                title={row.title}
+                                onClick={onPick ? () => onPick(row.id) : undefined}
+                            >
+                                {content}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
             {shown.length === 0 && rows.length > 0 ? <NoMatch /> : null}

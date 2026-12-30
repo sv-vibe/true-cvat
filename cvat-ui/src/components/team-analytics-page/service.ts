@@ -144,6 +144,13 @@ export interface ProjectWorkingTime {
     operations?: RowOperations;
 }
 
+export interface TaskWorkingTime {
+    task_id: number;
+    working_time_ms: number;
+    // the row's operation parts, equal to its row in the full view
+    operations?: RowOperations;
+}
+
 // the rows a chart does not show: how many, their working time and their operation parts added up
 export interface Rest {
     count: number;
@@ -151,8 +158,9 @@ export interface Rest {
     operations?: RowOperations;
 }
 
-// The rows of working time by annotator or by project: the largest and the rest. `legacy` is the full view's flag
-// for these rows (the overview's own `operations.legacy` applies both filters, these rows only the other one).
+// The rows of working time by annotator, by project or by task: the largest and the rest. `legacy` is the full view's
+// flag for these rows (the overview's own `operations.legacy` applies both filters; the rows by annotator and by
+// project only the other one, the rows by task both).
 export interface WorkingTimeRows<Row> {
     legacy?: boolean;
     rows: Row[];
@@ -167,6 +175,8 @@ export interface AppliedFilters {
 
 // project id -> name (GET project-names); a project missing here (deleted) is shown by its id
 export type ProjectNames = Record<number, string>;
+// task id -> name (GET task-names), in the same way
+export type TaskNames = Record<number, string>;
 
 // In a period not wholly processed (`processed: false`) the service sends no figures: every section but
 // `period`, `filters` and the legacy flags of `operations` is null. The page shows why instead of any card.
@@ -177,6 +187,8 @@ export interface Overview {
     time_series?: TimeSeries | null;
     // the eight largest rows (annotator filter applied) and the rest
     by_project?: WorkingTimeRows<ProjectWorkingTime> | null;
+    // the eight largest rows (both filters applied) and the rest; absent in an older service's answer
+    by_task?: WorkingTimeRows<TaskWorkingTime> | null;
     // active annotators within the scope and both filters, and the projects they worked in
     headline?: { annotators: number; projects: number } | null;
     filters?: AppliedFilters;
@@ -230,9 +242,11 @@ export type PageState =
     | { kind: 'signed-out' }
     | { kind: 'error' };
 
-// The figures' endpoints and the fork's lookups (project names; the settings are asked through requestSettings)
+// The figures' endpoints and the fork's lookups (project and task names); the settings are asked through
+// requestSettings
 export type Endpoint =
-    | 'status' | 'overview' | 'trends' | 'list' | 'details' | 'project-names' | 'settings/users';
+    | 'status' | 'overview' | 'trends' | 'list' | 'details' |
+    'project-names' | 'task-names' | 'settings/users';
 
 // An HTTP answer of the API: its status and its body (null when there is none the page can read).
 export interface ServiceAnswer {
@@ -452,7 +466,7 @@ export async function loadTrends(
 
 // --- full view lists (GET list): every row of one chart ----------------------------------------------------
 
-export type ListKind = 'annotators' | 'projects' | 'hotkeys';
+export type ListKind = 'annotators' | 'projects' | 'tasks' | 'hotkeys';
 
 export interface ListFigures {
     objects: number;
@@ -467,7 +481,7 @@ export interface ListFigures {
 export type RowOperations = Record<OperationName, ListFigures> & { other: { time_ms: number } } &
 Partial<Record<'other_shapes' | 'other_edits' | 'viewing', { time_ms: number }>>;
 
-// One annotator or project of a full view
+// One annotator, project or task of a full view
 export interface ListRow {
     id: number; // project 0 = No project
     user_name: string | null; // annotators only
@@ -476,7 +490,7 @@ export interface ListRow {
     share: number | null;
     operations: RowOperations;
     methods: Record<CreationMethodName, ListFigures>;
-    // objects no person drew: detector boxes, and for a project also what technical accounts saved
+    // objects no person drew: detector boxes, and for a project or a task also what technical accounts saved
     model: number;
 }
 
@@ -497,7 +511,7 @@ export interface HintedUnusedRow {
 // In a period not wholly processed (`processed: false`) a list keeps its envelope (period, kind, legacy flags)
 // and its figures (`total`, `rows`, `hotkey_actions`, `hints_shown`, `hinted_unused`) are null.
 export interface RowsList {
-    by: 'annotators' | 'projects';
+    by: 'annotators' | 'projects' | 'tasks';
     period?: Period;
     // false: the period is not wholly processed, so it carries no figures
     processed?: boolean;
@@ -575,27 +589,40 @@ export async function loadFilterOptions(
     return { kind: 'ready', options: list.rows.map((row) => ({ id: row.id, user_name: row.user_name })) };
 }
 
-// --- project names (GET project-names): names of any projects, whatever their organization -------------------
+// --- project and task names (GET project-names, GET task-names): of any, whatever their organization ---------
 
 // Ids asked per request; the API refuses more (400).
-export const PROJECT_NAMES_PER_REQUEST = 500;
+export const NAMES_PER_REQUEST = 500;
 
-// The names of the existing projects among `ids` (at most PROJECT_NAMES_PER_REQUEST positive ids); an unknown
-// id is simply absent. Throws when the answer is not a success. CVAT's own projects API names, with no
-// organization selected, only personal-workspace projects, so the fork's API names them for the page.
-export async function requestProjectNames(
-    ids: number[], request: RequestService = requestService,
-): Promise<ProjectNames> {
-    const answer = await request('project-names', { ids: ids.join(',') });
+async function requestNames(
+    endpoint: 'project-names' | 'task-names', ids: number[], request: RequestService,
+): Promise<Record<number, string>> {
+    const answer = await request(endpoint, { ids: ids.join(',') });
     const names = answer.body?.names;
     if (!succeeded(answer) || !names || typeof names !== 'object') {
-        throw new Error(`project names were not returned (${answer.status})`);
+        throw new Error(`${endpoint} were not returned (${answer.status})`);
     }
-    const result: ProjectNames = {};
+    const result: Record<number, string> = {};
     for (const [id, name] of Object.entries(names)) {
         if (typeof name === 'string') result[Number(id)] = name;
     }
     return result;
+}
+
+// The names of the existing projects among `ids` (at most NAMES_PER_REQUEST positive ids); an unknown
+// id is simply absent. Throws when the answer is not a success. CVAT's own projects API names, with no
+// organization selected, only personal-workspace projects, so the fork's API names them for the page.
+export function requestProjectNames(
+    ids: number[], request: RequestService = requestService,
+): Promise<ProjectNames> {
+    return requestNames('project-names', ids, request);
+}
+
+// The names of the existing tasks among `ids`, in the same way.
+export function requestTaskNames(
+    ids: number[], request: RequestService = requestService,
+): Promise<TaskNames> {
+    return requestNames('task-names', ids, request);
 }
 
 // --- details (GET details): the paged, searchable table by annotator or by project ------------------------------

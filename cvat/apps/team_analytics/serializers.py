@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 """What the settings actions of the view set accept: the body of `PUT settings` and the query of
-`GET settings/users` and `GET project-names`. The rules themselves are in technical_accounts.py and
+`GET settings/users`, `GET project-names` and `GET task-names`. The rules themselves are in technical_accounts.py and
 client_settings.py."""
 
 from rest_framework import serializers
@@ -52,6 +52,15 @@ class ProjectNamesSerializer(serializers.Serializer):
 
     def validate_ids(self, value):
         return _check(rules.clean_project_ids, value)
+
+
+class TaskNamesSerializer(serializers.Serializer):
+    """`?ids=4,8,9`: task ids separated by commas."""
+
+    ids = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False, default="")
+
+    def validate_ids(self, value):
+        return _check(rules.clean_task_ids, value)
 
 
 def first_error(errors) -> str:

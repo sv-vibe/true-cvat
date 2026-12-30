@@ -1,9 +1,9 @@
 """GET list: every row of one chart for the page's full view, for the period, filters and shape switch.
 
-Query `by` = `annotators` | `projects` | `hotkeys`, plus everything the overview takes.
+Query `by` = `annotators` | `projects` | `tasks` | `hotkeys`, plus everything the overview takes.
 
-- `annotators` / `projects`: one row per annotator or project, largest working time first (rows.py, which the
-  overview's rows by annotator and by project read too).
+- `annotators` / `projects` / `tasks`: one row per annotator, project or task, largest working time first (rows.py,
+  which the overview's rows by annotator, by project and by task read too). Both filters narrow the tasks.
 - `hotkeys`: every hotkey action with its count, its share and the shortcut hints shown for it (`rows`), then the
   actions a hint was shown for and whose hotkey was never pressed (`hinted_unused`), and all hints shown
   (`hints_shown`) (read/list_hotkeys.sql); both filters apply, the shape switch does not.
@@ -11,7 +11,7 @@ Query `by` = `annotators` | `projects` | `hotkeys`, plus everything the overview
 Like the overview, `processed` says whether the whole period is processed. When it is not, the answer keeps
 `period`, `processed`, `by` and the legacy flags, and every figure (`total`, `rows`, `hotkey_actions`,
 `hints_shown`, `hinted_unused`) is null
-(withheld.py). The hotkeys are then not read; the rows by annotator or project are, since the legacy flags come
+(withheld.py). The hotkeys are then not read; the rows by annotator, project or task are, since the legacy flags come
 from that read. The filters and the shape switch are judged first either way: a bad value is 400 whether or not the
 period is processed.
 """
@@ -25,7 +25,7 @@ from ..withheld import LEGACY_FLAGS, withhold
 
 PATH = "list"
 
-KINDS = ("annotators", "projects", "hotkeys")
+KINDS = ("annotators", "projects", "tasks", "hotkeys")
 HOTKEY_FIGURES = ("hotkey_actions", "hints_shown", "rows", "hinted_unused")
 ENVELOPE = frozenset({"period", "processed", "by"}) | LEGACY_FLAGS
 

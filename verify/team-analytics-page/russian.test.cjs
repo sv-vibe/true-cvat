@@ -23,6 +23,7 @@ const KEPT_IN_ENGLISH = ['Team Analytics', 'Grafana', 'CVAT', 'ID'];
 const USER_NAMES = ['alice', 'bob', 'user0', 'user1', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7', 'user8',
     'ta-bot', 'old-importer', 'ta-loader', 'tamara', 'Upload', 'Script'];
 const PROJECT_NAMES = ['Street scenes'];
+const TASK_NAMES = ['Night crossing'];
 const ORGANIZATION = 'team-org';
 // the viewer's keymap: names and keys as CVAT's own English keymap gives them, and an action the keymap does not
 // know, which the page shows by its name
@@ -32,7 +33,7 @@ const UNKNOWN_ACTION = 'UNKNOWN_ACTION';
 // the refusal reason of the server, shown as it is in the settings dialog
 const SERVER_REASON = 'The server refused this list.';
 
-const FIXTURE_DATA = [...USER_NAMES, ...PROJECT_NAMES, ORGANIZATION, ...HOTKEY_NAMES, ...KEY_NAMES, UNKNOWN_ACTION,
+const FIXTURE_DATA = [...USER_NAMES, ...PROJECT_NAMES, ...TASK_NAMES, ORGANIZATION, ...HOTKEY_NAMES, ...KEY_NAMES, UNKNOWN_ACTION,
     SERVER_REASON];
 const ALLOWED = [...KEPT_IN_ENGLISH, ...FIXTURE_DATA];
 
@@ -139,6 +140,11 @@ const OVERVIEW = {
         rows: [{ project_id: 1, working_time_ms: 10 * HOUR }, { project_id: 0, working_time_ms: 3 * HOUR },
             { project_id: 7, working_time_ms: HOUR }],
         rest: { count: 2, working_time_ms: 2 * HOUR },
+    },
+    // a named task and a deleted one
+    by_task: {
+        rows: [{ task_id: 5, working_time_ms: 8 * HOUR }, { task_id: 6, working_time_ms: 2 * HOUR }],
+        rest: { count: 3, working_time_ms: HOUR },
     },
     headline: { annotators: 12, projects: 3 },
     filters: { project: null, annotator: null },
@@ -390,6 +396,7 @@ function openPage({
         'react-router': { useHistory: () => history },
         './service': { ...loadPage('service.ts'), requestService: figuresService.request, requestSettings: saved.request },
         './project-names': { lookupProjectNames: async () => ({ 1: PROJECT_NAMES[0] }) },
+        './task-names': { lookupTaskNames: async () => ({ 5: TASK_NAMES[0] }) },
     }).default;
     return { Page, history };
 }
@@ -637,6 +644,7 @@ test('a trends request that fails while the figures stay shows no English', asyn
         'react-router': { useHistory: () => history },
         './service': { ...loadPage('service.ts'), requestService: request },
         './project-names': { lookupProjectNames: async () => ({ 1: PROJECT_NAMES[0] }) },
+        './task-names': { lookupTaskNames: async () => ({ 5: TASK_NAMES[0] }) },
     }).default;
     const view = await mount(React.createElement(Failing));
     try {

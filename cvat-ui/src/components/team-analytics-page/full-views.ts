@@ -14,7 +14,7 @@ export const TREND_VIEWS = {
 } as const;
 
 export const FULL_VIEWS = [
-    'time', 'split', 'operations', 'methods', 'projects', 'annotators', 'hotkeys',
+    'time', 'split', 'operations', 'methods', 'projects', 'annotators', 'tasks', 'hotkeys',
     ...Object.keys(TREND_VIEWS) as (keyof typeof TREND_VIEWS)[],
 ] as const;
 

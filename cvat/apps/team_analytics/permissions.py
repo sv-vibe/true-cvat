@@ -45,6 +45,7 @@ class TeamAnalyticsPermission(OpenPolicyAgentPermission):
                 ("team_settings", "PUT"): Scopes.UPDATE,
                 ("settings_users", "GET"): Scopes.VIEW,
                 ("project_names", "GET"): Scopes.VIEW,
+                ("task_names", "GET"): Scopes.VIEW,
                 ("client_settings", "GET"): Scopes.VIEW_CLIENT_SETTINGS,
             }[(view.action, method)]
         ]
