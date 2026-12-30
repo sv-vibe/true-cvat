@@ -13,7 +13,7 @@ import {
 import { plural } from '../plural';
 import { Term, TERM_LABELS } from '../definitions';
 import { Section } from '../section';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     // null until the first answer
@@ -58,6 +58,7 @@ function DetailsTableCard({
     details, by, onBy, search, onSearch, onPage, selected, onPick, projectNames = {}, failed = false,
     pending = false,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const finding = by === 'projects';
     // the rows are of the kind the answer is for (the previous kind while a switch loads)
     const projects = (details?.by ?? by) === 'projects';

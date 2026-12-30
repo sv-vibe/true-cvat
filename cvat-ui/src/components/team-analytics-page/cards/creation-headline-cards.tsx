@@ -11,7 +11,7 @@ import { METHOD_NAMES } from '../creation-methods';
 import { operationRow } from '../operations';
 import { shapeWording } from '../shapes';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     figures: OperationsFigures;
@@ -35,6 +35,7 @@ function perMethod(methods: CreationMethods): JSX.Element[] {
 // average of each creation method beneath it when the response has them. Model objects are shown beside
 // the objects created, never inside them.
 function CreationHeadlineCards({ figures, methods }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const creation = operationRow(figures, 'creation');
     const objects = creation?.objects ?? 0;
     const wording = shapeWording(figures);

@@ -6,7 +6,7 @@ const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const {
-    React, act, dependency, loadPage, mount, render, text,
+    React, act, dependency, loadPage, mount, render, suppliedService, text,
 } = require('./helper.cjs');
 
 const ts = dependency('typescript');
@@ -122,6 +122,41 @@ test('the switch offers EN, RU and LV, changes the page at once and is remembere
     }
 });
 
+test('another language keeps what the reader typed and asks the service nothing again', async () => {
+    const { request, requests } = suppliedService(() => ({
+        body: {
+            by: 'annotators', page: 1, page_size: 10, total: 0, legacy: false, shapes: 'all', processed: true, rows: [],
+        },
+    }));
+    // one module of the language for the section and this test, as the page has
+    const language = loadPage('language.ts');
+    const Details = loadPage('details-section.tsx', {
+        './service': { ...loadPage('service.ts'), requestService: request }, './language': language, '../language': language,
+    }).default;
+    const view = await mount(React.createElement(Details, {
+        organization: null, timeZone: 'UTC', period: 'week', month: null, project: null, annotator: null, shapes: 'all',
+    }));
+    try {
+        await view.settle();
+        const input = view.container.querySelector('input[type="search"]');
+        assert.equal(input.placeholder, 'Найти аннотатора');
+        const { set } = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+        await act(async () => {
+            set.call(input, 'ali');
+            input.dispatchEvent(new window.Event('input', { bubbles: true }));
+        });
+        await view.settle();
+        const asked = requests.length;
+        await act(async () => { language.setLanguage('en'); });
+        await view.settle();
+        assert.ok(input.isConnected);
+        assert.deepEqual([input.value, input.placeholder], ['ali', 'Find an annotator']);
+        assert.equal(requests.length, asked);
+    } finally {
+        await view.unmount();
+    }
+});
+
 test('a remembered language is used when the page opens; an unknown one is Russian', () => {
     const shown = (language) => text(render(inLanguage(language, 'team-analytics-view.tsx').default, page(() => null).props));
     assert.match(shown('en'), /Working time by annotator/);
@@ -162,10 +197,21 @@ test('numbers, units and dates follow the language', () => {
     };
     assert.deepEqual(samples('en'), ['1,234,567.5', '1.5 h', '3.8 s', '7 Nov', '7 Nov 2026', '7 November 2026',
         'November 2026', 'Nov 2026']);
-    assert.deepEqual(samples('lv'), ['1 234 567,5', '1,5 h', '3,8 s', '7. nov.', '7. nov. 2026', '2026. gada 7. novembris',
+    assert.deepEqual(samples('lv'), ['1 234 567,5', '1,5 h', '3,8 s', '7. nov.', '2026. gada 7. nov.', '2026. gada 7. novembris',
         '2026. gada novembris', 'nov. 2026']);
     assert.deepEqual(samples('ru'), ['1 234 567,5', '1,5 ч', '3,8 с', '7 нояб.', '7 нояб. 2026', '7 ноября 2026',
         'Ноябрь 2026', 'нояб. 2026']);
+});
+
+test('a range of days names its year once, where the language puts it', () => {
+    const ranges = (language) => {
+        const { rangeLabel } = inLanguage(language, 'format.ts');
+        return [rangeLabel('2026-11-07', '2026-11-13'), rangeLabel('2025-12-30', '2026-01-02')]
+            .map((value) => value.replace(/\u00a0/g, ' '));
+    };
+    assert.deepEqual(ranges('ru'), ['7 нояб. – 13 нояб. 2026', '30 дек. 2025 – 2 янв. 2026']);
+    assert.deepEqual(ranges('en'), ['7 Nov – 13 Nov 2026', '30 Dec 2025 – 2 Jan 2026']);
+    assert.deepEqual(ranges('lv'), ['2026. gada 7. nov. – 13. nov.', '2025. gada 30. dec. – 2026. gada 2. janv.']);
 });
 
 test('a word next to a number agrees with it in each language', () => {

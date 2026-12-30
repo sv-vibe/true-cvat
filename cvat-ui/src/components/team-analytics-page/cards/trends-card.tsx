@@ -18,7 +18,7 @@ import {
     Cell, Compared, LINE_COLORS, MAX_COMPARED, NOT_PROCESSED, NOT_RECORDED, TrendMetric, cellOf, scaleTop,
     trendMetrics,
 } from '../trends';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     // null until the first answer arrives
@@ -274,6 +274,7 @@ function TrendsCard({
     trends, failed = false, pending = false, step, onStep, kind, onKind, compared, onAdd, onRemove, query, onQuery,
     scopeLabel, projectNames = {}, annotatorNames = {}, onOpenFull, full = null,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const projects = kind === 'projects';
     const candidates = trends && trends.compare === kind ? trends.candidates : [];
     const nameOf = (id: number): string => {
@@ -321,7 +322,8 @@ function TrendsCard({
             <div className={`cvat-team-analytics-trend-full${pending ? ' cvat-team-analytics-pending' : ''}`}>
                 <h2 className='cvat-team-analytics-full-title'>{metric.title}</h2>
                 <div className='cvat-team-analytics-full-subtitle'>
-                    {t('{0} · последние 12 {1}', metric.unit, step === 'month' ? t('месяцев') : t('недель'))}
+                    {step === 'month' ?
+                        t('{0} · последние 12 месяцев', metric.unit) : t('{0} · последние 12 недель', metric.unit)}
                 </div>
                 <TrendChart metric={metric} lines={lines} trends={trends} full />
             </div>

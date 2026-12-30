@@ -17,7 +17,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     methods: CreationMethods;
@@ -47,6 +47,7 @@ function modelNote(things: string, technicalAccounts: number): string {
 function CreationMethodsCard({
     methods, legacy = false, savedBoxes, onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const wording = shapeWording(methods);
     const { model } = methods;
     const boxes = savedBoxes ? formatCount(savedBoxes.boxes) : '';

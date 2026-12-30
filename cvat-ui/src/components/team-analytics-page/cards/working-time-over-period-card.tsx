@@ -11,7 +11,7 @@ import {
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     series: TimeSeries;
@@ -46,6 +46,7 @@ function scaleTop(max: number): number {
 function WorkingTimeOverPeriodCard({
     series, onFullView, large = false, jobWork = false,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const weekly = series.unit === 'week';
     const { buckets } = series;
     const total = buckets.reduce((sum, bucket) => sum + bucket.working_time_ms, 0);

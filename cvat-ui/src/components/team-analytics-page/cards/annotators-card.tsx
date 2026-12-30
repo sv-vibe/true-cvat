@@ -7,7 +7,7 @@ import Text from 'antd/lib/typography/Text';
 
 import { formatCount } from '../format';
 import { plural } from '../plural';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     // active annotators and their projects within the scope and both filters
@@ -22,6 +22,7 @@ interface Props {
 function AnnotatorsCard({
     annotators, projects, of = null, projectSelected,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const n = formatCount(projects);
     let hint = plural(projects, ['в {0}\u00a0проекте', 'в {0}\u00a0проектах', 'в {0}\u00a0проектах'], n);
     if (projectSelected) hint = t('работали в выбранном проекте');

@@ -8,7 +8,7 @@ import Text from 'antd/lib/typography/Text';
 import { SessionFigures } from '../service';
 import { Term } from '../definitions';
 import { exactHours, formatCount, formatDuration } from '../format';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     figures: SessionFigures;
@@ -16,6 +16,7 @@ interface Props {
 
 // Headline figure for the scope: the number of sessions and their average length.
 function SessionsCard({ figures }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     return (
         <section className='cvat-team-analytics-card cvat-team-analytics-sessions cvat-team-analytics-headline'>
             <Text type='secondary' className='cvat-team-analytics-headline-label'>

@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 import { Address, shiftMonth, validRange } from './address';
 import { HistoryStatus, Period } from './service';
 import {
-    counted, dayLabel, formatNumber, longDayLabel, monthLabel, numericDay,
+    counted, formatNumber, longDayLabel, monthLabel, numericDay, rangeLabel,
 } from './format';
 import { NOT_PROCESSED } from './history';
 import {
@@ -17,11 +17,6 @@ import {
 } from './period-selection';
 import './period-control.scss';
 import { t } from './language';
-
-function rangeLabel(start: string, end: string): string {
-    if (start === end) return dayLabel(start, true);
-    return `${dayLabel(start, start.slice(0, 4) !== end.slice(0, 4))} – ${dayLabel(end, true)}`;
-}
 
 export function periodLabel(address: Address, latestMonth: string): string {
     switch (address.period) {

@@ -11,7 +11,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     figures: OperationsFigures;
@@ -35,6 +35,7 @@ function splitTitle(): JSX.Element {
 // time, share) inside the card so every share reads without hovering. A part with no time is not drawn in
 // the bar; the legend still lists it.
 function WorkingTimeSplitCard({ figures, onFullView }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const action = <FullViewButton onClick={onFullView} />;
     if (hasNoJobWork(figures)) {
         return (

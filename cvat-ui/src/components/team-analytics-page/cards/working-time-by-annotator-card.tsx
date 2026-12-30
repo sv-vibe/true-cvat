@@ -8,7 +8,7 @@ import { AnnotatorWorkingTime, Rest } from '../service';
 import { SplitScope } from '../operations';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     rows: AnnotatorWorkingTime[];
@@ -27,6 +27,7 @@ interface Props {
 function WorkingTimeByAnnotatorCard({
     rows, rest, legacy = false, shapes, selected, onPick, periodLabel = t('За 7 дней'), onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     return (
         <WorkingTimeBreakdown
             kind='annotator'

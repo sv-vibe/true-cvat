@@ -14,7 +14,7 @@ import { plural } from '../plural';
 import { HotkeyLabels, hotkeyLabel } from '../hotkeys';
 import { FullViewButton, ShowAllButton } from '../full-view-button';
 import { Section } from '../section';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     // null: the service sent no keyboard figures
@@ -50,6 +50,7 @@ function Figure({ label, value, title }: { label: string; value: string; title?:
 function KeyboardMouseCard({
     figures, legacy, labels, onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     let body: JSX.Element;
     // a scope without shape-tagged operations after deployment (navigation or review only) still has
     // recorded input: only a legacy period with nothing counted says it was not recorded

@@ -404,8 +404,7 @@ export default function TeamAnalyticsView({
             {refresh ? <StaleWarning refresh={refresh} timeZone={timeZone} /> : null}
             <HistoryProgress history={history} />
             <RecalculationNotice history={history} />
-            {/* the cards are memoized on their figures: another language draws them again */}
-            <React.Fragment key={language}>{content}</React.Fragment>
+            {content}
         </div>
     );
 }

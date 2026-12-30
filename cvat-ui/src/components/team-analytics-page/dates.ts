@@ -24,6 +24,9 @@ const LV_FULL = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūni
 
 interface DateWords {
     day(date: number, month: number): string;
+    dayOfYear(date: number, month: number, year: number): string;
+    // the year stands before the day, so a range names it at its start
+    yearFirst: boolean;
     longDay(date: number, month: number, year: number): string;
     month(month: number, year: number): string;
     monthsAlone: string[];
@@ -32,18 +35,24 @@ interface DateWords {
 export const DATES: Record<Language, DateWords> = {
     ru: {
         day: (date, month) => `${date}${NBSP}${RU_AFTER_DAY[month]}`,
+        dayOfYear: (date, month, year) => `${date}${NBSP}${RU_AFTER_DAY[month]} ${year}`,
+        yearFirst: false,
         longDay: (date, month, year) => `${date}${NBSP}${RU_FULL_AFTER_DAY[month]} ${year}`,
         month: (month, year) => `${RU_FULL[month]} ${year}`,
         monthsAlone: RU_ALONE,
     },
     en: {
         day: (date, month) => `${date}${NBSP}${EN_SHORT[month]}`,
+        dayOfYear: (date, month, year) => `${date}${NBSP}${EN_SHORT[month]} ${year}`,
+        yearFirst: false,
         longDay: (date, month, year) => `${date}${NBSP}${EN_FULL[month]} ${year}`,
         month: (month, year) => `${EN_FULL[month]} ${year}`,
         monthsAlone: EN_SHORT,
     },
     lv: {
         day: (date, month) => `${date}.${NBSP}${LV_SHORT[month]}`,
+        dayOfYear: (date, month, year) => `${year}. gada ${date}.${NBSP}${LV_SHORT[month]}`,
+        yearFirst: true,
         longDay: (date, month, year) => `${year}. gada ${date}.${NBSP}${LV_FULL[month]}`,
         month: (month, year) => `${year}. gada ${LV_FULL[month]}`,
         monthsAlone: LV_SHORT,

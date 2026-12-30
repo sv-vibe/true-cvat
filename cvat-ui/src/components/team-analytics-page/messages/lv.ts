@@ -17,42 +17,42 @@ const messages: Messages = {
         'Время на операцию': 'Laiks vienai darbībai',
         Прочее: 'Cits',
         [
-            'Один непрерывный интервал работы одного человека в заданиях, не длиннее суток. Пауза дольше пяти ' +
-            'минут завершает сессию. Для отдельного проекта сессия учитывается, если она затронула этот ' +
-            'проект, а её длина — только время, проведённое в нём.'
+        'Один непрерывный интервал работы одного человека в заданиях, не длиннее суток. Пауза дольше пяти ' +
+        'минут завершает сессию. Для отдельного проекта сессия учитывается, если она затронула этот ' +
+        'проект, а её длина — только время, проведённое в нём.'
         ]:
-            'Viens nepārtraukts vienas personas darba intervāls uzdevumos, ne ilgāks par diennakti. Pauze, kas ' +
-            'ilgāka par piecām minūtēm, beidz sesiju. Atsevišķam projektam sesiju ieskaita, ja tā skāra šo ' +
-            'projektu, un tās garums ir tikai tajā pavadītais laiks.',
+        'Viens nepārtraukts vienas personas darba intervāls apakšuzdevumos, ne ilgāks par diennakti. Pauze, kas ' +
+        'ilgāka par piecām minūtēm, beidz sesiju. Atsevišķam projektam sesiju ieskaita, ja tā skāra šo ' +
+        'projektu, un tās garums ir tikai tajā pavadītais laiks.',
         [
-            'Время, которое сервер считает отработанным, — тот же показатель, что показывает Grafana. Это ' +
-            'единственный итог: любая разбивка времени в сумме даёт его.'
+        'Время, которое сервер считает отработанным, — тот же показатель, что показывает Grafana. Это ' +
+        'единственный итог: любая разбивка времени в сумме даёт его.'
         ]:
-            'Laiks, ko serveris uzskata par nostrādātu, — tas pats rādītājs, ko rāda Grafana. Tā ir vienīgā ' +
-            'kopsumma: jebkurš laika sadalījums summā dod to.',
+        'Laiks, ko serveris uzskata par nostrādātu, — tas pats rādītājs, ko rāda Grafana. Tā ir vienīgā ' +
+        'kopsumma: jebkurš laika sadalījums summā dod to.',
         [
-            'Время от предыдущего действия человека до конца операции, поэтому поиск, решение и наведение ' +
-            'входят в него. Щелчок по кнопке действием не считается. Операция с паузой 100 секунд и дольше не ' +
-            'входит в среднее.'
+        'Время от предыдущего действия человека до конца операции, поэтому поиск, решение и наведение ' +
+        'входят в него. Щелчок по кнопке действием не считается. Операция с паузой 100 секунд и дольше не ' +
+        'входит в среднее.'
         ]:
-            'Laiks no personas iepriekšējās darbības līdz operācijas beigām, tāpēc tajā ietilpst meklēšana, ' +
-            'lēmuma pieņemšana un mērķēšana. Klikšķi uz pogas par darbību neuzskata. Operāciju ar 100 sekunžu ' +
-            'vai ilgāku pauzi vidējā rādītājā neieskaita.',
+        'Laiks no personas iepriekšējās darbības līdz operācijas beigām, tāpēc tajā ietilpst meklēšana, ' +
+        'lēmuma pieņemšana un mērķēšana. Klikšķi uz pogas par darbību neuzskata. Operāciju ar 100 sekunžu ' +
+        'vai ilgāku pauzi vidējā rādītājā neieskaita.',
         [
-            'Создано без рисования человеком: сохранено технической учётной записью или получено встроенным ' +
-            'детектором. У боксов модели есть количество, но нет времени.'
+        'Создано без рисования человеком: сохранено технической учётной записью или получено встроенным ' +
+        'детектором. У боксов модели есть количество, но нет времени.'
         ]:
-            'Izveidots bez cilvēka zīmēšanas: saglabājis tehniskais konts vai ieguvis iebūvētais detektors. ' +
-            'Modeļa rāmjiem ir skaits, bet nav laika.',
+        'Izveidots bez cilvēka zīmēšanas: saglabājis tehniskais konts vai ieguvis iebūvētais detektors. ' +
+        'Modeļa rāmjiem ir skaits, bet nav laika.',
         [
-            'Рабочее время, про которое неизвестно, на что оно ушло: например, время после последнего действия ' +
-            'перед выходом из задания или одновременная работа в нескольких вкладках.'
+        'Рабочее время, про которое неизвестно, на что оно ушло: например, время после последнего действия ' +
+        'перед выходом из задания или одновременная работа в нескольких вкладках.'
         ]:
-            'Darba laiks, par kuru nav zināms, kam tas tika patērēts: piemēram, laiks pēc pēdējās darbības ' +
-            'pirms iziešanas no uzdevuma vai vienlaicīgs darbs vairākās cilnēs.',
+        'Darba laiks, par kuru nav zināms, kam tas tika patērēts: piemēram, laiks pēc pēdējās darbības ' +
+        'pirms iziešanas no apakšuzdevuma vai vienlaicīgs darbs vairākās cilnēs.',
         'Не удалось загрузить Team Analytics': 'Neizdevās ielādēt Team Analytics',
         'Сервис аналитики не ответил. Остальные разделы CVAT не затронуты. Повторите попытку позже.':
-            'Analītikas pakalpojums neatbildēja. Pārējās CVAT sadaļas nav skartas. Mēģiniet vēlreiz vēlāk.',
+        'Analītikas pakalpojums neatbildēja. Pārējās CVAT sadaļas nav skartas. Mēģiniet vēlreiz vēlāk.',
         'Аннотатор #{0}': 'Anotētājs #{0}',
         'Проект #{0}': 'Projekts #{0}',
         Проект: 'Projekts',
@@ -76,11 +76,11 @@ const messages: Messages = {
         'Задача #{0}': 'Uzdevums #{0}',
         'обновление каждую минуту': 'atjaunina katru minūti',
         'обновление каждые {0}\u00a0мин': 'atjaunina ik pēc {0}\u00a0min',
-        'Данные на {0} · {1}': 'Dati uz {0} · {1}',
+        'Данные на {0} · {1}': 'Dati no {0} · {1}',
         'Ещё не обновлялось': 'Vēl nav atjaunināts',
         'Последнее обновление показателей: {0}': 'Rādītāji pēdējoreiz atjaunināti: {0}',
         'Показатели ещё не обновлялись. Недавняя работа может быть не учтена.':
-            'Rādītāji vēl nav atjaunināti. Nesenais darbs var nebūt ieskaitīts.',
+        'Rādītāji vēl nav atjaunināti. Nesenais darbs var nebūt ieskaitīts.',
         'Полный вид': 'Pilns skats',
         'Показать все {0} в полном виде': 'Rādīt visus {0} pilnajā skatā',
         Сортировка: 'Kārtošana',
@@ -98,7 +98,7 @@ const messages: Messages = {
         'Цвета полос': 'Joslu krāsas',
         '{0} · {1} всего': '{0} · kopā {1}',
         'Выберите строку, чтобы открыть задачу в новой вкладке.':
-            'Izvēlieties rindu, lai atvērtu uzdevumu jaunā cilnē.',
+        'Izvēlieties rindu, lai atvērtu uzdevumu jaunā cilnē.',
         'Выберите строку, чтобы отфильтровать всю страницу.': 'Izvēlieties rindu, lai filtrētu visu lapu.',
         'Подсказка показана, горячая клавиша не использовалась': 'Padoms parādīts, īsinājumtaustiņš nav izmantots',
         'Найти действие или клавишу': 'Atrast darbību vai taustiņu',
@@ -127,10 +127,10 @@ const messages: Messages = {
         'Рабочее время по неделям': 'Darba laiks pa nedēļām',
         'Рабочее время по дням': 'Darba laiks pa dienām',
         '{0} · часы рабочего времени, как их считает сервер · {1} · {2}':
-            '{0} · darba laika stundas, kā tās skaita serveris · {1} · {2}',
+        '{0} · darba laika stundas, kā tās skaita serveris · {1} · {2}',
         'Использование горячих клавиш': 'Īsinājumtaustiņu lietojums',
         '{0} · число вызовов каждого действия горячей клавишей · {1} · {2}':
-            '{0} · cik reižu katra darbība veikta ar īsinājumtaustiņu · {1} · {2}',
+        '{0} · cik reižu katra darbība veikta ar īsinājumtaustiņu · {1} · {2}',
         'по проектам': 'pa projektiem',
         'по аннотаторам': 'pa anotētājiem',
         'Рабочее время по задачам': 'Darba laiks pa uzdevumiem',
@@ -139,10 +139,10 @@ const messages: Messages = {
         'Рабочее время {0}': 'Darba laiks {0}',
         '{0} · часы по операциям · {1}': '{0} · stundas pa operācijām · {1}',
         'Не удалось загрузить список. Запрос повторится при изменении выбора.':
-            'Neizdevās ielādēt sarakstu. Pieprasījums tiks atkārtots, kad mainīsies izvēle.',
+        'Neizdevās ielādēt sarakstu. Pieprasījums tiks atkārtots, kad mainīsies izvēle.',
         'Назад к обзору': 'Atpakaļ uz pārskatu',
         'Не удалось обновить список; показаны данные для прежнего выбора.':
-            'Neizdevās atjaunināt sarakstu; redzami iepriekšējās izvēles dati.',
+        'Neizdevās atjaunināt sarakstu; redzami iepriekšējās izvēles dati.',
         'Ещё не обработано': 'Vēl nav apstrādāts',
         'Готово с {0}': 'Gatavs no {0}',
         'Пока ничего не готово': 'Pagaidām nekas nav gatavs',
@@ -150,54 +150,54 @@ const messages: Messages = {
         'Обработка истории': 'Vēstures apstrāde',
         'Обработанная история': 'Apstrādātā vēsture',
         [
-            'Сначала обрабатываются последние дни. Более ранние даты становятся доступны по мере обработки; ' +
-            'страница никогда не показывает период, обработанный лишь частично.'
+        'Сначала обрабатываются последние дни. Более ранние даты становятся доступны по мере обработки; ' +
+        'страница никогда не показывает период, обработанный лишь частично.'
         ]:
-            'Vispirms tiek apstrādātas pēdējās dienas. Agrāki datumi kļūst pieejami apstrādes gaitā; lapa ' +
-            'nekad nerāda tikai daļēji apstrādātu periodu.',
+        'Vispirms tiek apstrādātas pēdējās dienas. Agrāki datumi kļūst pieejami apstrādes gaitā; lapa ' +
+        'nekad nerāda tikai daļēji apstrādātu periodu.',
         'История пересчитывается по новым правилам': 'Vēsture tiek pārrēķināta pēc jaunajiem noteikumiem',
         'Пересчитанная история': 'Pārrēķinātā vēsture',
         [
-            'Сначала пересчитываются последние дни. Остальные дни пока показаны по прежним правилам, поэтому ' +
-            'доли и среднее время могут измениться, пока пересчёт не закончится.'
+        'Сначала пересчитываются последние дни. Остальные дни пока показаны по прежним правилам, поэтому ' +
+        'доли и среднее время могут измениться, пока пересчёт не закончится.'
         ]:
-            'Vispirms tiek pārrēķinātas pēdējās dienas. Pārējās dienas pagaidām rādītas pēc iepriekšējiem ' +
-            'noteikumiem, tāpēc daļas un vidējais laiks var mainīties, līdz pārrēķins beigsies.',
+        'Vispirms tiek pārrēķinātas pēdējās dienas. Pārējās dienas pagaidām rādītas pēc iepriekšējiem ' +
+        'noteikumiem, tāpēc daļas un vidējais laiks var mainīties, līdz pārrēķins beigsies.',
         [
-            'Показатели появятся, когда будет обработан каждый день периода, поэтому неполный итог не ' +
-            'показывается. А пока выберите более короткий период.'
+        'Показатели появятся, когда будет обработан каждый день периода, поэтому неполный итог не ' +
+        'показывается. А пока выберите более короткий период.'
         ]:
-            'Rādītāji parādīsies, kad būs apstrādāta katra perioda diena, tāpēc nepilnīga kopsumma netiek ' +
-            'rādīta. Pagaidām izvēlieties īsāku periodu.',
+        'Rādītāji parādīsies, kad būs apstrādāta katra perioda diena, tāpēc nepilnīga kopsumma netiek ' +
+        'rādīta. Pagaidām izvēlieties īsāku periodu.',
         'Для динамики нужно не менее трёх полных недель. Пока нет ни одной.':
-            'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām nav gatava neviena.',
+        'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām nav gatava neviena.',
         'Для динамики нужно не менее трёх полных недель. Пока готова одна.':
-            'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām gatava viena.',
+        'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām gatava viena.',
         'Для динамики нужно не менее трёх полных недель. Пока готовы две.':
-            'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām gatavas divas.',
+        'Dinamikai vajadzīgas vismaz trīs pilnas nedēļas. Pagaidām gatavas divas.',
         'Динамика появится по мере обработки истории': 'Dinamika parādīsies vēstures apstrādes gaitā',
         'Язык страницы': 'Lapas valoda',
         'Этот период записан до перехода на новый учёт действий':
-            'Šis periods reģistrēts pirms jaunās darbību uzskaites',
+        'Šis periods reģistrēts pirms jaunās darbību uzskaites',
         [
-            'Старые события не указывают, какая фигура была изменена, поэтому операции и время ниже относятся ' +
-            'ко всем фигурам. Смены класса и использование горячих клавиш не записывались и учитываются со дня ' +
-            'запуска нового учёта действий. Проекты, сессии, рабочее время и число сохранённых боксов учтены ' +
-            'полностью.'
+        'Старые события не указывают, какая фигура была изменена, поэтому операции и время ниже относятся ' +
+        'ко всем фигурам. Смены класса и использование горячих клавиш не записывались и учитываются со дня ' +
+        'запуска нового учёта действий. Проекты, сессии, рабочее время и число сохранённых боксов учтены ' +
+        'полностью.'
         ]:
-            'Vecie notikumi nenorāda, kura figūra tika mainīta, tāpēc tālāk redzamās operācijas un laiks ' +
-            'attiecas uz visām figūrām. Klases maiņas un īsinājumtaustiņu lietojums netika reģistrēti un tiek ' +
-            'skaitīti no jaunās darbību uzskaites sākuma dienas. Projekti, sesijas, darba laiks un saglabāto ' +
-            'rāmju skaits ir ieskaitīti pilnībā.',
+        'Vecie notikumi nenorāda, kura figūra tika mainīta, tāpēc tālāk redzamās operācijas un laiks ' +
+        'attiecas uz visām figūrām. Klases maiņas un īsinājumtaustiņu lietojums netika reģistrēti un tiek ' +
+        'skaitīti no jaunās darbību uzskaites sākuma dienas. Projekti, sesijas, darba laiks un saglabāto ' +
+        'rāmju skaits ir ieskaitīti pilnībā.',
         'Новый учёт действий начался {0}': 'Jaunās darbību uzskaites sākums: {0}',
         [
-            'Показатели по боксам, смены класса и использование горячих клавиш охватывают только дни после ' +
-            'этой даты; в режиме «Все фигуры» операции до неё тоже учтены. Проекты, сессии, рабочее время и ' +
-            'число сохранённых боксов охватывают весь период.'
+        'Показатели по боксам, смены класса и использование горячих клавиш охватывают только дни после ' +
+        'этой даты; в режиме «Все фигуры» операции до неё тоже учтены. Проекты, сессии, рабочее время и ' +
+        'число сохранённых боксов охватывают весь период.'
         ]:
-            'Rāmju rādītāji, klases maiņas un īsinājumtaustiņu lietojums aptver tikai dienas kopš šī datuma; ' +
-            'režīmā “Visas figūras” ieskaitītas arī agrākās operācijas. Projekti, sesijas, darba laiks un ' +
-            'saglabāto rāmju skaits aptver visu periodu.',
+        'Rāmju rādītāji, klases maiņas un īsinājumtaustiņu lietojums aptver tikai dienas kopš šī datuma; ' +
+        'režīmā “Visas figūras” ieskaitītas arī agrākās operācijas. Projekti, sesijas, darba laiks un ' +
+        'saglabāto rāmju skaits aptver visu periodu.',
         Создание: 'Izveide',
         Подгонка: 'Pielāgošana',
         'Смена класса': 'Klases maiņa',
@@ -213,7 +213,7 @@ const messages: Messages = {
         'Выберите начало периода': 'Izvēlieties perioda sākumu',
         'Выберите конец периода': 'Izvēlieties perioda beigas',
         'Укажите даты по сегодня включительно, не более 366 дней':
-            'Norādiet datumus līdz šodienai ieskaitot, ne vairāk par 366 dienām',
+        'Norādiet datumus līdz šodienai ieskaitot, ne vairāk par 366 dienām',
         '{0} · включительно': '{0} · ieskaitot',
         Период: 'Periods',
         'Свой период': 'Cits periods',
@@ -245,51 +245,51 @@ const messages: Messages = {
         'Прошлый месяц': 'Iepriekšējais mēnesis',
         'Итоги периода': 'Perioda kopsavilkums',
         'Сколько людей работало, сколько сделано и как рабочее время легло на дни и задачи':
-            'Cik cilvēku strādāja, cik paveikts un kā darba laiks sadalījās pa dienām un uzdevumiem',
+        'Cik cilvēku strādāja, cik paveikts un kā darba laiks sadalījās pa dienām un uzdevumiem',
         'На что уходит время': 'Kam tiek tērēts laiks',
         'Какие операции забирают рабочее время, сколько объектов они дают и как быстро':
-            'Kuras operācijas aizņem darba laiku, cik objektu tās dod un cik ātri',
+        'Kuras operācijas aizņem darba laiku, cik objektu tās dod un cik ātri',
         'Кто и где работал': 'Kas un kur strādāja',
         'Где сосредоточено рабочее время.': 'Kur koncentrējas darba laiks.',
         'Клавиатура и мышь': 'Tastatūra un pele',
         'Действия горячими клавишами в сравнении с действиями мышью по элементам управления':
-            'Darbības ar īsinājumtaustiņiem salīdzinājumā ar peles darbībām uz vadīklām',
+        'Darbības ar īsinājumtaustiņiem salīdzinājumā ar peles darbībām uz vadīklām',
         Динамика: 'Dinamika',
         'Последние 12 недель, независимо от выбранного выше периода':
-            'Pēdējās 12 nedēļas neatkarīgi no augstāk izvēlētā perioda',
-        Подробности: 'Detalizēti',
+        'Pēdējās 12 nedēļas neatkarīgi no augstāk izvēlētā perioda',
+        Подробности: 'Detalizēta informācija',
         'Отсортировано по рабочему времени': 'Kārtots pēc darba laika',
         'Последние 12 месяцев, независимо от выбранного выше периода':
-            'Pēdējie 12 mēneši neatkarīgi no augstāk izvēlētā perioda',
+        'Pēdējie 12 mēneši neatkarīgi no augstāk izvēlētā perioda',
         Разделы: 'Sadaļas',
         [
-            'Сохранение не завершилось, поэтому список мог не измениться. Откройте настройки снова, чтобы ' +
-            'увидеть сохранённый список.'
+        'Сохранение не завершилось, поэтому список мог не измениться. Откройте настройки снова, чтобы ' +
+        'увидеть сохранённый список.'
         ]:
-            'Saglabāšana netika pabeigta, tāpēc saraksts varēja nemainīties. Atveriet iestatījumus vēlreiz, ' +
-            'lai redzētu saglabāto sarakstu.',
+        'Saglabāšana netika pabeigta, tāpēc saraksts varēja nemainīties. Atveriet iestatījumus vēlreiz, ' +
+        'lai redzētu saglabāto sarakstu.',
         'Сервер не принял список: {0}': 'Serveris nepieņēma sarakstu: {0}',
         'Список отклонён.': 'Saraksts noraidīts.',
         'Сеанс завершён. Войдите снова, чтобы сохранить.': 'Seanss ir beidzies. Piesakieties vēlreiz, lai saglabātu.',
         'Настройки Team Analytics могут менять только администраторы.':
-            'Team Analytics iestatījumus var mainīt tikai administratori.',
+        'Team Analytics iestatījumus var mainīt tikai administratori.',
         [
-            'Техническая учётная запись — это учётная запись пользователя, которая представляет ' +
-            'автоматизированный процесс, а не человека. В списки людей она не попадает, а каждый сохранённый ' +
-            'ею бокс учитывается как бокс модели.'
+        'Техническая учётная запись — это учётная запись пользователя, которая представляет ' +
+        'автоматизированный процесс, а не человека. В списки людей она не попадает, а каждый сохранённый ' +
+        'ею бокс учитывается как бокс модели.'
         ]:
-            'Tehniskais konts ir lietotāja konts, kas pārstāv automatizētu procesu, nevis cilvēku. Cilvēku ' +
-            'sarakstos tas netiek iekļauts, un katrs tā saglabātais rāmis tiek skaitīts kā modeļa rāmis.',
+        'Tehniskais konts ir lietotāja konts, kas pārstāv automatizētu procesu, nevis cilvēku. Cilvēku ' +
+        'sarakstos tas netiek iekļauts, un katrs tā saglabātais rāmis tiek skaitīts kā modeļa rāmis.',
         [
-            'Когда аннотатор в третий раз за час делает мышью то, для чего есть горячая клавиша, в углу холста ' +
-            'на несколько секунд появляется подсказка с этой клавишей: не чаще раза в час для одного действия. ' +
-            'Когда аннотатор делает действие в основном горячей клавишей (за последний час нажатий клавиши ' +
-            'больше половины), подсказка для него не появляется три дня.'
+        'Когда аннотатор в третий раз за час делает мышью то, для чего есть горячая клавиша, в углу холста ' +
+        'на несколько секунд появляется подсказка с этой клавишей: не чаще раза в час для одного действия. ' +
+        'Когда аннотатор делает действие в основном горячей клавишей (за последний час нажатий клавиши ' +
+        'больше половины), подсказка для него не появляется три дня.'
         ]:
-            'Kad anotētājs stundas laikā trešo reizi ar peli izdara to, kam ir īsinājumtaustiņš, audekla stūrī ' +
-            'uz dažām sekundēm parādās padoms ar šo taustiņu: vienai darbībai ne biežāk kā reizi stundā. Kad ' +
-            'anotētājs darbību galvenokārt veic ar īsinājumtaustiņu (pēdējā stundā vairāk nekā pusē gadījumu), ' +
-            'padoms viņam neparādās trīs dienas.',
+        'Kad anotētājs stundas laikā trešo reizi ar peli izdara to, kam ir īsinājumtaustiņš, audekla stūrī ' +
+        'uz dažām sekundēm parādās padoms ar šo taustiņu: vienai darbībai ne biežāk kā reizi stundā. Kad ' +
+        'anotētājs darbību galvenokārt veic ar īsinājumtaustiņu (pēdējā stundā vairāk nekā pusē gadījumu), ' +
+        'padoms viņam neparādās trīs dienas.',
         'удалённая учётная запись, ID {0}': 'dzēsts konts, ID {0}',
         'Пользователи не найдены': 'Lietotāji nav atrasti',
         'Поиск…': 'Meklē…',
@@ -307,11 +307,11 @@ const messages: Messages = {
         Закрыть: 'Aizvērt',
         'Технические учётные записи': 'Tehniskie konti',
         'Изменение применяется ко всем прошлым периодам при следующей загрузке страницы.':
-            'Izmaiņas attiecas uz visiem iepriekšējiem periodiem nākamajā lapas ielādes reizē.',
+        'Izmaiņas attiecas uz visiem iepriekšējiem periodiem nākamajā lapas ielādes reizē.',
         'Подсказки о горячих клавишах': 'Īsinājumtaustiņu padomi',
         'Показывать подсказки аннотаторам': 'Rādīt padomus anotētājiem',
         'Изменение действует для каждого пользователя после следующей загрузки страницы CVAT.':
-            'Izmaiņas stājas spēkā katram lietotājam pēc nākamās CVAT lapas ielādes.',
+        'Izmaiņas stājas spēkā katram lietotājam pēc nākamās CVAT lapas ielādes.',
         Фигуры: 'Figūras',
         Боксы: 'Rāmji',
         'Все фигуры': 'Visas figūras',
@@ -334,15 +334,15 @@ const messages: Messages = {
         'Все организации и личные пространства': 'Visas organizācijas un personīgās darbvietas',
         'Страница Team Analytics недоступна': 'Team Analytics lapa nav pieejama',
         [
-            'Эта страница только для администраторов этого экземпляра CVAT. Сервер проверяет то же самое, ' +
-            'прежде чем вернуть какие-либо данные, поэтому прямая ссылка ничего не покажет.'
+        'Эта страница только для администраторов этого экземпляра CVAT. Сервер проверяет то же самое, ' +
+        'прежде чем вернуть какие-либо данные, поэтому прямая ссылка ничего не покажет.'
         ]:
-            'Šī lapa ir tikai šīs CVAT instances administratoriem. Serveris pārbauda to pašu, pirms atgriež ' +
-            'jebkādus datus, tāpēc tieša saite neko neparādīs.',
+        'Šī lapa ir tikai šīs CVAT instances administratoriem. Serveris pārbauda to pašu, pirms atgriež ' +
+        'jebkādus datus, tāpēc tieša saite neko neparādīs.',
         'Назад к задачам': 'Atpakaļ uz uzdevumiem',
         'Сеанс завершён': 'Seanss ir beidzies',
         'Войдите снова, чтобы увидеть Team Analytics.': 'Piesakieties vēlreiz, lai redzētu Team Analytics.',
-        ' · работа в заданиях': ' · darbs uzdevumos',
+        ' · работа в заданиях': ' · darbs apakšuzdevumos',
         Настройки: 'Iestatījumi',
         'часов в месяц': 'stundas mēnesī',
         'часов в неделю': 'stundas nedēļā',
@@ -354,22 +354,22 @@ const messages: Messages = {
         'Активные аннотаторы': 'Aktīvie anotētāji',
         '{0} из {1}': '{0} no {1}',
         'Точное значение: {0}': 'Precīza vērtība: {0}',
-        'аннотаторами · плюс {0} моделью': 'anotētāji · papildus {0} modelis',
-        аннотаторами: 'anotētāji',
+        'аннотаторами · плюс {0} моделью': 'izveidojuši anotētāji · papildus {0} izveidojis modelis',
+        аннотаторами: 'izveidojuši anotētāji',
         'на создание одного': 'viena objekta izveidei',
         'Модель: {0}, созданные встроенным детектором.': 'Modelis: {0}, ko izveidojis iebūvētais detektors.',
         'или созданные встроенным детектором. Повторная загрузка технической учётной записью учитывается снова.':
-            'vai izveidojis iebūvētais detektors. Tehniskā konta atkārtota augšupielāde tiek skaitīta vēlreiz.',
+        'vai izveidojis iebūvētais detektors. Tehniskā konta atkārtota augšupielāde tiek skaitīta vēlreiz.',
         'Каждый способ создания считается отдельно': 'Katrs izveides veids tiek skaitīts atsevišķi',
         Способ: 'Veids',
         'Ср. время': 'Vid. laiks',
         '{0}–{1} из {2}': '{0}–{1} no {2}',
         'Не удалось загрузить подробности.': 'Neizdevās ielādēt detalizētos datus.',
         'Этот период ещё не обработан.': 'Šis periods vēl nav apstrādāts.',
-        'В этом периоде нет работы в заданиях': 'Šajā periodā nav darba uzdevumos',
+        'В этом периоде нет работы в заданиях': 'Šajā periodā nav darba apakšuzdevumos',
         'Строки таблицы': 'Tabulas rindas',
         'Не удалось обновить подробности; в таблице данные для прежнего выбора.':
-            'Neizdevās atjaunināt detalizētos datus; tabulā redzami iepriekšējās izvēles dati.',
+        'Neizdevās atjaunināt detalizētos datus; tabulā redzami iepriekšējās izvēles dati.',
         Сессии: 'Sesijas',
         'Сохранённые боксы': 'Saglabātie rāmji',
         Подгонки: 'Pielāgošanas',
@@ -378,28 +378,28 @@ const messages: Messages = {
         Назад: 'Atpakaļ',
         Вперёд: 'Uz priekšu',
         [
-            'Подсказка о горячей клавише появляется у аннотатора после действий мышью, для которых есть ' +
-            'горячая клавиша. Подсказки не входят в действия.'
+        'Подсказка о горячей клавише появляется у аннотатора после действий мышью, для которых есть ' +
+        'горячая клавиша. Подсказки не входят в действия.'
         ]:
-            'Īsinājumtaustiņa padoms anotētājam parādās pēc peles darbībām, kurām ir īsinājumtaustiņš. Padomi ' +
-            'netiek skaitīti kā darbības.',
+        'Īsinājumtaustiņa padoms anotētājam parādās pēc peles darbībām, kurām ir īsinājumtaustiņš. Padomi ' +
+        'netiek skaitīti kā darbības.',
         'Использование горячих клавиш в этом периоде не записывалось':
-            'Īsinājumtaustiņu lietojums šajā periodā netika reģistrēts',
+        'Īsinājumtaustiņu lietojums šajā periodā netika reģistrēts',
         [
-            'Горячие клавиши и действия мышью записываются со дня запуска нового учёта действий. Чтобы увидеть ' +
-            'их, выберите более поздний период.'
+        'Горячие клавиши и действия мышью записываются со дня запуска нового учёта действий. Чтобы увидеть ' +
+        'их, выберите более поздний период.'
         ]:
-            'Īsinājumtaustiņi un peles darbības tiek reģistrētas no jaunās darbību uzskaites sākuma dienas. ' +
-            'Lai tās redzētu, izvēlieties vēlāku periodu.',
+        'Īsinājumtaustiņi un peles darbības tiek reģistrētas no jaunās darbību uzskaites sākuma dienas. ' +
+        'Lai tās redzētu, izvēlieties vēlāku periodu.',
         'Действия мышью': 'Peles darbības',
         'Показано подсказок': 'Parādītie padomi',
         'Точное значение: {0}. {1}': 'Precīza vērtība: {0}. {1}',
         [
-            'Действие мышью — это щелчок по кнопке, меню или элементу боковой панели. Щелчки по самому холсту ' +
-            '— это рисование и правка, поэтому с горячими клавишами они не сравниваются.'
+        'Действие мышью — это щелчок по кнопке, меню или элементу боковой панели. Щелчки по самому холсту ' +
+        '— это рисование и правка, поэтому с горячими клавишами они не сравниваются.'
         ]:
-            'Peles darbība ir klikšķis uz pogas, izvēlnes vai sānjoslas elementa. Klikšķi uz paša audekla ir ' +
-            'zīmēšana un labošana, tāpēc ar īsinājumtaustiņiem tos nesalīdzina.',
+        'Peles darbība ir klikšķis uz pogas, izvēlnes vai sānjoslas elementa. Klikšķi uz paša audekla ir ' +
+        'zīmēšana un labošana, tāpēc ar īsinājumtaustiņiem tos nesalīdzina.',
         'Самые частые горячие клавиши': 'Biežāk lietotie īsinājumtaustiņi',
         'В этом периоде нет действий горячими клавишами': 'Šajā periodā nav darbību ar īsinājumtaustiņiem',
         '{0}, начато: ': '{0}, sākts: ',
@@ -409,15 +409,15 @@ const messages: Messages = {
         Операция: 'Operācija',
         'Общее время': 'Kopējais laiks',
         [
-            'Создание охватывает нарисованные, вставленные и распространённые объекты. Полоса под каждой ' +
-            'операцией показывает, как были начаты её объекты: горячей клавишей или мышью; подгонка ' +
-            'выполняется на холсте, поэтому для неё горячей клавиши нет. Среднее время считается от ' +
-            'предыдущего действия до конца операции; операции с паузой 100 секунд и дольше в него не входят.'
+        'Создание охватывает нарисованные, вставленные и распространённые объекты. Полоса под каждой ' +
+        'операцией показывает, как были начаты её объекты: горячей клавишей или мышью; подгонка ' +
+        'выполняется на холсте, поэтому для неё горячей клавиши нет. Среднее время считается от ' +
+        'предыдущего действия до конца операции; операции с паузой 100 секунд и дольше в него не входят.'
         ]:
-            'Izveide aptver uzzīmētos, ielīmētos un izplatītos objektus. Josla zem katras operācijas rāda, kā ' +
-            'tika sākti tās objekti: ar īsinājumtaustiņu vai peli; pielāgošana notiek uz audekla, tāpēc tai ' +
-            'īsinājumtaustiņa nav. Vidējo laiku skaita no iepriekšējās darbības līdz operācijas beigām; ' +
-            'operācijas ar 100 sekunžu vai ilgāku pauzi tajā neietilpst.',
+        'Izveide aptver uzzīmētos, ielīmētos un izplatītos objektus. Josla zem katras operācijas rāda, kā ' +
+        'tika sākti tās objekti: ar īsinājumtaustiņu vai peli; pielāgošana notiek uz audekla, tāpēc tai ' +
+        'īsinājumtaustiņa nav. Vidējo laiku skaita no iepriekšējās darbības līdz operācijas beigām; ' +
+        'operācijas ar 100 sekunžu vai ilgāku pauzi tajā neietilpst.',
         'Непрерывные интервалы работы · {0} всего': 'Nepārtraukti darba intervāli · kopā {0}',
         'в среднем {0}': 'vidēji {0}',
         'в этом периоде сессий нет': 'šajā periodā sesiju nav',
@@ -427,23 +427,22 @@ const messages: Messages = {
         '{0} из {1}\u00a0{2}': '{0} no {1}\u00a0{2}',
         'Чтобы добавить проект, уберите один из выбранных': 'Lai pievienotu projektu, noņemiet vienu no izvēlētajiem',
         'Чтобы добавить аннотатора, уберите одного из выбранных':
-            'Lai pievienotu anotētāju, noņemiet vienu no izvēlētajiem',
+        'Lai pievienotu anotētāju, noņemiet vienu no izvēlētajiem',
         Значения: 'Vērtības',
         'До нового учёта действий не записывалось': 'Pirms jaunās darbību uzskaites netika reģistrēts',
         'До нового учёта действий не записывалось: {0}': 'Pirms jaunās darbību uzskaites netika reģistrēts: {0}',
         'Одновременно — не более {0}. {1}.': 'Vienlaikus ne vairāk par {0}. {1}.',
         'Ничего не найдено': 'Nekas nav atrasts',
         'Ещё совпадений: {0}. Введите текст, чтобы сузить список.':
-            'Vēl atbilstību: {0}. Ievadiet tekstu, lai sašaurinātu sarakstu.',
+        'Vēl atbilstību: {0}. Ievadiet tekstu, lai sašaurinātu sarakstu.',
         'Не удалось загрузить динамику.': 'Neizdevās ielādēt dinamiku.',
         'Загрузка динамики…': 'Ielādē dinamiku…',
-        '{0} · последние 12 {1}': '{0} · pēdējie 12: {1}',
-        месяцев: 'mēneši',
-        недель: 'nedēļas',
+        '{0} · последние 12 месяцев': '{0} · pēdējie 12 mēneši',
+        '{0} · последние 12 недель': '{0} · pēdējās 12 nedēļas',
         'Не удалось обновить динамику; на графиках данные для прежнего выбора.':
-            'Neizdevās atjaunināt dinamiku; diagrammās redzami iepriekšējās izvēles dati.',
+        'Neizdevās atjaunināt dinamiku; diagrammās redzami iepriekšējās izvēles dati.',
         'Не удалось загрузить динамику. Запрос повторится при смене фильтров.':
-            'Neizdevās ielādēt dinamiku. Pieprasījums tiks atkārtots, kad mainīsies filtri.',
+        'Neizdevās ielādēt dinamiku. Pieprasījums tiks atkārtots, kad mainīsies filtri.',
         'Шаг динамики': 'Dinamikas solis',
         Недели: 'Nedēļas',
         Месяцы: 'Mēneši',
@@ -493,8 +492,8 @@ const messages: Messages = {
             '{0}\u00a0darbības ar īsinājumtaustiņiem no {1}',
         ],
         '{0}\u00a0другая горячая клавиша не показана': [
-            'vēl {0}\u00a0īsinājumtaustiņš nav parādīts',
-            'vēl {0}\u00a0īsinājumtaustiņi nav parādīti',
+            'Vēl {0}\u00a0īsinājumtaustiņš nav parādīts',
+            'Vēl {0}\u00a0īsinājumtaustiņi nav parādīti',
         ],
         месяца: ['mēneša', 'mēnešiem'],
         недели: ['nedēļas', 'nedēļām'],

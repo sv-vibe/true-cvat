@@ -9,7 +9,7 @@ import { SplitScope } from '../operations';
 import { projectName } from '../format';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     rows: ProjectWorkingTime[];
@@ -29,6 +29,7 @@ interface Props {
 function WorkingTimeByProjectCard({
     rows, rest, legacy = false, shapes, names, selected, onPick, periodLabel = t('За 7 дней'), onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     return (
         <WorkingTimeBreakdown
             kind='project'

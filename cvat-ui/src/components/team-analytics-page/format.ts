@@ -100,8 +100,16 @@ export function exactHours(ms: number): string {
 // its parts, so the zone the browser runs in cannot move it.
 export function dayLabel(day: string, withYear = false): string {
     const [year, month, date] = day.split('-').map(Number);
-    const label = DATES[getLanguage()].day(date, month - 1);
-    return withYear ? `${label} ${year}` : label;
+    const words = DATES[getLanguage()];
+    return withYear ? words.dayOfYear(date, month - 1, year) : words.day(date, month - 1);
+}
+
+// Two days as a range, the year named once when both are in it: '7 нояб. – 13 нояб. 2026'.
+export function rangeLabel(start: string, end: string): string {
+    if (start === end) return dayLabel(start, true);
+    const twoYears = start.slice(0, 4) !== end.slice(0, 4);
+    const { yearFirst } = DATES[getLanguage()];
+    return `${dayLabel(start, twoYears || yearFirst)} – ${dayLabel(end, twoYears || !yearFirst)}`;
 }
 
 // 'YYYY-MM-DD' -> '7 ноября 2026', the day written out in a sentence.

@@ -10,7 +10,7 @@ import { taskAddress, taskName } from '../format';
 import useTaskNames from '../use-task-names';
 import WorkingTimeBreakdown from './working-time-breakdown';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 interface Props {
     rows: TaskWorkingTime[];
@@ -30,6 +30,7 @@ interface Props {
 function WorkingTimeByTaskCard({
     rows, rest, legacy = false, shapes, periodLabel = t('За 7 дней'), annotator = null, onFullView,
 }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const names = useTaskNames(rows.map((row) => row.task_id));
     return (
         <WorkingTimeBreakdown

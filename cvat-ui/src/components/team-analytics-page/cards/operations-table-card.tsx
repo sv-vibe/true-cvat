@@ -18,7 +18,7 @@ import { shapeWording } from '../shapes';
 import { FullViewButton } from '../full-view-button';
 import { CardHeader } from '../card-header';
 import { Term } from '../definitions';
-import { t } from '../language';
+import { t, useLanguage } from '../language';
 
 function capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -89,6 +89,7 @@ function InputSplitRow({
 // The four operations: objects, average time per object, total time and share of working time, each with how
 // its objects were started (hotkey or mouse) on a row of its own below, so that the table fits a narrow card.
 function OperationsTableCard({ figures, onFullView }: Props): JSX.Element {
+    useLanguage(); // memoized: draws itself again in another language
     const rows = figures.rows.filter((row) => (OPERATIONS as string[]).includes(row.operation));
     const wording = shapeWording(figures);
     const idPrefix = useId();

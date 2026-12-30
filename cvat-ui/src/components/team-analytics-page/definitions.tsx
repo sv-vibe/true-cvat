@@ -6,7 +6,7 @@ import './definitions.scss';
 
 import React, { useEffect, useId, useState } from 'react';
 import Tooltip from 'antd/lib/tooltip';
-import { t } from './language';
+import { getLanguage, t } from './language';
 
 export type TermName = 'session' | 'working_time' | 'time_per_operation' | 'model' | 'other';
 
@@ -66,6 +66,8 @@ export function Term({ name, children }: Props): JSX.Element {
     }, [open]);
     return (
         <Tooltip
+            // antd keeps the content of a closed tooltip, which screen readers read: another language needs a new one
+            key={getLanguage()}
             title={t(DEFINITIONS[name])}
             trigger={['hover', 'focus']}
             open={open}
